@@ -310,14 +310,14 @@ function getInteract(){
   if(scene==="clay")return clayInteract();
   if(scene==="nook")return nookInteract();
   if(scene==="bedroom"){
-    if(near(645,50)&&!closetOpen)return["Open the wardrobe",()=>{closetOpen=true;burst(645,360,10);sayToast("The wardrobe creaks open. A potion and a tiny key try to look casual.")}];
+    if(near(645,50)&&!closetOpen)return["Open the wardrobe",()=>{closetOpen=true;burst(645,360,10)}];
     if(near(527,26))return["Admire your painting",easel];
-    if(near(833,55))return[doorOpen?"Go outside":"Open the door",()=>{if(!doorOpen){doorOpen=true;sayToast("The door swings open. Fresh air! Unsupervised daylight!")}else goOutside()}];
+    if(near(833,55))return[doorOpen?"Go outside":"Open the door",()=>{if(!doorOpen){doorOpen=true}else goOutside()}];
   }
   if(scene==="outside"){
     if(level===2&&near(255,60))return["Go through the gate",()=>goScene("orchard",70)];
     if(near(255)&&!gateOpen)return[gateKey?"Unlock the gate":"Inspect the gate",gate];
-    if(near(465,50)&&onFloor())return[doorOpen?"Go inside":"Open your door",()=>{if(!doorOpen){doorOpen=true;sayToast("Your front door, reporting for duty.")}else{scene="bedroom";s.x=790;s.y=G-s.h;doorOpen=false;sayToast("Back in your room. It still smells like paint.")}}];
+    if(near(465,50)&&onFloor())return[doorOpen?"Go inside":"Open your door",()=>{if(!doorOpen){doorOpen=true}else{scene="bedroom";s.x=790;s.y=G-s.h;doorOpen=false}}];
     if(near(1515,50)&&onFloor())return[residentDoorOpen?"Go inside":"Knock on the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="resident";s.x=93;s.y=G-s.h;residentDoorOpen=false;camera=0}}];
     if(near(595,24))return["Check the mailbox",mailbox];
     if(near(720))return["Talk to the flower",guideFlower,true];
@@ -328,7 +328,7 @@ function getInteract(){
     if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10);sayToast("You take the ladder. It folds completely flat into your pocket. Everything does, around here.")}];
   }
   if(scene==="resident"){
-    if(near(114,48))return[residentDoorOpen?"Leave the house":"Open the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="outside";s.x=1494;s.y=G-s.h;residentDoorOpen=false}}];
+    if(near(114,48))return["Leave the house",()=>{scene="outside";s.x=1494;s.y=G-s.h;residentDoorOpen=false}];
     if(near(217,62)&&onFloor())return["Talk to Mrs. Maple",mrsMaple,true];
     if(near(330,30)&&onFloor())return["Pet the cat",cat];
     if(near(719,50)&&ladderGiven&&!grandChestOpen&&s.y+s.h<=290)return[has("Grandma's Chest Key")?"Unlock Grandma's chest":"Inspect Grandma's chest",grandmaChest];
@@ -338,7 +338,7 @@ function getInteract(){
 function goOutside(){
   scene="outside";s.x=444;s.y=G-s.h;doorOpen=false;camera=clamp(s.x-350,0,WORLD-W);
   if(!homeIntroSeen){homeIntroSeen=true;start([
-    ["Sarah","Okay. Banner? Check. Shoes? Check. Giant mysterious gate?"],
+    ["Sarah","Okay. Shoes? Check. Hair? Mostly check. Giant mysterious gate?"],
     ["Sarah","...Wait. Was that gate there last night?"],
     ["Sarah","No. It was not. I walk through that exact spot every day, specifically because there is no gate there."],
     ["Sarah","And it's LOCKED. With the art festival on the other side. Rude."],
@@ -404,8 +404,7 @@ function sadFlower(){
     start([
       ["Flower","I'm YELLOW again! I'd forgotten how good yellow feels! It feels like a sneeze, but nice!"],
       ["Flower","Here, take this. It fell out of the sky when the lightning hit. Flower-shaped, like me. I think it's meant for you."],
-      ["Sarah","The Town Gate Key! One mystery solved — and I might still make the festival!"],
-      ["Dab","Do they have paint at the festival? Asking for me. I'm the paintbrush."]
+      ["Sarah","The Town Gate Key! One mystery solved — and I might still make the festival!"]
     ],()=>{gateKey=true;addItem("Town Gate Key");sayToast("Got the Town Gate Key! Head back to the gate at the far left.")});
   });
 }
@@ -417,7 +416,15 @@ function mrsMaple(){
     ["Mrs. Maple","I KNEW it. That tree has always been a bit shady."],
     ["Mrs. Maple","Hand it here, dear… a little unfold… a little lean… there! Right against the shelf."],
     ["Mrs. Maple","Up you go! Climb with W or Up. I'll hold it. Spiritually."]
-  ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14);sayToast("Mrs. Maple set up the ladder. It reaches Grandma's chest!")});return}
+  ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14)});return}
+  if(!residentTalked&&has("Wooden Ladder")){residentTalked=true;start([
+    ["Mrs. Maple","Oh! A visitor! Come in, come in. Mind the doily. Mind the cat. Mind the other doily."],
+    ["Mrs. Maple","My grandmother left a chest up on that shelf seventy years ago. I've never had a way up to it."],
+    ["Mrs. Maple","Wait. Is that a LADDER folded up in your pocket? That's MY ladder! I lent it to a tree down the road."],
+    ["Sarah","It was hanging out with a tree, all right."],
+    ["Mrs. Maple","Hand it here, dear… a little unfold… a little lean… there! Right against the shelf."],
+    ["Mrs. Maple","Up you go! Climb with W or Up. I'll hold it. Spiritually."]
+  ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14)});return}
   if(residentTalked){start([["Mrs. Maple","Any luck with that ladder, dear? Trees are terrible about returning things."]]);return}
   residentTalked=true;start([
     ["Mrs. Maple","Oh! A visitor! Come in, come in. Mind the doily. Mind the cat. Mind the other doily."],
@@ -427,7 +434,7 @@ function mrsMaple(){
     ["Mrs. Maple","If you find a ladder, bring it here and I'll set it up. I'm wonderful with ladders. I've leaned on several."]
   ]);
 }
-function cat(){const l=["Mr. Biscuits opens one eye. Closes it. You have been judged.","Mr. Biscuits is asleep. Professionally.","Mrrp. (Translation: \"Your banner is a 3/10.\")","Mr. Biscuits rolls over. This is the highest honor he can give."];sayToast(l[catTalk++%4])}
+function cat(){const l=["Mr. Biscuits opens one eye. Closes it. You have been judged.","Mr. Biscuits is asleep. Professionally.","Mrrp. (Translation: \"Your painting is a 3/10.\")","Mr. Biscuits rolls over. This is the highest honor he can give."];sayToast(l[catTalk++%4])}
 function grandmaChest(){
   if(!has("Grandma's Chest Key")){sayToast("Locked. Grandma did not mess around. The key must be somewhere odd — somewhere upside-down?");return}
   grandChestOpen=true;removeItem("Grandma's Chest Key");hasDab=true;dab.x=719;dab.y=230;burst(719,250,30);
@@ -735,7 +742,7 @@ function update(dt){
   if(scene==="festival"){ps.push(...CRATES,LIB_ROOF,...CLOUDS,...BARS,FLOOR2);if(l2.tramp)ps.push({...TRAMP_F,tramp:-900});if(l2.trail)ps.push(...TRAIL)}
   for(const p of ps){if(s.vy>=0&&s.x+s.w>p.x&&s.x<p.x+p.w&&oldFeet<=(p.mover?Math.max(p.y,p.py)+2:p.y+1)&&s.y+s.h>=p.y){
     if(p.tramp){s.y=p.y-s.h;s.vy=p.tramp;s.squash=.7;burst(center(),p.y,6,["#3bb6c4","#fff"]);continue}
-    if(p.bed&&s.vy>420){s.y=p.y-s.h;s.vy=-Math.min(760,s.vy*1.08);s.squash=.7;if(!bedBounced){bedBounced=true;sayToast("BOING! Your bed is 40% mattress, 60% trampoline.")}continue}
+    if(p.bed&&s.vy>420){s.y=p.y-s.h;s.vy=-Math.min(760,s.vy*1.08);s.squash=.7;if(!bedBounced){bedBounced=true}continue}
     s.y=p.y-s.h;if(s.vy>300)s.squash=.82;s.vy=0;s.ground=true;s.plat=p}}
   if(scene==="clay")clayFloor(oldFeet);
   if(scene==="bedroom"&&closetOpen){
@@ -1027,7 +1034,7 @@ function drawOutside(){
   g.restore();
 }
 function wallpaper(c1,c2,kind){g.fillStyle=c1;g.fillRect(0,0,W,G);g.fillStyle=c2;if(kind==="stripes"){for(let x=0;x<W;x+=48)g.fillRect(x,0,22,G)}else{for(let y=30;y<G;y+=60)for(let x=(y/60%2)*40;x<W;x+=80){g.beginPath();g.moveTo(x,y-14);g.lineTo(x+12,y);g.lineTo(x,y+14);g.lineTo(x-12,y);g.fill()}}}
-function floorBlocks(a,b){for(let x=0;x<W;x+=60){g.fillStyle=(x/60)%2?a:b;g.fillRect(x,G,60,H-G);g.strokeStyle="rgba(60,30,10,.35)";g.lineWidth=2;g.strokeRect(x,G,60,H-G)}cut(()=>g.rect(-10,G-14,W+20,16),"#fff3d6",{edge:0,shadow:false})}
+function floorBlocks(a,b){for(let x=0;x<W;x+=60){g.fillStyle=(x/60)%2?a:b;g.fillRect(x,G,60,H-G);g.strokeStyle="rgba(60,30,10,.35)";g.lineWidth=2;g.strokeRect(x,G,60,H-G)}cut(()=>{g.beginPath();g.rect(-10,G-14,W+20,16)},"#fff3d6",{edge:0,shadow:false})}
 function drawBedroom(){
   wallpaper("#ffe3e9","#ffd3dd","stripes");floorBlocks("#d79a63","#c98c58");
   // window
@@ -1065,7 +1072,7 @@ function drawResident(){
   wallpaper("#e9f4ff","#d6e9fb","diamonds");floorBlocks("#c98c58","#bd8150");
   // portrait of grandma
   cut(()=>rr(250,90,100,110,6),"#d4bf7d",{edge:8});g.fillStyle="#fffdf6";g.fillRect(262,102,76,86);g.fillStyle="#9b8aa0";circle(300,132,18);g.fill();g.fillStyle="#f3c8bb";circle(300,138,12);g.fill();g.fillStyle=INK;g.fillRect(293,136,4,1.6);g.fillRect(303,136,4,1.6);g.fillRect(296,144,8,1.6);g.fillStyle="#d0648f";g.fillRect(284,156,32,26);
-  g.fillStyle=INK;g.font="italic bold 11px "+FONT;g.textAlign="center";g.fillText("Grandma, unimpressed",300,218);g.textAlign="left";
+  
   // rug + cat
   cut(()=>{g.beginPath();g.ellipse(280,G+52,150,30,0,0,7)},"#d0648f",{edge:7});
   cut(()=>{g.beginPath();g.ellipse(330,G-12,26,14,0,0,7)},"#f0a24a",{edge:6});cut(()=>{g.beginPath();g.arc(352,G-20,11,0,7)},"#f0a24a",{edge:5,shadow:false});
@@ -1221,7 +1228,7 @@ function registrar(){
   if(l2.results){start([["Registrar","Entries are closed! There's always next year. Practice your spheres."]]);return}
   if(!l2.registered){l2.registered=true;start([
     ["Registrar","Welcome to the Town Art Contest! Name?"],
-    ["Sarah","Sarah! My entry is a banner I painted mys— oh no."],
+    ["Sarah","Sarah! My entry is a painting I made mys— oh no."],
     ["Sarah","I left it at home. On my bed. Drying. Next to my dignity."],
     ["Registrar","Happens every year. The Clay Corner — the very first booth, right next door — lets you whip something up. Bring it back and I'll enter it."],
     ["Registrar","Totally optional, of course. Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]
@@ -1901,11 +1908,11 @@ function reelLines(){return hasReel?[]:[
   ["Dab","Another little buddy! The more the merrier!"],
   ["Reel","At the end of the lake dock, press Space to cast. When the bobber gets yanked under, press Space again — fast! You've got two seconds. No pressure. Lots of pressure."]]}
 function reelGot(){if(hasReel)return;hasReel=true;l2.reelMet=true;burst(center(),s.y+10,14,["#7cc6f2","#fff","#f4c84f"]);sayToast("Reel joined you! Fish at the end of the lake dock. (E swaps buddies.)")}
-function festRegistrar(){
+function festRegistrar(justPinned){
   if(l2.festReg){registrar();return}
   const contest=[
     ["Registrar","Now — are you entering the Art Contest too? Name?"],
-    ["Sarah","Sarah! My entry is a banner I painted mys— oh no."],
+    ["Sarah","Sarah! My entry is a painting I made mys— oh no."],
     ["Sarah","I left it at home. On my bed. Drying. Next to my dignity."],
     ["Registrar","Happens every year. The Clay Corner — the very first booth past the plaza — lets you whip something up. Bring it back here and I'll enter it."],
     ["Registrar","Totally optional, of course. Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]];
@@ -1924,8 +1931,8 @@ function festRegistrar(){
         ["Registrar","So… still 5 coins. Or a Festival Pin. Rules are rules, even for funny people."]
       ])}]])};
   const opts=has("Festival Pin")?["Pay 5 coins","I'll put my pin on"]:["Pay 5 coins"];if(!l2.bargained)opts.push("Try bargaining");if(!has("Festival Pin"))opts.push("Not right now");
-  const pick=i=>{const o=opts[i];if(o==="Pay 5 coins")pay();else if(o==="Try bargaining")bargain();else if(o==="I'll put my pin on"){pinWorn=true;sayToast("Sarah pins the Festival Pin to her dress. Fancy!");start([["Sarah","One second… *pins the Festival Pin on* …ta-da!"]],festRegistrar)}else start([["Registrar","No problem! The festival will be here. So will I. Forever, probably."]])};
-  if(pinWorn){l2.bargained=true;start([["Registrar","Welcome to the festival! Registration is 5 coi— oh! Is that an official Festival Pin you're wearing?"],["Registrar","Pin-wearers get in FREE! Put your coins away. Welcome, welcome!"],
+  const pick=i=>{const o=opts[i];if(o==="Pay 5 coins")pay();else if(o==="Try bargaining")bargain();else if(o==="I'll put my pin on"){pinWorn=true;start([["Sarah","One second… *pins the Festival Pin on* …ta-da!"]],()=>festRegistrar(true))}else start([["Registrar","No problem! The festival will be here. So will I. Forever, probably."]])};
+  if(pinWorn){l2.bargained=true;start([...(justPinned?[]:[["Registrar","Welcome to the festival! Registration is 5 coi— oh! Is that an official Festival Pin you're wearing?"]]),["Registrar","Pin-wearers get in FREE! Put your coins away. Welcome, welcome!"],
     ["Registrar","Ooh, while you're here — a little fun quiz, just for pin people. Guess my favorite color!",["Red","Blue","Green","Cyan"],k=>{
       done(k===3?[["Registrar","CYAN?! Nobody EVER guesses cyan! A pin AND good taste."],["Registrar","Which is wild, because we're all on a screen right now — you'd think I'd be an RGB girl. But I'm a printer at heart. CMYK forever. Cyan, magenta, yellow, key!"]]
         :[["Registrar",["Red","Blue","Green"][k]+"? Ohh, so close. That's an RGB answer."],["Registrar","I know, I know — we're all on a screen, so RGB makes sense. But I'm a printer at heart. CMYK! Cyan, magenta, yellow, key. Screens just aren't my type."],["Registrar","Don't worry — the pin still gets you in. Rules are rules, and the rule is: pins rule."]])}]]);return}
@@ -3869,7 +3876,7 @@ function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
 
 start([
   ["Narrator","Once upon a Tuesday, in a town made mostly of paper and optimism, there lived an artist named Sarah."],
-  ["Narrator","Today was the Town Art Festival. Sarah had painted a banner for it. Herself. By hand."],
+  ["Narrator","Today was the Town Art Festival. Sarah had finished a painting for it. Herself. By hand."],
   ["Sarah","The paint's almost dry. It only smudged three times. Four, if you count my face."],
   ["Sarah","Festival day! What could possibly be weird today?"],
   ["Narrator","(So many things.)"]
