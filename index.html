@@ -318,7 +318,7 @@ function getInteract(){
     if(level===2&&near(255,60))return["Go through the gate",()=>goScene("orchard",70)];
     if(near(255)&&!gateOpen)return[gateKey?"Unlock the gate":"Inspect the gate",gate];
     if(near(465,50)&&onFloor())return[doorOpen?"Go inside":"Open your door",()=>{if(!doorOpen){doorOpen=true;sayToast("Your front door, reporting for duty.")}else{scene="bedroom";s.x=790;s.y=G-s.h;doorOpen=false;sayToast("Back in your room. It still smells like paint.")}}];
-    if(near(1515,50)&&onFloor())return[residentDoorOpen?"Go inside":"Knock on the door",()=>{if(!residentDoorOpen){residentDoorOpen=true;sayToast("Knock knock. The door opens itself. Very trusting neighborhood.")}else{scene="resident";s.x=93;s.y=G-s.h;residentDoorOpen=false;camera=0}}];
+    if(near(1515,50)&&onFloor())return[residentDoorOpen?"Go inside":"Knock on the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="resident";s.x=93;s.y=G-s.h;residentDoorOpen=false;camera=0}}];
     if(near(595,24))return["Check the mailbox",mailbox];
     if(near(720))return["Talk to the flower",guideFlower,true];
     if(near(850)&&!firstChestOpen)return[has("Road Chest Key")?"Unlock the chest":"Inspect the chest",roadChest];
@@ -328,7 +328,7 @@ function getInteract(){
     if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10);sayToast("You take the ladder. It folds completely flat into your pocket. Everything does, around here.")}];
   }
   if(scene==="resident"){
-    if(near(114,48))return[residentDoorOpen?"Leave the house":"Open the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="outside";s.x=1494;s.y=G-s.h;residentDoorOpen=false;sayToast("Back on the road.")}}];
+    if(near(114,48))return[residentDoorOpen?"Leave the house":"Open the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="outside";s.x=1494;s.y=G-s.h;residentDoorOpen=false}}];
     if(near(217,62)&&onFloor())return["Talk to Mrs. Maple",mrsMaple,true];
     if(near(330,30)&&onFloor())return["Pet the cat",cat];
     if(near(719,50)&&ladderGiven&&!grandChestOpen&&s.y+s.h<=290)return[has("Grandma's Chest Key")?"Unlock Grandma's chest":"Inspect Grandma's chest",grandmaChest];
