@@ -151,7 +151,7 @@ let scene="bedroom",camera=0,health=maxHealth,coins=0,time=0;
 let toastText="",toastTimer=0,invOpen=false,shake=0,flash=0,showEndScreen=false,endT=0;
 let doorOpen=false,closetOpen=false,potionCollected=false,roadChestKeyCollected=false,homeIntroSeen=false,residentDoorOpen=false,residentTalked=false,ladderCollected=false,ladderGiven=false,firstChestOpen=false,grandChestOpen=false,hasDab=false,checkpoint=1180,roofItemCollected=false,bedBounced=false;
 let stormStarted=false,stormDone=false,flowerTalked=false,firstFlowerTalked=false,bonusFlowerTalked=false,flowerRestored=false,fountainKeyCollected=false,gateKey=false,gateOpen=false,complete=false,saveTalked=false,mailRead=false;
-let gateAnim=0,tearT=0,grayT=0,restoreR=0,pulse=0,firstStomp=false,catTalk=0,easelTalk=0;
+let gateAnim=0,tearT=0,grayT=0,restoreR=0,pulse=0,firstStomp=false,catTalk=0,easelTalk=0,paintingTaken=false;
 let items=[],loot=[],parts=[];
 const dab={x:80,y:G-60};
 
@@ -311,7 +311,7 @@ function getInteract(){
   if(scene==="nook")return nookInteract();
   if(scene==="bedroom"){
     if(near(645,50)&&!closetOpen)return["Open the wardrobe",()=>{closetOpen=true;burst(645,360,10)}];
-    if(near(527,26))return["Admire your painting",easel];
+    if(near(527,26)&&!paintingTaken)return["Look at your painting",easel];
     if(near(833,55))return[doorOpen?"Go outside":"Open the door",()=>{if(!doorOpen){doorOpen=true}else goOutside()}];
   }
   if(scene==="outside"){
@@ -345,7 +345,7 @@ function goOutside(){
     ["Narrator","Things that appear overnight usually have a reason. The reason is probably down the road to the right."]
   ])}
 }
-function easel(){const lines=["Your masterpiece: \"Self-Portrait as a Teapot.\" Bold. Brave. Smudged three times.","The paint is 94% dry. The other 6% is on your elbow.","You whisper \"you're doing great\" to the painting. It is a painting. It does not reply."];sayToast(lines[easelTalk++%3])}
+function easel(){start([["Sarah","My painting for the art contest. The paint's almost dry.",["Take it with me","Leave it here"],k=>{if(k===0){paintingTaken=true;addItem("Sarah's Painting")}}]])}
 function mailbox(){if(!mailRead){mailRead=true;start([["Letter","Dear Artist: the Town Art Festival begins at noon. Late entries will be judged personally by the Committee's cat, Mr. Biscuits, who hates everything."],["Letter","Warmly (but firmly), The Festival Committee. P.S. Please stop painting the ducks."],["Sarah","Not the cat. Anybody but the cat."]])}}
 function gate(){
   if(!gateKey){sayToast("Locked tight. The keyhole is shaped like a tiny flower. Suspiciously specific.");return}
@@ -511,6 +511,7 @@ const INFO={
   "Balloon":["Makes your NEXT JUMP TWICE AS HIGH! Use it here, then jump. One balloon = one super jump. Great for reaching rooftops.","Use"],
   "Nib":["A sharp little buddy. With Nib equipped, Q jabs enemies. Very pointy, very brave, slightly dramatic.","Equip"],
   "Butter Pat":["A small, guilty curl of festival butter. Slippery. Useful. Do not mention it to Brie.","Ponder"],
+  "Sarah's Painting":["Your painting for the art contest. Almost dry.",null],
   "Ball of Clay":["Your contest entry. It's a ball. Of clay. Some call it minimalism. You call it \"done.\"","Admire"],
   "Lopsided Teapot":["Your contest entry. A teapot with a strong lean and stronger opinions. Do not put tea in it.","Admire"],
   "Cheese Recipe":["Butter Cheese: 2 Butter Pats = 1 Cheese Wedge. Chef Crumb can make it. Do not ask how butter becomes cheese.","Read"],
@@ -587,6 +588,7 @@ function iconArt(n){
   if(n==="Lake Perch"){g.fillStyle="#7cc488";g.beginPath();g.moveTo(18,0);g.quadraticCurveTo(4,-14,-14,-2);g.lineTo(-22,-10);g.lineTo(-20,0);g.lineTo(-22,10);g.lineTo(-14,2);g.quadraticCurveTo(4,14,18,0);g.closePath();g.fill();g.stroke();g.strokeStyle="#4f9a5a";g.lineWidth=2;for(const x of[-4,2,8]){g.beginPath();g.moveTo(x,-7);g.lineTo(x,7);g.stroke()}g.fillStyle="#fff";circle(11,-2,3);g.fill();g.fillStyle=INK;circle(11.5,-2,1.5);g.fill();return}
   if(n==="Balloon"){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(0,8);g.quadraticCurveTo(6,16,0,24);g.stroke();g.lineWidth=2.5;g.fillStyle="#7cc6f2";g.beginPath();g.ellipse(0,-6,14,17,0,0,7);g.fill();g.stroke();g.fillStyle="rgba(255,255,255,.7)";circle(-5,-12,4);g.fill();g.fillStyle="#7cc6f2";g.beginPath();g.moveTo(-3,12);g.lineTo(3,12);g.lineTo(0,9);g.fill();return}
   if(n==="Lopsided Teapot"){g.save();g.rotate(.28);g.fillStyle="#b9825a";g.beginPath();g.ellipse(0,4,16,13,0,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(14,2);g.quadraticCurveTo(26,-2,24,-12);g.lineTo(20,-10);g.quadraticCurveTo(20,0,12,-2);g.fill();g.stroke();g.lineWidth=3;g.beginPath();g.arc(-17,4,7,1.7,4.6);g.stroke();g.lineWidth=2.5;g.fillStyle="#d6a27a";g.beginPath();g.ellipse(0,-9,10,4,0,0,7);g.fill();g.stroke();circle(0,-14,3);g.fill();g.stroke();g.restore();return}
+  if(n==="Sarah's Painting"){g.fillStyle="#fffdf6";rr(-20,-16,40,32,3);g.fill();g.stroke();g.fillStyle="#7cc6f2";rr(-11,-4,18,13,5);g.fill();g.fillStyle="#2fb3a7";circle(-12,-9,3.5);g.fill();circle(13,10,2.5);g.fill();return}
   if(n==="Ball of Clay"){g.fillStyle="#b9825a";circle(0,2,17);g.fill();g.stroke();g.fillStyle="#d6a27a";circle(-6,-4,5);g.fill();g.strokeStyle="#8d5a36";g.lineWidth=1.5;g.beginPath();g.arc(3,6,6,.3,2.2);g.stroke();return}
   if(n==="Cheese Wedge"){g.fillStyle="#f7d257";g.beginPath();g.moveTo(-18,12);g.lineTo(18,12);g.lineTo(18,-2);g.lineTo(-18,-10);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-18,-10);g.lineTo(18,-2);g.stroke();g.fillStyle="#e0b23a";circle(-6,4,3.5);g.fill();circle(8,6,2.5);g.fill();circle(2,-1,2);g.fill();return}
   if(n==="Cheese Recipe"){g.save();g.rotate(.1);g.fillStyle="#fffdf6";rr(-18,-22,36,44,4);g.fill();g.stroke();g.fillStyle="#f4c84f";g.fillRect(-18,-22,36,9);g.strokeRect(-18,-22,36,9);g.fillStyle="#f7d257";g.beginPath();g.moveTo(-12,8);g.lineTo(12,8);g.lineTo(12,0);g.lineTo(-12,-6);g.closePath();g.fill();g.lineWidth=1.5;g.stroke();g.strokeStyle="#bcd8ee";g.beginPath();g.moveTo(-12,15);g.lineTo(12,15);g.stroke();g.restore();return}
@@ -1052,7 +1054,7 @@ function drawBedroom(){
   g.fillStyle="#7fdccf";for(let x=220;x<380;x+=28){circle(x,372,5);g.fill()}
   // easel with her painting
   cut(()=>{g.beginPath();g.moveTo(510,G);g.lineTo(527,300);g.lineTo(544,G);g.lineTo(538,G);g.lineTo(527,330);g.lineTo(516,G);g.closePath()},"#a8714a",{edge:5});
-  cut(()=>rr(494,300,66,58,3),"#fffdf6",{edge:6});cut(()=>rr(510,322,30,22,8),"#7cc6f2",{edge:0,line:2,shadow:false});cut(()=>rr(540,328,8,8,4),"#7cc6f2",{edge:0,line:2,shadow:false});g.fillStyle="#2fb3a7";circle(520,312,5);g.fill();circle(546,348,3);g.fill();
+  if(!paintingTaken){cut(()=>rr(494,300,66,58,3),"#fffdf6",{edge:6});cut(()=>rr(510,322,30,22,8),"#7cc6f2",{edge:0,line:2,shadow:false});cut(()=>rr(540,328,8,8,4),"#7cc6f2",{edge:0,line:2,shadow:false});g.fillStyle="#2fb3a7";circle(520,312,5);g.fill();circle(546,348,3);g.fill()}
   // wardrobe
   cut(()=>rr(600,284,90,156,10),"#8a5a8f",{edge:9});
   if(closetOpen){g.fillStyle="#3a3352";rr(607,292,76,140,6);g.fill();
@@ -1218,13 +1220,14 @@ function festInteract(){
 }
 function umber(){if(!l2.talk.umberTip){l2.talk.umberTip=1;start([["Mr. Umber","A tip from an old-timer: if you ever need to hide, crouch down behind something — a crate, a hay bale — by holding Down (or S)."],["Mr. Umber","Works on angry sculptors, nosy neighbors and the tax collector. Ask me how I know."]]);return}const l=l2.results?["Told you. Called it. Somebody write down that I called it."]:["In my day, legendary adventurers wore capes. Do you own a cape? You should own a cape.","That butter swan took Brie three weeks, four hundred pounds of butter and one very cold room.","The sky did something funny this morning. Rumbled. Skies shouldn't rumble at a festival."];start([["Mr. Umber",l[tcount("umber")%l.length]]])}
 function pippa(){const l=hasNib?["Is that a PENCIL with a FACE? Best. Festival. EVER."]:["Can Dab paint ME? Make me purple! Make me a DRAGON!","Mom says the butter swan is \"art.\" I say it's breakfast.","My balloon is named Gerald. Gerald is shy."];start([["Pippa",l[tcount("pippa")%l.length]]])}
-const ENTRIES={"Ball of Clay":{short:"ball",enter:"\"Ball of Clay.\" Bold. Round. Unapologetic. Entered!",run:"Your ball is officially in the running! Spherically speaking, it's a frontrunner.",after:"Congratulations on your… participation! Spherically speaking, you were a frontrunner.",award:"for her sculpture \"Ball of Clay\""},
+const ENTRIES={"Sarah's Painting":{short:"painting",enter:"A painting! Made at home, by hand, and only a little smudged. Entered!",run:"Your painting is officially in the running! The judge is a cat, but still.",after:"Congratulations! Your painting held its own. Mr. Biscuits looked at it for almost a whole second.",award:"for her painting"},
+  "Ball of Clay":{short:"ball",enter:"\"Ball of Clay.\" Bold. Round. Unapologetic. Entered!",run:"Your ball is officially in the running! Spherically speaking, it's a frontrunner.",after:"Congratulations on your… participation! Spherically speaking, you were a frontrunner.",award:"for her sculpture \"Ball of Clay\""},
   "Lopsided Teapot":{short:"teapot",enter:"\"Lopsided Teapot.\" It leans. It dares. It probably leaks. Entered!",run:"Your teapot is officially in the running! It's leaning toward victory. Literally.",after:"Congratulations! Your teapot tried its best. Mostly sideways.",award:"for her ceramic \"Lopsided Teapot\""}};
 const entryHeld=()=>Object.keys(ENTRIES).find(has);
 function registrar(){
   if(l2.clayEntered){const e=ENTRIES[l2.entry];start([["Registrar",l2.results?e.after:e.run]]);return}
   const held=entryHeld();
-  if(held){start([["Sarah","I made an entry! It's… a "+ENTRIES[held].short+"."],["Registrar",ENTRIES[held].enter]],()=>{removeItem(held);l2.entry=held;l2.clayEntered=true;sayToast("Your "+held+" is entered in the art contest!")});return}
+  if(held){start([["Sarah",held==="Sarah's Painting"?"Here's my entry! A painting I made myself.":"I made an entry! It's… a "+ENTRIES[held].short+"."],["Registrar",ENTRIES[held].enter]],()=>{removeItem(held);l2.entry=held;l2.clayEntered=true;sayToast("Your "+held+" is entered in the art contest!")});return}
   if(l2.results){start([["Registrar","Entries are closed! There's always next year. Practice your spheres."]]);return}
   if(!l2.registered){l2.registered=true;start([
     ["Registrar","Welcome to the Town Art Contest! Name?"],
@@ -1911,13 +1914,18 @@ function reelLines(){return hasReel?[]:[
 function reelGot(){if(hasReel)return;hasReel=true;l2.reelMet=true;burst(center(),s.y+10,14,["#7cc6f2","#fff","#f4c84f"]);sayToast("Reel joined you! Fish at the end of the lake dock. (E swaps buddies.)")}
 function festRegistrar(justPinned){
   if(l2.festReg){registrar();return}
-  const contest=[
+  const brought=has("Sarah's Painting");
+  const contest=brought?[
+    ["Registrar","Now — are you entering the Art Contest too? Name?"],
+    ["Sarah","Sarah! And I brought my entry. A painting I made myself!"],
+    ["Registrar",ENTRIES["Sarah's Painting"].enter],
+    ["Registrar","Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]]:[
     ["Registrar","Now — are you entering the Art Contest too? Name?"],
     ["Sarah","Sarah! My entry is a painting I made mys— oh no."],
     ["Sarah","I left it at home. On my bed. Drying. Next to my dignity."],
     ["Registrar","Happens every year. The Clay Corner — the very first booth past the plaza — lets you whip something up. Bring it back here and I'll enter it."],
     ["Registrar","Totally optional, of course. Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]];
-  const done=lines=>{l2.festReg=true;l2.registered=true;burst(1250,G-90,18);start(lines.concat(contest),()=>{})};
+  const done=lines=>{l2.festReg=true;l2.registered=true;burst(1250,G-90,18);start(lines.concat(contest),()=>{if(brought){removeItem("Sarah's Painting");l2.entry="Sarah's Painting";l2.clayEntered=true}})};
   const pay=()=>{if(coins<5){start([["Registrar","You've got "+coins+" coin"+(coins===1?"":"s")+". It's 5 to get in — or wear an official Festival Pin and walk right in! Psst: folks say there's a tree by the lake with coins in it. The lake path is just back that way."]],()=>sayToast("Not enough coins (you have "+coins+", need 5)."));return}coins-=5;done([["Registrar","Five coins — received! Here's your wristband. Welcome to the Town Art Festival!"]])};
   const bargain=()=>{l2.bargained=true;start([
     ["Sarah","Is there… any wiggle room on that price?"],
@@ -2873,14 +2881,14 @@ function gatherSave(){
   return{v:1,saved:Date.now(),level,scene:checkpointScene,x:checkpoint+s.w/2,feet:checkpointY!=null?checkpointY+s.h:G,
     cp:{scene:checkpointScene,x:checkpoint,y:checkpointY},coins,maxHealth,xp,plv,journal,items:[...items],counts:{...counts},
     buddies:{hasDab,hasNib,hasReel,equipped,pinWorn,shield},
-    l1:{doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},
+    l1:{doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk,paintingTaken},
     doodles:doodles.map(d=>d.found),smudges,l2:JSON.parse(JSON.stringify(l2)),l3:Object.fromEntries(L3_KEEP.map(k=>[k,l3[k]])),l4:Object.fromEntries(CL_KEEP.map(k=>[k,l4[k]]))};
 }
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(gatherSave()))}catch(e){}}
 function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return d&&d.v===1?d:null}catch(e){return null}}
 function applySave(d){
   level=d.level;const L1=d.l1||{};
-  ({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk}=Object.assign({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},L1));
+  ({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk,paintingTaken}=Object.assign({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk,paintingTaken},L1));
   (d.doodles||[]).forEach((f,i)=>{if(doodles[i])doodles[i].found=f});smudges=d.smudges||[];
   items=[...d.items];for(const k in counts)delete counts[k];Object.assign(counts,d.counts);
   coins=d.coins;maxHealth=d.maxHealth;health=maxHealth;xp=d.xp;plv=d.plv;journal=d.journal||{};
