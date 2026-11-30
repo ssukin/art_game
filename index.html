@@ -1805,7 +1805,7 @@ function drawFestival(){
   drawLoot();drawDoodles();drawParticles();drawSarah();
   const hs=hideSpot();if(hs)drawCrate(hs);
   if(l2.maple!=null){groundShadow(l2.maple,G+2,20);sprite(l2.maple,G+3,50,76,drawMapleBody,{sy:1+Math.abs(Math.sin(time*9))*.03});
-    if(!dogOn){const k=l2.dogXfer||0,e=k*k*(3-2*k),hx=l2.maple+14,hy=G-40,sx=center(),sy=s.y+30,ax=hx+(sx-hx)*e,ay=hy+(sy-hy)*e;
+    if(!dogOn&&!l2.dogUsed&&!(l2.dogXfer>=1&&l2.mapleDone)){const k=l2.dogXfer||0,e=k*k*(3-2*k),hx=l2.maple+14,hy=G-40,sx=center(),sy=s.y+30,ax=hx+(sx-hx)*e,ay=hy+(sy-hy)*e;
       const mx=l2.maple+30+Math.sin(time*1.6)*6,my=G-160+Math.sin(time*2.2)*5,tx=center()+6,ty=s.y-70+Math.sin(time*3)*4;
       const bx=mx+(tx-mx)*e,by=my+(ty-my)*e-Math.sin(e*Math.PI)*40;
       g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo((ax+bx)/2+12,(ay+by)/2+10,bx,by);g.stroke();drawBalloonDog(bx-6,by,.75)}}
