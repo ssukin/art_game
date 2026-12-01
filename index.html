@@ -296,7 +296,7 @@ function objective(){
   if(residentTalked)return"Find a ladder for Mrs. Maple. Trees are notorious ladder borrowers — check the far end of the road.";
   if(flowerTalked)return"Find Dab, the legendary little buddy. Old things hide in old chests — maybe ask a neighbor?";
   if(stormDone)return"Something drained the color from a flower down the road. Investigate — and maybe pop into Mrs. Maple's blue house.";
-  if(scene==="bedroom"&&!homeIntroSeen)return(potionCollected&&roadChestKeyCollected)?"Head out the front door. Space opens it; Space again steps outside.":"Grab your things from the wardrobe (walk into them), then head out the front door.";
+  if(scene==="bedroom"&&!homeIntroSeen)return(potionCollected&&roadChestKeyCollected)?"Head out the front door (Space).":"Grab your things from the wardrobe (walk into them), then head out the front door.";
   return"A gate appeared overnight to the left. Explore the road to the right to find out why.";
 }
 function getInteract(){
@@ -312,13 +312,13 @@ function getInteract(){
   if(scene==="bedroom"){
     if(near(645,50)&&!closetOpen)return["Open the wardrobe",()=>{closetOpen=true;burst(645,360,10)}];
     if(near(527,26)&&!paintingTaken)return["Look at your painting",easel];
-    if(near(833,55))return[doorOpen?"Go outside":"Open the door",()=>{if(!doorOpen){doorOpen=true}else goOutside()}];
+    if(near(833,55))return["Go outside",()=>goOutside()];
   }
   if(scene==="outside"){
     if(level===2&&near(255,60))return["Go through the gate",()=>goScene("orchard",70)];
     if(near(255)&&!gateOpen)return[gateKey?"Unlock the gate":"Inspect the gate",gate];
-    if(near(465,50)&&onFloor())return[doorOpen?"Go inside":"Open your door",()=>{if(!doorOpen){doorOpen=true}else{scene="bedroom";s.x=790;s.y=G-s.h;doorOpen=false}}];
-    if(near(1515,50)&&onFloor())return[residentDoorOpen?"Go inside":"Knock on the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="resident";s.x=93;s.y=G-s.h;residentDoorOpen=false;camera=0}}];
+    if(near(465,50)&&onFloor())return["Go inside",()=>{scene="bedroom";s.x=790;s.y=G-s.h;doorOpen=false}];
+    if(near(1515,50)&&onFloor())return["Go inside",()=>{scene="resident";s.x=93;s.y=G-s.h;residentDoorOpen=false;camera=0}];
     if(near(595,24))return["Check the mailbox",mailbox];
     if(near(720))return["Talk to the flower",guideFlower,true];
     if(near(850)&&!firstChestOpen)return[has("Road Chest Key")?"Unlock the chest":"Inspect the chest",roadChest];

@@ -35,7 +35,7 @@ The town is **Level 0**, the hub you keep coming back to. It has two parts: **Pa
 
 ## Level 0 — Part 1: Home and the road
 
-Sarah starts in her bedroom (the bed is bouncy). Her contest painting is on the easel; look at it to take it along (optional). Open the wardrobe, then walk into the Health Potion and Road Chest Key to pick them up. Open the front door with Space, then press Space again to go outside. On her first exit Sarah notices a gate that appeared overnight — locked, with the art festival on the other side.
+Sarah starts in her bedroom (the bed is bouncy). Her contest painting is on the easel; look at it to take it along (optional). Open the wardrobe, then walk into the Health Potion and Road Chest Key to pick them up. Press Space at the front door to go outside. Doors take you straight through. On her first exit Sarah notices a gate that appeared overnight — locked, with the art festival on the other side.
 
 Along the road: a mailbox with a letter from the Festival Committee and a flower that tells her the fountain is spraying the wrong way. Use the Road Chest Key on the chest to release a **Turnip**. Jump into the fountain's upward stream to ride it up and grab **Grandma's Chest Key**. The Save Block saves your progress and restores health. Another flower gives Sarah three coins. Climb the art crates onto Mrs. Maple's roof for the **Festival Pin**.
 
