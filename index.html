@@ -135,7 +135,9 @@ function drawJournal(px,py,pw,ph){
   g.fillStyle=INK;g.font="bold 20px "+FONT;g.fillText("Lv "+plv,nx+20,ny+33);
   const bx=nx+120,bw=nw-280;g.fillStyle="#e8dcc4";rr(bx,ny+18,bw,16,8);g.fill();g.fillStyle="#b98ad8";rr(bx,ny+18,Math.max(10,bw*xp/XP_FOR(plv)),16,8);g.fill();g.strokeStyle=INK;g.lineWidth=2;rr(bx,ny+18,bw,16,8);g.stroke();
   g.fillStyle="#4a4360";g.font="bold 16px "+FONT;g.fillText(xp+" / "+XP_FOR(plv)+" XP",bx+bw+14,ny+32);
-  CREATURES.forEach((c,i)=>{const cols=4,cw=(nw-36)/cols,ch=118,cx=nx+(i%cols)*(cw+12),cy=ny+62+Math.floor(i/cols)*(ch+8),seen=journal[c.name]>0;
+  const top=ny+62,viewH=236;inv.journalScroll=clamp(inv.journalScroll||0,0,journalScrollMax());
+  g.save();g.beginPath();g.rect(nx-7,top-6,nw+14,viewH+6);g.clip();
+  CREATURES.forEach((c,i)=>{const cols=4,cw=(nw-36)/cols,ch=118,cx=nx+(i%cols)*(cw+12),cy=top+Math.floor(i/cols)*(ch+8)-inv.journalScroll,seen=journal[c.name]>0;
     cut(()=>rr(cx,cy,cw,ch,16),seen?"#fffdf6":"#efe6d4",{edge:6});
     g.fillStyle=seen?"#fde9c2":"#ddd2bd";circle(cx+30,cy+32,22);g.fill();
     g.save();g.translate(cx+30,cy+48);g.scale(.52,.52);if(!seen){g.filter="brightness(0) opacity(.35)"}c.draw();g.restore();
@@ -144,14 +146,19 @@ function drawJournal(px,py,pw,ph){
     if(seen){g.fillText(journal[c.name]+" beaten · "+c.xp+" XP",cx+60,cy+43,cw-66);
       wrap(c.tip,cw-18,"11px "+FONT).slice(0,4).forEach((l,j)=>g.fillText(l,cx+9,cy+70+j*13))}
     else wrap("Not met yet. Defeat one to fill in this page!",cw-18,"11px "+FONT).forEach((l,j)=>g.fillText(l,cx+9,cy+70+j*13));
-  });
+  });g.restore();
+  const trackX=nx+nw+12,max=journalScrollMax(),thumbH=Math.max(24,viewH*viewH/(viewH+max));
+  g.fillStyle="#e0cfac";rr(trackX,top,10,viewH,5);g.fill();g.fillStyle="#17a398";rr(trackX,top+(max?inv.journalScroll/max*(viewH-thumbH):0),10,thumbH,5);g.fill();
 }
+function journalScrollMax(){return Math.max(0,Math.ceil(CREATURES.length/4)*126-8-236)}
+function scrollJournal(n){inv.journalScroll=clamp((inv.journalScroll||0)+n,0,journalScrollMax())}
 
 let scene="bedroom",camera=0,health=maxHealth,coins=0,time=0;
 let toastText="",toastTimer=0,invOpen=false,shake=0,flash=0,showEndScreen=false,endT=0;
 let doorOpen=false,closetOpen=false,potionCollected=false,roadChestKeyCollected=false,homeIntroSeen=false,residentDoorOpen=false,residentTalked=false,ladderCollected=false,ladderGiven=false,firstChestOpen=false,grandChestOpen=false,hasDab=false,checkpoint=1180,roofItemCollected=false,bedBounced=false;
 let stormStarted=false,stormDone=false,flowerTalked=false,firstFlowerTalked=false,bonusFlowerTalked=false,flowerRestored=false,fountainKeyCollected=false,gateKey=false,gateOpen=false,complete=false,saveTalked=false,mailRead=false;
 let gateAnim=0,tearT=0,grayT=0,restoreR=0,pulse=0,firstStomp=false,catTalk=0,easelTalk=0;
+let checkpointShop=null;
 let items=[],loot=[],parts=[];
 const dab={x:80,y:G-60};
 
@@ -177,11 +184,15 @@ const near=(x,d=68)=>Math.abs(center()-x)<d;
 const onFloor=()=>s.y+s.h>=G-1;
 const fishScene=()=>scene==="lake"||scene==="beach"||scene==="clay";
 const counts={};
+let potUses=[];
 const has=n=>items.includes(n);
 const count=n=>has(n)?(counts[n]||1):0;
-const addItem=(n,k=1)=>{if(!items.includes(n)){items.push(n);counts[n]=0}counts[n]=(counts[n]||0)+k};
-const removeItem=n=>{items=items.filter(i=>i!==n);delete counts[n]};
-const useOne=n=>{if(!has(n))return;counts[n]=(counts[n]||1)-1;if(counts[n]<=0)removeItem(n)};
+const addItem=(n,k=1)=>{if(!items.includes(n)){items.push(n);counts[n]=0;if(n==="Pot")potUses=[]}counts[n]=(counts[n]||0)+k;if(n==="Pot")for(let i=0;i<k;i++)potUses.push(5)};
+const removeItem=n=>{items=items.filter(i=>i!==n);delete counts[n];if(n==="Pot")potUses=[]};
+const useOne=n=>{if(!has(n))return;if(n==="Pot")potUses.shift();counts[n]=(counts[n]||1)-1;if(counts[n]<=0)removeItem(n)};
+function remainingPotUses(){return has("Pot")?potUses.reduce((sum,n)=>sum+n,0):0}
+function usePotUses(n){for(let i=0;i<n;i++){potUses[0]--;if(potUses[0]<=0)useOne("Pot")}}
+function potDescription(){return"Holds liquid dishes. Five uses per pot. "+(has("Pot")?"Next pot: "+potUses[0]+" / 5 uses left. Total uses: "+remainingPotUses()+".":"Each serving uses one use; replace the pot after five servings.")}
 function sayToast(t){toastText=t;toastTimer=3.4;live.textContent=t}
 function burst(x,y,n=14,colors=["#f4c84f","#e5577b","#17a398","#7cc6f2","#fff"]){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*220;parts.push({scene,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:1+Math.random()*.6,rot:Math.random()*6,vr:(Math.random()-.5)*12,color:colors[i%colors.length]})}}
 function spill(x,y,type,name,dx){loot.push({scene,x,y,vx:dx??(Math.random()-.5)*180,vy:-380,type,name,got:false,wait:.45})}
@@ -290,7 +301,7 @@ function objective(){
   if(level===2)return objectiveL2();
   if(complete)return"Part 1 complete! The festival awaits on the other side of the gate.";
   if(gateKey)return"Head all the way back left to the mysterious gate and unlock it with the Town Gate Key.";
-  if(hasDab)return"Find the gray, crying flower near the end of the road and let Dab bring its color back (Space next to it).";
+  if(hasDab)return"Find the gray, crying flower near the end of the road. Equip Dab and press Q nearby to bring its color back.";
   if(ladderGiven)return grandChestOpen?"":(has("Grandma's Chest Key")?"Climb the ladder in Mrs. Maple's house and open Grandma's chest.":"Grandma's chest needs a key. Rumor has it the fountain's upside-down stream coughs things up. Jump in!");
   if(ladderCollected)return"Bring the ladder back to Mrs. Maple. It's folded flat in your pocket, as one does.";
   if(residentTalked)return"Find a ladder for Mrs. Maple. Trees are notorious ladder borrowers — check the far end of the road.";
@@ -324,8 +335,9 @@ function getInteract(){
     if(near(850)&&!firstChestOpen)return[has("Road Chest Key")?"Unlock the chest":"Inspect the chest",roadChest];
     if(near(1201,40))return["Save at the Save Block",saveBlock];
     if(near(1280))return["Talk to the flower",bonusFlower,true];
-    if(near(2800)&&stormDone)return[hasDab&&!flowerRestored?"Restore color with Dab":"Talk to the flower",sadFlower,true];
+    if(near(2800)&&stormDone)return["Talk to the flower",sadFlower,true];
     if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10);sayToast("You take the ladder. It folds completely flat into your pocket. Everything does, around here.")}];
+    if(near(2993,45)&&onFloor())return["Shake the tree",()=>shakeTree(2993)];
   }
   if(scene==="resident"){
     if(near(114,48))return[residentDoorOpen?"Leave the house":"Open the door",()=>{if(!residentDoorOpen){residentDoorOpen=true}else{scene="outside";s.x=1494;s.y=G-s.h;residentDoorOpen=false;sayToast("Back on the road.")}}];
@@ -382,12 +394,13 @@ function roadChest(){
   sayToast("Click! A Turnip bounces out and lands with tremendous dignity.");
 }
 function saveBlock(){setTimeout(saveGame,0);
-  checkpointY=null;checkpoint=1180;checkpointScene="outside";health=maxHealth;burst(1201,G-70,12,["#f4c84f","#fff"]);
-  sayToast("Saved! Health restored. Press R any time to come back to this Save Block.");
+  checkpointY=null;checkpoint=1180;checkpointScene="outside";burst(1201,G-70,12,["#f4c84f","#fff"]);
+  sayToast("Saved! Press R any time to come back to this Save Block.");
 }
 function sadFlower(){
   grayFlower.wig=1;
   if(flowerRestored){start([["Flower","I'm yellow! I'm SO yellow! Go on, the gate's waiting. Way, way back to the left."]]);return}
+  if(hasDab){sayToast("Equip Dab and press Q near the flower to restore its color.");return}
   if(!flowerTalked){flowerTalked=true;const p=[
     ["Flower","*sniff* My color… it's gone! I'm gray! I look like a pencil sketch of myself!"],
     ["Sarah","Oh no. What happened?"],
@@ -395,19 +408,17 @@ function sadFlower(){
     ["Sarah","Could Dab help? The little buddy from the old stories?"],
     ["Flower","Dab brings color back to things! Dab lived around here ages ago, traveling with a legendary hero. But nobody's seen Dab in forever."],
     ["Flower","Please find Dab. And hurry — I'm crying so much I'm basically watering myself."]
-  ];p.push(hasDab?["Sarah","Oh! Dab's actually right here."]:["Sarah","I'll find Dab. Hang in there, little guy."]);start(p,hasDab?sadFlower:null);return}
-  if(!hasDab){sayToast("The flower sniffles. It needs Dab's color-restoring touch.");return}
-  start([
-    ["Dab","Color incoming! Everybody stand back! Especially you, gray grass. You know what you did."],
-    ["Narrator","SPLOOSH! A warm wash of color pours back into the flower, petal by petal."]
-  ],()=>{flowerRestored=true;burst(2800,G-60,40);
+  ];p.push(["Sarah","I'll find Dab. Hang in there, little guy."]);start(p);return}
+  sayToast("The flower sniffles. It needs Dab's color-restoring touch.");
+}
+function restoreFlower(){
+  flowerRestored=true;grayFlower.wig=1;burst(2800,G-60,40);
     start([
-      ["Flower","I'm YELLOW again! I'd forgotten how good yellow feels! It feels like a sneeze, but nice!"],
+      ["Flower","Thank you! I'm YELLOW again! I'd forgotten how good yellow feels! It feels like a sneeze, but nice!"],
       ["Flower","Here, take this. It fell out of the sky when the lightning hit. Flower-shaped, like me. I think it's meant for you."],
       ["Sarah","The Town Gate Key! One mystery solved — and I might still make the festival!"],
       ["Dab","Do they have paint at the festival? Asking for me. I'm the paintbrush."]
     ],()=>{gateKey=true;addItem("Town Gate Key");sayToast("Got the Town Gate Key! Head back to the gate at the far left.")});
-  });
 }
 function mrsMaple(){
   if(hasDab){start([["Mrs. Maple","Is that a paintbrush talking? How nice. In my day, paintbrushes just sat there and took it."]]);return}
@@ -442,11 +453,12 @@ function grandmaChest(){
 }
 function dabPower(){
   if(!hasDab)return;pulse=1;
+  if(scene==="outside"&&stormDone&&!flowerRestored&&Math.abs(center()-2800)<170&&Math.abs(s.y+s.h-G)<130){restoreFlower();return}
   if(scene==="beach"&&dabBeach())return;
   if(scene==="lighthouse"&&dabLH())return;
   if((scene==="clay"||scene==="nook")&&dabClay())return;
   if(scene==="festival"&&!l2.holeSign&&Math.abs(center()-(-578))<300){l2.holeSign=true;burst(-578,G-84,24,["#f4c84f","#e5577b","#7cc6f2","#fff"]);start([["Dab","Color incoming! That poor sign was grayer than a rainy Tuesday."],["Sarah","\"Dig crew entry here\"… with an arrow pointing straight down. Into the hole."],["Dab","So we're supposed to jump IN? I love a sign with commitment."]]);return}
-  if(scene==="festival"&&!l2.trail&&Math.abs(center()-2560)<380){
+  if(scene==="festival"&&!l2.hub&&!l2.trail&&Math.abs(center()-2560)<380){
     if(!l2.catFreed){sayToast("Dab: \"I smell a doodle trail up there… but I can't concentrate with that cat yowling. Somebody help him!\"");return}
     if(l2.chase===1)return;
     l2.trail=true;burst(2600,300,24,["#3bb6c4","#fff","#f4c84f"]);start([["Dab","A doodle trail! Somebody drew a staircase right up into the sky!"],["Dab","And something shiny is sitting at the very top. Up we go!"]]);return}
@@ -470,15 +482,20 @@ function triggerStorm(){
 // ---------------------------------------------------------------------------
 // Pockets (inventory)
 // ---------------------------------------------------------------------------
-const TABS=["Items","Key Items","Buddy","Journal","Hints"];const KEY_ITEMS=["Town Map","Recipe Card","Cheese Recipe","Festival Pin","Heart Necklace","Blue Gem","Green Gem","Old Sketch"];
-const inv={tab:0,sel:0};
+const TABS=["Items","Key Items","Buddy","Journal","Hints"];const KEY_ITEMS=["Town Map","Recipe Card","Cheese Recipe","Soup Recipe","Festival Pin","Heart Necklace","Blue Gem","Green Gem","Old Sketch"];
+const inv={tab:0,sel:0,journalScroll:0};
 const INFO={
   "Health Potion":["Tastes like strawberries and courage. Restores all your health.","Use"],
+  "Apple":["A fresh apple shaken from a tree. Restores 2 health.","Eat"],
+  "Branch":["A fallen tree branch. Mr. Tally buys it for 1 coin.",null],
+  "Pot":["Holds liquid dishes such as soup. Each pot can be reused for five servings before it wears out.",null],
+  "Soup":["Fish and turnip soup. Restores 5 health. Made by Chef Crumb using a reusable pot.","Eat"],
+  "Soup Recipe":["1 fish + 1 Turnip + 1 Pot use = Soup (+5 health). Each Pot has 5 uses. Chef Crumb cooks it.","Read"],
   "Turnip":["You don't know why it was locked in a chest. The turnip isn't telling. It has excellent posture.","Ponder"],
   "Festival Pin":["Proof you climbed onto a roof. Wearing it gets you into the festival for free. Do not explain how you got it.","Wear"],
   "Town Map":["A map of the whole town, folded sixteen ways. Found under the town, by the bar. (What it does: coming soon!)","Unfold"],
   "Lake Perch":["A Lake Perch. Every fish in this lake is this fish. Nobody knows why. Maybe the chef will want these someday.","Admire"],
-  "Reel":["A fishing-pole little buddy and amateur poet, found hiding in a shipwreck's treasure chest. At a fishing spot, press Space to cast; press Space again when the bobber gets yanked under.","Equip"],
+  "Reel":["A fishing-pole little buddy and amateur poet, found hiding in a shipwreck's treasure chest. At a fishing spot, press Space or Q to cast; press Space or Q again when the bobber gets yanked under.","Equip"],
   "Dog Food":["A crunchy bag of dog food from Paws & Claws. Smells like happiness, if happiness were mostly crunchy.",null],
   "Fresh Eggs":["Three fresh eggs from the lake coop, a thank-you from Waffles and the chickens. Still warm.","Admire"],
   "Old Sketch":["A faded drawing of a young woman with paint on her nose, a lanky young man in a beret, and a tiny paintbrush with a face. On the back: \"The Three of Us.\"","Look"],
@@ -504,7 +521,7 @@ const INFO={
   "Balloon":["Makes your NEXT JUMP TWICE AS HIGH! Use it here, then jump. One balloon = one super jump. Great for reaching rooftops.","Use"],
   "Nib":["A sharp little buddy. With Nib equipped, Q jabs enemies. Very pointy, very brave, slightly dramatic.","Equip"],
   "Butter Pat":["A small, guilty curl of festival butter. Slippery. Useful. Do not mention it to Brie.","Ponder"],
-  "Ball of Clay":["Your contest entry. It's a ball. Of clay. Some call it minimalism. You call it \"done.\"","Admire"],
+  "Ball of Clay":["A ball of soft clay, ready to shape. Some call it minimalism. You call it \"done.\"","Admire"],
   "Lopsided Teapot":["Your contest entry. A teapot with a strong lean and stronger opinions. Do not put tea in it.","Admire"],
   "Cheese Recipe":["Butter Cheese: 2 Butter Pats = 1 Cheese Wedge. Chef Crumb can make it. Do not ask how butter becomes cheese.","Read"],
   "Cheese Wedge":["A heroic little wedge of butter cheese. Restores 3 health.","Eat"],
@@ -513,6 +530,9 @@ const INFO={
 function pocketList(){const isKey=n=>n.includes("Key")||KEY_ITEMS.includes(n);if(inv.tab===0)return items.filter(n=>!isKey(n));if(inv.tab===1)return items.filter(isKey);if(inv.tab===2)return[hasDab&&"Dab",hasNib&&"Nib",hasReel&&"Reel"].filter(Boolean);return[]}
 function useSelected(){
   const list=pocketList(),n=list[inv.sel];if(!n)return;
+  if(n==="Apple"){if(health>=maxHealth){sayToast("Your health is already full.");return}useOne(n);health=Math.min(maxHealth,health+2);sayToast("Ate an Apple. +2 health.");inv.sel=Math.min(inv.sel,Math.max(0,pocketList().length-1));return}
+  if(n==="Soup"){if(health>=maxHealth){sayToast("Your health is already full. Save the soup for later.");return}useOne(n);health=Math.min(maxHealth,health+5);inv.sel=Math.min(inv.sel,Math.max(0,pocketList().length-1));sayToast("Ate Soup. +5 health.");return}
+  if(n==="Soup Recipe"){sayToast("Soup: 1 fish + 1 Turnip + a Pot use. Each Pot has 5 uses. Chef Crumb can cook it.");return}
   if(n==="Dab"||n==="Nib"||n==="Reel"){equipped=n;sayToast(n+" equipped! "+buddyBlurb(n));return}
   if(n==="Balloon"){if(balloonOn){sayToast("You're already holding a balloon. Any more and you'd just float away.");return}useOne(n);balloonOn=true;invOpen=false;sayToast("You tie the balloon to your wrist. Your next jump will be twice as high!");return}
   if(n==="Butter Pat"){sayToast("You resist the urge to eat butter straight from your pocket. Growth!");return}
@@ -544,6 +564,10 @@ function drawIcon(n,x,y,scale=1){
 }
 function iconArt(n){
   g.strokeStyle=INK;g.lineWidth=2.5;
+  if(n==="Pot"||n==="Soup"){g.fillStyle="#b9693d";rr(-19,-7,38,26,7);g.fill();g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(-19,-1);g.lineTo(-25,-1);g.lineTo(-25,8);g.lineTo(-19,8);g.moveTo(19,-1);g.lineTo(25,-1);g.lineTo(25,8);g.lineTo(19,8);g.stroke();g.lineWidth=2;g.fillStyle=n==="Soup"?"#efbd59":"#654533";g.beginPath();g.ellipse(0,-7,19,6,0,0,7);g.fill();g.stroke();if(n==="Soup"){g.fillStyle="#75a95a";circle(-6,-8,3);g.fill();g.fillStyle="#fff1cc";circle(6,-6,3);g.fill();g.strokeStyle="#c9c0ac";for(const x of[-8,4]){g.beginPath();g.moveTo(x,-15);g.quadraticCurveTo(x+6,-22,x,-28);g.stroke()}}return}
+  if(n==="Soup Recipe"){g.fillStyle="#fffdf6";rr(-18,-23,36,46,4);g.fill();g.stroke();g.fillStyle="#75a95a";g.fillRect(-17,-22,34,9);g.save();g.scale(.6,.6);g.translate(0,8);iconArt("Soup");g.restore();return}
+  if(n==="Apple"){g.fillStyle="#e5463f";g.beginPath();g.moveTo(0,-12);g.bezierCurveTo(-24,-23,-23,19,-5,21);g.quadraticCurveTo(0,18,5,21);g.bezierCurveTo(23,19,24,-23,0,-12);g.fill();g.stroke();g.strokeStyle="#8a6a4d";g.lineWidth=4;g.beginPath();g.moveTo(0,-10);g.lineTo(3,-23);g.stroke();g.fillStyle="#5fb35a";g.beginPath();g.ellipse(10,-20,8,4,-.4,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();return}
+  if(n==="Branch"){g.strokeStyle=INK;g.lineWidth=8;g.lineCap="round";g.beginPath();g.moveTo(-18,18);g.lineTo(15,-15);g.moveTo(0,0);g.lineTo(-4,-17);g.stroke();g.strokeStyle="#b9825a";g.lineWidth=5;g.stroke();g.lineCap="butt";return}
   if(n==="Canal Minnow"){g.filter="hue-rotate(160deg) saturate(.7) brightness(1.1)";g.scale(.75,.8);iconArt("Lake Perch");g.filter="none";return}
   if(n==="Reed Pike"){g.filter="hue-rotate(40deg) saturate(1.2)";g.scale(1.25,.75);iconArt("Lake Perch");g.filter="none";return}
   if(n==="Clay Carp"){g.filter="hue-rotate(-120deg) saturate(1.5) brightness(.95)";iconArt("Lake Perch");g.filter="none";return}
@@ -596,11 +620,12 @@ function drawInventory(){
   cut(()=>{g.beginPath();g.ellipse(px+150,py+4,128,30,-.04,0,7)},"#17a398",{edge:7});
   g.fillStyle="#fff";g.font="bold 24px "+FONT;g.textAlign="center";g.fillText("Sarah's Pockets",px+150,py+13);
   // wallet
-  cut(()=>rr(px+pw-190,py-14,160,40,20),"#fffdf6",{edge:6});drawCoin(px+pw-160,py+6,11);g.fillStyle=INK;g.font="bold 20px "+FONT;g.textAlign="left";g.fillText(coins+" coins",px+pw-138,py+13);
+  cut(()=>rr(px+pw-240,py-14,160,40,20),"#fffdf6",{edge:6});drawCoin(px+pw-210,py+6,11);g.fillStyle=INK;g.font="bold 20px "+FONT;g.textAlign="left";g.fillText(coins+" coins",px+pw-188,py+13);
+  cut(()=>rr(px+pw-50,py-10,34,34,12),"#e5577b",{edge:4,shadow:false});g.fillStyle="#fff";g.font="bold 23px "+FONT;g.textAlign="center";g.fillText("×",px+pw-33,py+14);g.textAlign="left";
   // tabs
   TABS.forEach((t,i)=>{const tx=px+60+i*120,ty=py+48,sel=i===inv.tab;cut(()=>rr(tx,ty+(sel?0:4),108,36,18),sel?"#f08a3c":"#fffdf6",{edge:5,shadow:sel});g.fillStyle=sel?"#fff":INK;g.font="bold 17px "+FONT;g.textAlign="center";g.fillText(t,tx+54,ty+(sel?24:28))});
   g.textAlign="left";
-  if(inv.tab===3){drawJournal(px,py,pw,ph);footer(px,py,pw,ph,"Tab / Q / E switch pockets · I or Esc closes");return}
+  if(inv.tab===3){drawJournal(px,py,pw,ph);footer(px,py,pw,ph,"Mouse wheel / Up / Down scroll · Tab / Q / E switch pockets · I or Esc closes");return}
   if(inv.tab===4){drawHints(px,py,pw,ph);footer(px,py,pw,ph,"Tab / Q / E switch pockets · I or Esc closes");return}
   const list=pocketList();inv.sel=clamp(inv.sel,0,Math.max(0,list.length-1));
   for(let i=0;i<12;i++){const [x,y]=slotPos(i),sel=i===inv.sel&&list[i];
@@ -616,7 +641,7 @@ function drawInventory(){
   const n=list[inv.sel];
   if(n){g.fillStyle="#fde9c2";circle(dx+dw/2,dy+64,46);g.fill();drawIcon(n,dx+dw/2,dy+64,1.45);
     g.fillStyle=INK;g.font="bold 20px "+FONT;g.textAlign="center";g.fillText((n==="Dab"||n==="Nib"||n==="Reel"?n+" (little buddy)":n==="Recipe Card"?"Recipe: Turnip-Butter Tonic":n==="Cheese Recipe"?"Recipe: Butter Cheese":n)+(count(n)>1?"  ×"+count(n):""),dx+dw/2,dy+136,dw-16);g.textAlign="left";
-    let [desc,verb]=INFO[n]||["",null];if(verb==="Equip"&&n===equipped)verb=null;if(n==="Festival Pin"&&pinWorn)verb="Take off";wrap(desc,dw-32,"15px "+FONT).forEach((l,i)=>{g.fillStyle="#4a4360";g.fillText(l,dx+16,dy+160+i*19)});
+    let [desc,verb]=INFO[n]||["",null];if(n==="Pot")desc=potDescription();if(verb==="Equip"&&n===equipped)verb=null;if(n==="Festival Pin"&&pinWorn)verb="Take off";wrap(desc,dw-32,"15px "+FONT).forEach((l,i)=>{g.fillStyle="#4a4360";g.fillText(l,dx+16,dy+160+i*19)});
     if(verb){const hov=Math.sin(time*4)*.5+.5;cut(()=>rr(dx+dw/2-80,dy+dh-48,160,36,18),"#17a398",{edge:5,shadow:true});g.fillStyle="#fff";g.font="bold 15px "+FONT;g.textAlign="center";g.fillText("▶ "+verb+" (click / Space)",dx+dw/2,dy+dh-25,150);g.textAlign="left"}
   }else{g.fillStyle="#8d8578";g.font="bold 17px "+FONT;g.textAlign="center";const empty=[ "Nothing in here yet. Lint, maybe.","No keys yet. Locks everywhere are relieved.","No little buddy yet. Somewhere, a paintbrush is waiting."][inv.tab];wrap(empty,dw-40,"bold 17px "+FONT).forEach((l,i)=>g.fillText(l,dx+dw/2,dy+120+i*24));g.textAlign="left"}
   footer(px,py,pw,ph,"Arrows or click to choose · Space or the Use button to use · Tab / Q / E switch pockets · I or Esc closes");
@@ -628,12 +653,14 @@ function drawHints(px,py,pw,ph){
   g.strokeStyle="#f2a1b5";g.beginPath();g.moveTo(nx+60,ny+6);g.lineTo(nx+60,ny+nh-6);g.stroke();
   g.fillStyle="#e5577b";g.font="bold 19px "+FONT;g.fillText("Right now:",nx+74,ny+40);
   g.fillStyle=INK;wrap(objective(),nw-110,"bold 17px "+FONT).forEach((l,i)=>g.fillText(l,nx+74,ny+68+i*28));
-  const beats=level===4?beatsL4():level===3?beatsL3():level===2&&l2.hub?beatsHub():level===2?[["Register for the festival",l2.festReg],["Arrive at the festival",l2.intro],["Enter the art contest (optional)",l2.clayEntered],["Free Mr. Biscuits",l2.catFreed],["Survive the butter sculptor",l2.chaseDone],["Find Nib",hasNib],["Hear the contest results",l2.results],["Defeat the festival Smudges",l2.fightDone],["Open the door from the sky",l2.doorOpen]]:[["Raid the wardrobe",potionCollected&&roadChestKeyCollected],["Investigate the overnight gate",homeIntroSeen],["Unlock the road chest",firstChestOpen],["Ride the upside-down fountain",fountainKeyCollected],["Fetch Mrs. Maple a ladder",ladderGiven],["Open Grandma's chest",grandChestOpen],["Bring color back to the flower",flowerRestored],["Unlock the town gate",gateOpen]];
+  const beats=level===4?beatsL4():level===3?beatsL3():level===2&&l2.hub?beatsHub():level===2?[["Register for the festival",l2.festReg],["Arrive at the festival",l2.intro],["Enter the art contest (optional)",contestEntered()],["Free Mr. Biscuits",l2.catFreed],["Survive the butter sculptor",l2.chaseDone],["Find Nib",hasNib],["Hear the contest results",l2.results],["Defeat the festival Smudges",l2.fightDone],["Open the door from the sky",l2.doorOpen]]:[["Raid the wardrobe",potionCollected&&roadChestKeyCollected],["Investigate the overnight gate",homeIntroSeen],["Unlock the road chest",firstChestOpen],["Ride the upside-down fountain",fountainKeyCollected],["Fetch Mrs. Maple a ladder",ladderGiven],["Open Grandma's chest",grandChestOpen],["Bring color back to the flower",flowerRestored],["Unlock the town gate",gateOpen]];
   const done=beats.filter(b=>b[1]);g.fillStyle="#17a398";g.font="bold 17px "+FONT;g.fillText("Done so far ("+done.length+"/"+beats.length+")"+(level===1&&roofItemCollected?"  ★ Roof secret found!":""),nx+74,ny+156);
   g.font="16px "+FONT;done.slice(-4).forEach((b,i)=>{g.fillStyle="#17a398";g.fillText("✔",nx+78,ny+184+i*28);g.fillStyle=INK;g.fillText(b[0],nx+102,ny+184+i*28)});
   if(!done.length){g.fillStyle="#8d8578";g.fillText("Nothing yet. The day is young.",nx+78,ny+184)}
 }
 function invClick(mx,my){
+  if(mx>=820&&mx<=854&&my>=36&&my<=70){invOpen=false;return}
+  if(inv.tab===3&&mx>=830&&mx<=856&&my>=208&&my<=444){inv.journalScroll=clamp((my-208)/236*journalScrollMax(),0,journalScrollMax());return}
   const px=90,py=46;for(let i=0;i<5;i++){const tx=px+60+i*120,ty=py+48;if(mx>tx&&mx<tx+108&&my>ty&&my<ty+40){inv.tab=i;inv.sel=0;return}}
   if(inv.tab<3&&mx>590+125-80&&mx<590+125+80&&my>156+290-48&&my<156+290-12){useSelected();return}
   if(inv.tab<3){const list=pocketList();for(let i=0;i<list.length;i++){const [x,y]=slotPos(i);if(Math.hypot(mx-x,my-y)<SLOT.r){inv.sel=i;return}}}
@@ -642,16 +669,19 @@ function invClick(mx,my){
 // ---------------------------------------------------------------------------
 // Input
 // ---------------------------------------------------------------------------
-function toggleInv(){if(dlg.on||showEndScreen)return;invOpen=!invOpen;if(invOpen){inv.sel=0}}
-actionBtn.onclick=()=>{actionBtn.blur();if(titleMenu){titlePick(titleMenu.sel);return}if(fishScene()&&fish.ph>0){fishSpace();return}if(mini){miniPress();return}if(book){if(book.t>.4)closeBook();return}if(lvlUp){closeLvl();return}if(dlg.on)advance();else{const it=getInteract();if(it&&!invOpen)it[1]()}};
+function toggleInv(){if(dlg.on||showEndScreen||trade)return;invOpen=!invOpen;if(invOpen){inv.sel=0}}
+actionBtn.onclick=()=>{actionBtn.blur();if(trade){tradeConfirm();return}if(titleMenu){titlePick(titleMenu.sel);return}if(fishScene()&&fish.ph>0){fishSpace();return}if(mini){miniPress();return}if(book){if(book.t>.4)closeBook();return}if(lvlUp){closeLvl();return}if(dlg.on)advance();else{const it=getInteract();if(it&&!invOpen)it[1]()}};
 invBtn.onclick=()=>{invBtn.blur();toggleInv()};
 c.addEventListener("click",e=>{if(titleMenu){const r=c.getBoundingClientRect(),my=(e.clientY-r.top)*H/r.height-H/2;if(my>-30&&my<16)titlePick(0);else if(my>28&&my<74)titlePick(1);return}if(mini){miniPress();return}if(book){if(book.t>.4)closeBook();return}if(lvlUp){closeLvl();return}const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
+  if(trade){tradeClick(mx,my);return}
   if(showEndScreen){if(endT>1){if(level===1)startLevel2();else if(level===2)startLevel3();else if(level===3)returnHome();else if(level===4)afterL4End()}return}
   if(dlg.on){const hit=dlg.rects.findIndex(([x,y,w,h])=>mx>x&&mx<x+w&&my>y&&my<y+h);if(dlg.rects.length&&hit<0)return;if(hit>=0)dlg.choice=hit;advance();return}if(invOpen)invClick(mx,my)});
+c.addEventListener("wheel",e=>{if(invOpen&&inv.tab===3&&!trade){e.preventDefault();scrollJournal(e.deltaY)}},{passive:false});
 const key=k=>k.length===1?k.toLowerCase():k;
 window.addEventListener("keydown",e=>{
   const k=key(e.key);if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","Tab"].includes(k))e.preventDefault();
   if(titleMenu){if(k==="ArrowUp"||k==="w"||k==="ArrowDown"||k==="s")titleMenu.sel=1-titleMenu.sel;if((k===" "||k==="Enter")&&!e.repeat)titlePick(titleMenu.sel);return}
+  if(trade){e.preventDefault();tradeKey(k,e.repeat);return}
   if(mini){if((k===" "||k==="Enter")&&!e.repeat)miniPress();return}
   if(book){if((k===" "||k==="Enter"||k==="Escape")&&!e.repeat&&book.t>.4)closeBook();return}
   if(lvlUp){if((k===" "||k==="Enter")&&!e.repeat)closeLvl();return}
@@ -661,6 +691,7 @@ window.addEventListener("keydown",e=>{
     if((k===" "||k==="Enter")&&!e.repeat)advance();return}
   if(k==="i"&&!e.repeat){toggleInv();return}
   if(invOpen){
+    if(inv.tab===3){const scrollKeys={ArrowDown:80,s:80,ArrowUp:-80,w:-80,PageDown:220,PageUp:-220,Home:-1e9,End:1e9};if(k in scrollKeys){e.preventDefault();scrollJournal(scrollKeys[k]);return}}
     const n=pocketList().length;
     if(k==="Escape")invOpen=false;
     else if(k==="Tab"||k==="e"){inv.tab=(inv.tab+1)%5;inv.sel=0}
@@ -671,7 +702,7 @@ window.addEventListener("keydown",e=>{
     else if(k==="ArrowUp"||k==="w")inv.sel=Math.max(0,inv.sel-SLOT.cols);
     else if(k===" "||k==="Enter")useSelected();
     return}
-  if(k===" "&&!e.repeat&&fishScene()&&fish.ph>0){fishSpace();return}
+  if((k===" "||k==="q")&&!e.repeat&&fishScene()&&fish.ph>0){fishSpace();return}
   if(k===" "&&!e.repeat){const it=getInteract();if(it)it[1]();else sayToast("Nothing to activate here. You activate your imagination instead.");return}
   if((k==="ArrowUp"||k==="w")&&s.ground&&!e.repeat&&!onLadder()){
     if(dogOn){l2.rising=true;s.vy=-240}else if(balloonOn){s.vy=-834;balloonOn=false;balloonsAway.push({scene,x:center()+8,y:s.y-40,t:0});sayToast("WHOOSH! The balloon yanks you sky-high… then drifts off to a better life.")}else s.vy=-590;s.ground=false}
@@ -691,6 +722,7 @@ const onLadder=()=>scene==="resident"&&ladderGiven&&Math.abs(center()-478)<34;
 // ---------------------------------------------------------------------------
 function update(dt){
   if(titleMenu)return;
+  if(trade){updateAction();return}
   if(deadT>0){deadT+=dt;if(deadT>3)finishCrumple();return}
   for(const p of xpPops)p.t+=dt;xpPops=xpPops.filter(p=>p.t<1.4);
   if(mini){updateMini(dt);return}
@@ -716,7 +748,7 @@ function update(dt){
   if(dlg.on||invOpen||complete){updateAction();return}
   if(fishScene()&&fish.ph>0){updateFishing(dt);updateAction();return}
   let dir=(keys.has("ArrowRight")||keys.has("d")?1:0)-(keys.has("ArrowLeft")||keys.has("a")?1:0);
-  s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground&&!onLadder();if(s.duck)dir=scene==="clay"?dir*.35:0;
+  s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground&&!onLadder();if(s.duck)dir=scene==="clay"||scene==="nook"?dir*.35:0;
   const oldX=s.x;s.x+=dir*245*dt;s.x=clamp(s.x,worldMin(),worldW()-s.w);if(scene==="shop")s.x=clamp(s.x,30,COUNTER.x-6-s.w);
   if(scene==="festival")for(const b of CRATES){if(s.x+s.w>b.x&&s.x<b.x+b.w&&s.y+s.h>b.y+6&&s.y<b.y+b.h){if(oldX+s.w<=b.x+1)s.x=b.x-s.w;else if(oldX>=b.x+b.w-1)s.x=b.x+b.w}}if(dir)s.face=Math.sign(dir);s.walk=dir&&s.ground?s.walk+dt*14:0;
   if(scene==="clay")clayWalls(oldX);
@@ -732,7 +764,7 @@ function update(dt){
   if(scene==="under")ps.push({...TRAMP_U,tramp:-1150});
   if(scene==="nook")ps.push(...nookPlats());
   if(scene==="festival"&&s.y+s.h<=FLOOR2.y+2&&s.vy>=0&&!dogOn)s.x=clamp(s.x,FLOOR2.x+8,FLOOR2.x+FLOOR2.w-s.w-8);
-  if(scene==="festival"){ps.push(...CRATES,LIB_ROOF,...CLOUDS,...BARS,FLOOR2);if(l2.tramp)ps.push({...TRAMP_F,tramp:-900});if(l2.trail)ps.push(...TRAIL)}
+  if(scene==="festival"){ps.push(...CRATES,LIB_ROOF,...CLOUDS,...BARS,FLOOR2);if(l2.tramp)ps.push({...TRAMP_F,tramp:-900});if(l2.trail&&!l2.hub)ps.push(...TRAIL)}
   for(const p of ps){if(s.vy>=0&&s.x+s.w>p.x&&s.x<p.x+p.w&&oldFeet<=(p.mover?Math.max(p.y,p.py)+2:p.y+1)&&s.y+s.h>=p.y){
     if(p.tramp){s.y=p.y-s.h;s.vy=p.tramp;s.squash=.7;burst(center(),p.y,6,["#3bb6c4","#fff"]);continue}
     if(p.bed&&s.vy>420){s.y=p.y-s.h;s.vy=-Math.min(760,s.vy*1.08);s.squash=.7;if(!bedBounced){bedBounced=true;sayToast("BOING! Your bed is 40% mattress, 60% trampoline.")}continue}
@@ -766,6 +798,7 @@ function update(dt){
   if(scene==="under"){updateUnder();if(dlg.on){updateAction();return}}
   if(scene==="beach"||scene==="lighthouse"){updateL3(dt,oldFeet);if(dlg.on){updateAction();return}}
   if(scene==="clay"||scene==="nook"){updateClay(dt,oldFeet);if(dlg.on){updateAction();return}}
+  updateTreeFoes(dt,oldFeet);
   for(const l of loot){if(l.got||l.scene!==scene)continue;l.wait=Math.max(0,(l.wait||0)-dt);l.vy+=1450*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;if(l.y>G-14){l.y=G-14;l.vy=-l.vy*.35;if(Math.abs(l.vy)<60)l.vy=0;l.vx*=.85}
     if(l.wait<=0&&Math.abs(center()-l.x)<28&&l.y>s.y-10&&l.y<s.y+s.h+10){l.got=true;burst(l.x,l.y,6,["#f4c84f","#fff"]);if(l.type==="coin")coins++;else{addItem(l.name);sayToast(l.name==="Turnip"?"Got a Turnip! Why was it locked up? You're afraid to ask.":"Got "+l.name+"!")}}}
   if(!s.wasGround&&s.ground&&s.squash>.95)s.squash=.9;
@@ -776,6 +809,7 @@ function update(dt){
 }
 function updateParticles(dt){for(const p of parts){p.vy+=600*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;p.rot+=p.vr*dt;p.life-=dt}parts=parts.filter(p=>p.life>0)}
 function updateAction(){
+  if(trade){const row=tradeRows()[trade.sel];actionBtn.disabled=!tradeCanConfirm(row);actionBtn.textContent=trade.mode==="craft"?"Make selected":trade.mode==="buy"?"Buy selected":"Sell selected";invBtn.disabled=true;invBtn.textContent="Pockets";return}
   if(dlg.on){actionBtn.disabled=false;actionBtn.textContent="Continue ▶";invBtn.disabled=true;return}
   const it=invOpen||complete?null:getInteract();actionBtn.disabled=!it;actionBtn.textContent=it?it[0]:"Activate";invBtn.disabled=complete;invBtn.textContent=invOpen?"Close pockets":"Pockets";
 }
@@ -884,7 +918,7 @@ function drawSarah(){
   // "!" bubble when something can be activated
   if(!dlg.on&&!invOpen&&getInteract()?.[2]){const bx=center(),by=s.y-30+Math.sin(time*7)*3;cut(()=>{g.beginPath();g.ellipse(bx,by,14,16,0,0,7)},"#e5577b",{edge:6});g.fillStyle="#fff";g.font="bold 20px "+FONT;g.textAlign="center";g.fillText("!",bx,by+7);g.textAlign="left"}
 }
-function groundUnder(){if(scene==="beach"||scene==="lighthouse")return l3GroundUnder();if(scene==="clay")return clayGroundUnder();if(scene==="nook")for(const p of nookPlats())if(s.x+s.w>p.x&&s.x<p.x+p.w&&s.y+s.h<=p.y+4)return p.y;if(scene==="bedroom"&&s.x+s.w>105&&s.x<385&&s.y+s.h<=350)return 346;if(scene==="resident"&&ladderGiven&&s.x+s.w>400&&s.y+s.h<=284)return 280;if(scene==="outside")for(const p of platforms)if(s.x+s.w>p.x&&s.x<p.x+p.w&&s.y+s.h<=p.y+4)return p.y;if(scene==="festival"){for(const p of CRATES.concat(l2.trail?TRAIL:[],[LIB_ROOF],CLOUDS,BARS,[FLOOR2]))if(s.x+s.w>p.x&&s.x<p.x+p.w&&s.y+s.h<=p.y+4)return p.y}return G}
+function groundUnder(){if(scene==="beach"||scene==="lighthouse")return l3GroundUnder();if(scene==="clay")return clayGroundUnder();if(scene==="nook")for(const p of nookPlats())if(s.x+s.w>p.x&&s.x<p.x+p.w&&s.y+s.h<=p.y+4)return p.y;if(scene==="bedroom"&&s.x+s.w>105&&s.x<385&&s.y+s.h<=350)return 346;if(scene==="resident"&&ladderGiven&&s.x+s.w>400&&s.y+s.h<=284)return 280;if(scene==="outside")for(const p of platforms)if(s.x+s.w>p.x&&s.x<p.x+p.w&&s.y+s.h<=p.y+4)return p.y;if(scene==="festival"){for(const p of CRATES.concat(l2.trail&&!l2.hub?TRAIL:[],[LIB_ROOF],CLOUDS,BARS,[FLOOR2]))if(s.x+s.w>p.x&&s.x<p.x+p.w&&s.y+s.h<=p.y+4)return p.y}return G}
 function drawFlowers(){for(const f of flowers){if(f.x<camera-80||f.x>camera+W+80)continue;const gray=f.kind==="gray"&&stormDone&&!flowerRestored;groundShadow(f.x,G+2,18);
   sprite(f.x,G+4,56,86,()=>drawFlowerBody(gray,gray,f.kind==="gray"&&flowerRestored),{rot:Math.sin(time*2+f.x)*.04+Math.sin(time*18)*f.wig*.12,sy:1-f.wig*.06})}}
 
@@ -899,6 +933,31 @@ function drawDoodles(){for(const d of doodles){if(d.scene!==scene||d.found)conti
   if(pulse>0){g.save();g.globalAlpha=pulse*.6;g.strokeStyle="#3bb6c4";g.lineWidth=5;g.setLineDash([12,10]);circle(dab.x,dab.y,(1-pulse)*340);g.stroke();g.restore()}}
 function star(x,y,r1,r2){g.beginPath();for(let i=0;i<10;i++){const r=i%2?r2:r1,a=i/10*Math.PI*2-Math.PI/2;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
 function cloud(x,y,sc){g.save();if(scene==="festival")g.globalAlpha=.45;cut(()=>{g.beginPath();g.moveTo(x-50*sc,y+14*sc);g.arc(x-30*sc,y+2*sc,20*sc,Math.PI*.9,Math.PI*1.6);g.arc(x,y-10*sc,26*sc,Math.PI*1.1,Math.PI*1.9);g.arc(x+32*sc,y+2*sc,20*sc,Math.PI*1.4,Math.PI*2.1);g.lineTo(x+50*sc,y+14*sc);g.closePath()},"#fffdf8",{edge:0,line:2});g.restore()}
+let treeShakes={},treeFoes=[],treeHarvested={};
+function beginTreeShake(x){const age=time-(treeShakes[scene+":"+x]??-100);g.save();g.translate(x,G);g.rotate(age<.8?Math.sin(age*35)*.065*(1-age/.8):0);g.translate(-x,-G)}
+function shakeTree(x){
+  const key=scene+":"+x;if(time-(treeShakes[key]??-100)<.9)return;treeShakes[key]=time;
+  const roll=Math.random(),dir=center()<x?1:-1;
+  burst(x,G-90,10,["#66bf72","#4fae67","#b2d984"]);
+  if(!treeHarvested[key]){
+    treeHarvested[key]=true;const fruits=scene==="orchard"?6:scene==="lake"?3:4;
+    for(let i=0;i<fruits;i++)spill(x+(i-(fruits-1)/2)*9,G-115,"item","Apple",(i-(fruits-1)/2)*35);
+    if(roll<.25)spill(x,G-110,"item","Branch",dir*65);
+  }else if(roll<.5)spill(x,G-110,"item","Branch",dir*65);
+  else if(roll<.6)treeFoes.push({scene,x:x+dir*42,y:G-150,vy:0,base:G,min:x-110,max:x+110,dir,alive:true,flat:0,landed:false,safe:.6});
+}
+function updateTreeFoes(dt,oldFeet){
+  for(const m of treeFoes){if(m.scene!==scene)continue;if(!m.alive){m.flat=Math.min(1,m.flat+dt*3);continue}
+    if(!m.landed){m.vy+=950*dt;m.y+=m.vy*dt;if(m.y>=G-32){m.y=G-32;m.landed=true}continue}
+    m.safe=Math.max(0,m.safe-dt);m.x+=m.dir*52*dt;if(m.x<m.min||m.x>m.max){m.dir*=-1;m.x=clamp(m.x,m.min,m.max)}
+    if(s.x+s.w>m.x-20&&s.x<m.x+20&&s.y+s.h>G-32&&s.y<G){
+      if(s.vy>0&&oldFeet<=G-18){m.alive=false;s.vy=-430;burst(m.x,G-30,14,[INK,"#5b5277","#fff"]);spill(m.x,G-40,"coin",null,m.dir*65);gainXP("Smudge",m.x,G-55)}
+      else if(s.inv<=0&&m.safe<=0){hurtHP(1);s.inv=1.3;s.vy=-280;s.x+=center()<m.x?-36:36;if(health<=0){crumple();return}}
+    }
+  }
+  treeFoes=treeFoes.filter(m=>m.alive||m.flat<1);
+}
+function drawTreeFoes(){for(const m of treeFoes){if(m.scene!==scene)continue;if(m.landed)groundShadow(m.x,G+2,18);sprite(m.x,m.y+32,46,36,drawSmudgeBody,{sx:m.dir>0?-1:1,sy:m.alive?1:Math.max(.03,.2*(1-m.flat)),alpha:m.alive?1:1-m.flat})}}
 function tree(x,y,sc,col="#58b56a"){cut(()=>rr(x-7*sc,y-60*sc,14*sc,60*sc,4),"#a8714a");cut(()=>{g.beginPath();g.arc(x,y-78*sc,34*sc,0,7)},col);cut(()=>{g.beginPath();g.arc(x-20*sc,y-60*sc,22*sc,0,7)},col,{shadow:false});cut(()=>{g.beginPath();g.arc(x+22*sc,y-62*sc,22*sc,0,7)},col,{shadow:false});g.fillStyle="rgba(255,255,255,.35)";circle(x-10*sc,y-92*sc,8*sc);g.fill()}
 function sky(top="#8fd3f0",bot="#e9f8f1"){const gr=g.createLinearGradient(0,0,0,G);gr.addColorStop(0,top);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,W,H)}
 
@@ -1007,10 +1066,11 @@ function drawCrates(){for(let i=0;i<4;i++){const y=330+i*27.5;cut(()=>rr(1360,y,
   g.fillStyle=INK;g.font="bold 10px "+FONT;g.textAlign="center";g.fillText("ART STUFF",1396,348);g.fillText("FRAGILE",1396,376);g.fillText("NO JUMPING",1396,403);g.fillText("(PLEASE)",1396,431);g.textAlign="left"}
 function drawMailbox(){cut(()=>rr(591,G-62,8,62,2),"#a8714a");cut(()=>{g.beginPath();g.moveTo(576,G-62);g.lineTo(576,G-80);g.arc(595,G-80,19,Math.PI,0);g.lineTo(614,G-62);g.closePath()},"#e5577b",{edge:6});if(!mailRead){cut(()=>rr(612,G-92,5,22,2),"#f4c84f",{edge:3,shadow:false});cut(()=>rr(612,G-92,14,9,2),"#f4c84f",{edge:3,shadow:false})}}
 function drawLadderTree(){
+  beginTreeShake(2993);
   cut(()=>rr(2980,G-150,26,150,6),"#a8714a",{edge:8});
   for(const [dx,dy,r,col] of[[0,-190,52,"#4fae67"],[-42,-160,36,"#66bf72"],[42,-165,38,"#66bf72"],[0,-230,34,"#78c982"]])cut(()=>{g.beginPath();g.arc(2993+dx,G+dy,r,0,7)},col,{edge:8});
-  g.fillStyle="#e5577b";for(const [dx,dy] of[[-20,-200],[22,-180],[-44,-150],[10,-232]]){circle(2993+dx,G+dy,5);g.fill()}
-  if(!ladderCollected){g.save();g.translate(2958,G);g.rotate(.3);cut(()=>{g.beginPath();g.rect(-3,-130,6,130);g.rect(19,-130,6,130);for(let y=-115;y<0;y+=22)g.rect(0,y,22,5)},"#d39f5b",{edge:5});g.restore()}
+  if(!treeHarvested["outside:2993"]){g.fillStyle="#e5577b";for(const [dx,dy] of[[-20,-200],[22,-180],[-44,-150],[10,-232]]){circle(2993+dx,G+dy,5);g.fill()}}
+  if(!ladderCollected){g.save();g.translate(2958,G);g.rotate(.3);cut(()=>{g.beginPath();g.rect(-3,-130,6,130);g.rect(19,-130,6,130);for(let y=-115;y<0;y+=22)g.rect(0,y,22,5)},"#d39f5b",{edge:5});g.restore()}g.restore();
 }
 function drawOutside(){
   drawOutsideBackground();
@@ -1111,7 +1171,7 @@ function drawEndScreen(){
   g.fillStyle="#17a398";g.font="bold 26px "+FONT;
   if(level<3){if(endT>1){g.globalAlpha=.6+Math.sin(time*4)*.4;g.fillText("Press Space (or click) to continue to "+(level===1?"Part 2":"Level 1")+" →",0,40);g.globalAlpha=1}}
   else if(endT>1){g.globalAlpha=.6+Math.sin(time*4)*.4;g.fillText(level===4?"Press Space (or click) to keep going →":"Press Space (or click) to head home to town →",0,40);g.globalAlpha=1}
-  g.fillStyle="#7a7088";g.font="italic 16px "+FONT;g.fillText("Coins collected: "+coins+"  ·  Sarah is Lv "+plv+(level===1?(roofItemCollected?"  ·  Roof secret: found!":"  ·  Roof secret: still up there…"):(l2.clayEntered?"  ·  \""+l2.entry+"\": tried, and rewarded":"")),0,86);
+  g.fillStyle="#7a7088";g.font="italic 16px "+FONT;g.fillText("Coins collected: "+coins+"  ·  Sarah is Lv "+plv+(level===1?(roofItemCollected?"  ·  Roof secret: found!":"  ·  Roof secret: still up there…"):(contestEntered()?"  ·  "+contestEntryNames()+": tried, and rewarded":"")),0,86);
   g.restore();g.textAlign="left";
   if(Math.random()<.3)parts.push({scene,x:camera+Math.random()*W,y:-10,vx:(Math.random()-.5)*60,vy:60,life:3,rot:0,vr:(Math.random()-.5)*8,color:["#e5577b","#f4c84f","#17a398","#7cc6f2"][Math.floor(Math.random()*4)]});
   g.save();g.translate(-camera,0);drawParticles();g.restore();
@@ -1162,7 +1222,7 @@ const LOOKS={
 };
 const NPC_X={"Mr. Umber":250,"Pippa":305,"Potter Pat":560,"Chef Crumb":860,"Gus":1005,"Lou":2365,"Inka":2470,"Announcer":3085,"Juniper":3160};
 let level=1,checkpointScene="outside",hasNib=false,equipped="Dab",jabT=0,l2={},fsm=[];
-function resetL2(){l2={intro:false,registered:false,clayMade:false,clayEntered:false,cardTaken:false,chefMet:false,catSeen:false,butterTaken:false,catFreed:false,
+function resetL2(){l2={intro:false,registered:false,clayMade:false,clayEntered:false,paintingEntered:false,cardTaken:false,chefMet:false,catSeen:false,butterTaken:false,catFreed:false,
   chase:0,chaseT:0,chaseDone:false,brieX:1385,brieFace:-1,brieHid:{},confused:0,refusals:0,slapped:false,trail:false,nibMet:false,results:false,finale:false,
   fightDone:false,drain:0,tearT:0,spikeDown:false,spikeHit:0,spikeTalk:0,spikeInv:0,spikeFlash:0,walk:0,catWalk:0,pendRes:false,curtain:0,roofChest:false,cloudCoins:[0,0,0,0],fairy:0,fx:0,fy:0,foe:null,doorY:null,doorOpen:false,mapleDone:false,maple:null,mapleTalked:false,done:false,catState:"stuck",talk:{},w1:false,w2:false,nibCheer:false};fsm=[]}
 resetL2();
@@ -1184,7 +1244,7 @@ function festInteract(){
   if(l2.chase===1||(l2.finale&&!l2.fightDone)||(l2.done&&!l2.hub))return null;
   if(!l2.hub&&onF2())for(let i=1;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
   if(!l2.roofChest&&near(2150,40)&&Math.abs(s.y+s.h-LIB_ROOF.y)<3)return["Open the rooftop chest",roofChest];
-  if(near(SAVE_DOOR,30)&&s.ground&&s.y+s.h<=FLOOR2.y+2)return["Save at the Save Block",()=>{setTimeout(saveGame,0);checkpoint=SAVE_DOOR-s.w/2;checkpointY=FLOOR2.y-s.h;checkpointScene="festival";health=maxHealth;burst(SAVE_DOOR,FLOOR2.y-70,12,["#f4c84f","#fff"]);sayToast("Saved! Health restored. Press R any time to come back here.")}];
+  if(near(SAVE_DOOR,30)&&s.ground&&s.y+s.h<=FLOOR2.y+2)return["Save at the Save Block",()=>{setTimeout(saveGame,0);checkpoint=SAVE_DOOR-s.w/2;checkpointY=FLOOR2.y-s.h;checkpointScene="festival";burst(SAVE_DOOR,FLOOR2.y-70,12,["#f4c84f","#fff"]);sayToast("Saved! Press R any time to come back here.")}];
   if(l2.doorY!=null&&l2.doorY>=FLOOR2.y&&!l2.doorOpen&&near(DOOR_X,44)&&s.y+s.h<=FLOOR2.y+2)return[has("Smudgy Key")?"Unlock the sky door":"Inspect the sky door",skyDoor];
   if(!onFloor())return null;
   const T=(label,fn)=>[label,fn,true];
@@ -1214,19 +1274,23 @@ function pippa(){const l=hasNib?["Is that a PENCIL with a FACE? Best. Festival. 
 const ENTRIES={"Ball of Clay":{short:"ball",enter:"\"Ball of Clay.\" Bold. Round. Unapologetic. Entered!",run:"Your ball is officially in the running! Spherically speaking, it's a frontrunner.",after:"Congratulations on your… participation! Spherically speaking, you were a frontrunner.",award:"for her sculpture \"Ball of Clay\""},
   "Lopsided Teapot":{short:"teapot",enter:"\"Lopsided Teapot.\" It leans. It dares. It probably leaks. Entered!",run:"Your teapot is officially in the running! It's leaning toward victory. Literally.",after:"Congratulations! Your teapot tried its best. Mostly sideways.",award:"for her ceramic \"Lopsided Teapot\""}};
 const entryHeld=()=>Object.keys(ENTRIES).find(has);
+const contestEntered=()=>l2.paintingEntered||l2.clayEntered;
+const contestEntryNames=()=>[l2.paintingEntered&&"Painting",l2.clayEntered&&l2.entry].filter(Boolean).join(" and ");
 function registrar(){
-  if(l2.clayEntered){const e=ENTRIES[l2.entry];start([["Registrar",l2.results?e.after:e.run]]);return}
+  if(l2.results){start([["Registrar",contestEntered()?"Congratulations on your participation! Your "+contestEntryNames()+" made quite an impression.":"Entries are closed! There's always next year."]]);return}
+  l2.registered=true;
   const held=entryHeld();
-  if(held){start([["Sarah","I made an entry! It's… a "+ENTRIES[held].short+"."],["Registrar",ENTRIES[held].enter]],()=>{removeItem(held);l2.entry=held;l2.clayEntered=true;sayToast("Your "+held+" is entered in the art contest!")});return}
-  if(l2.results){start([["Registrar","Entries are closed! There's always next year. Practice your spheres."]]);return}
-  if(!l2.registered){l2.registered=true;start([
-    ["Registrar","Welcome to the Town Art Contest! Name?"],
-    ["Sarah","Sarah! My entry is a banner I painted mys— oh no."],
-    ["Sarah","I left it at home. On my bed. Drying. Next to my dignity."],
-    ["Registrar","Happens every year. The Clay Corner — the very first booth, right next door — lets you whip something up. Bring it back and I'll enter it."],
-    ["Registrar","Totally optional, of course. Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]
-  ]);return}
-  start([["Registrar","Make something at the Clay Corner and bring it back! Or don't. Art is about choices."]]);
+  const choices=[];
+  if(!l2.paintingEntered)choices.push(["Enter my painting","painting"]);
+  if(!l2.clayEntered&&held)choices.push(["Enter my "+held,held]);
+  if(!choices.length){start([["Registrar",l2.clayEntered?"Your painting and your "+l2.entry+" are both entered! Good luck!":"Your painting is entered! You can also make something at the Clay Corner and bring it back before judging."]]);return}
+  choices.push(["Nothing right now",null]);
+  start([["Registrar","You can enter a painting, a clay piece, or both. What would you like to enter?",choices.map(c=>c[0]),i=>{
+    const entry=choices[i][1];
+    if(!entry)return;
+    if(entry==="painting"){start([["Sarah","I'd like to enter the painting I brought for the festival."],["Registrar","Painting entered! You can bring a clay piece too, if you like."]],()=>{l2.paintingEntered=true;sayToast("Your painting is entered in the art contest!")});return}
+    start([["Sarah","I made an entry! It's… a "+ENTRIES[entry].short+"."],["Registrar",ENTRIES[entry].enter]],()=>{useOne(entry);l2.entry=entry;l2.clayEntered=true;sayToast("Your "+entry+" is entered in the art contest!")});
+  }]]);
 }
 function potter(){
   if(l2.clayMade){start([["Potter Pat",l2.clayMade==="Lopsided Teapot"?"One masterpiece per customer. Also, I'm out of the clay that leans.":"Make another? No? Wise. Peak ball has been achieved."]]);return}
@@ -1246,25 +1310,13 @@ function potter(){
   }]]));
 }
 function saveFest(x){setTimeout(saveGame,0);
-  checkpointY=null;checkpoint=x-s.w/2;checkpointScene="festival";health=maxHealth;burst(x,G-70,12,["#f4c84f","#fff"]);
-  sayToast("Saved! Health restored. Press R any time to come back to this Save Block.");
+  checkpointY=null;checkpoint=x-s.w/2;checkpointScene="festival";burst(x,G-70,12,["#f4c84f","#fff"]);
+  sayToast("Saved! Press R any time to come back to this Save Block.");
 }
 function chef(){
-  const pre=l2.chefMet?[]:[["Chef Crumb","Bonjour! I am Chef Crumb. I cook healing recipes — but only from proper recipe cards. Fire codes. Also, feelings."]];l2.chefMet=true;
-  const menu=[];if(has("Recipe Card"))menu.push(["Turnip-Butter Tonic (Turnip + Butter Pat)","tonic"]);if(has("Cheese Recipe"))menu.push(["Butter Cheese (2 Butter Pats)","cheese"]);menu.push(["Nothing right now",null]);
-  if(menu.length===1){start(pre.concat([["Chef Crumb",l2.hub?"The festival is over, but Chef Crumb's kitchen never closes! Bring me a recipe card and the ingredients, and I will cook.":"Bring me a recipe card and the ingredients, and I will cook! I saw a card blowing around by the café table, near the Clay Corner."]]));return}
-  start(pre.concat([["Chef Crumb","Ah, recipe cards! What shall I cook, chérie?",menu.map(m=>m[0]),i=>{
-    const what=menu[i][1];
-    if(!what){start([["Chef Crumb","Très bien. My stove is always warm. Like my heart."]]);return}
-    if(what==="tonic"){
-      const miss=[];if(!has("Turnip"))miss.push("a Turnip");if(!has("Butter Pat"))miss.push("a Butter Pat");
-      if(miss.length){start([["Chef Crumb","For the Tonic I need "+miss.join(" and ")+"."+(miss.includes("a Butter Pat")?" Butter is hard to find today… everyone is staring at that swan.":"")]]);return}
-      useOne("Turnip");useOne("Butter Pat");addItem("Health Potion");burst(860,G-90,20);
-      start([["Chef Crumb","Sizzle… whisk… a pinch of courage… VOILÀ!"],["Chef Crumb","One Turnip-Butter Tonic! It is a Health Potion now. Do not ask me how. Cooking is magic."]],()=>sayToast("Got a Health Potion!"));return}
-    if(count("Butter Pat")<2){start([["Chef Crumb","Butter Cheese needs TWO Butter Pats. You have "+count("Butter Pat")+". I am a chef, not a magician. Well. A little bit a magician."]]);return}
-    useOne("Butter Pat");useOne("Butter Pat");addItem("Cheese Wedge");burst(860,G-90,20,["#f4c84f","#fff"]);
-    start([["Chef Crumb","Butter… plus butter… plus a wink… = CHEESE! Science cannot explain it. I do not let science in my kitchen."]],()=>sayToast("Got a Cheese Wedge! Eat it from your Pockets to restore 3 health."));
-  }]]));
+  trade=null;invOpen=false;
+  const hello=l2.chefMet?"What shall we cook? Let's see which ingredients you have.":"Bonjour! Once you find a recipe, I can make it whenever you bring the ingredients.";l2.chefMet=true;
+  start([["Chef Crumb",hello,["Show cooking recipes","Nothing right now"],i=>{if(i===0)openCraft("chef")}]]);
 }
 function gus(){
   if(l2.hub&&!l2.talk.gusHub){l2.talk.gusHub=1;start([["Gus","Hey! You're back! Look — the elevator's FIXED. Plaza to the second floor and back. Hop in any time!"]]);return}
@@ -1361,8 +1413,8 @@ function runResults(){
     ["Dab","I… I DID travel with the legendary adventurer. But I never thought the prophecy might point to… Sarah, it might be about YOU!"],
     ["Sarah","Whoa, whoa, whoa. I'm an artist. I paint teapots. I came here for lemonade, not a prophecy."]
   ];
-  if(l2.clayEntered)p.push(["Announcer","Also! A special \"For Trying\" award — and 20 coins — goes to Sarah, "+ENTRIES[l2.entry].award+"!"],["Sarah","I'll take it."]);
-  start(p,()=>{if(l2.clayEntered){coins+=20;burst(center(),s.y,24,["#f4c84f","#fff"])}startFinale()});
+  if(contestEntered())p.push(["Announcer","Also! A special \"For Trying\" award — and 20 coins — goes to Sarah, "+(l2.paintingEntered?"for her painting"+(l2.clayEntered?" and her "+l2.entry:""):ENTRIES[l2.entry].award)+"!"],["Sarah","I'll take it."]);
+  start(p,()=>{if(contestEntered()){coins+=20;burst(center(),s.y,24,["#f4c84f","#fff"])}startFinale()});
 }
 function startFinale(){
   l2.finale=true;l2.tearT=.01;l2.doorY=-1300;flash=.9;shake=1.2;
@@ -1380,6 +1432,10 @@ function roofChest(){
   l2.roofChest=true;coins+=15;addItem("Turnip");addItem("Cheese Recipe");burst(2150,LIB_ROOF.y-30,30,["#f4c84f","#fff","#e5577b"]);
   start([["Narrator","The rooftop chest creaks open. Inside: a Turnip, a pile of coins and a recipe card for… cheese?"],["Narrator","Tucked underneath is a note: \"Look up. Waaaay up. The clouds around here are sturdier than they look.\""]],()=>sayToast("Got a Turnip, a Cheese Recipe and 15 coins!"));
 }
+function fairySmudge(){
+  const cloud=CLOUDS[2];
+  return{x:cloud.x+cloud.w/2,min:cloud.x+14,max:cloud.x+cloud.w-14,base:cloud.y,dir:-1,alive:true,flat:0,speed:55};
+}
 function fairyVisit(){
   l2.fairy=1;l2.fx=SKYTOP.x+SKYTOP.w+40;l2.fy=SKYTOP.y-70;
   start([
@@ -1389,7 +1445,7 @@ function fairyVisit(){
     ["Narrator","Sparkles swirl around Sarah. Her heart feels bigger. Literally. Maximum health +5, and fully healed!"],
     ["Fairy","Spend it wisely! Now, if you'll excuse me — I've been sitting on this cloud for a century, and I'd like to see literally anything else. Toodles!"]
   ],()=>{maxHealth+=5;health=maxHealth;l2.fairy=2;s.inv=1.5;burst(center(),s.y+20,30,["#ffb3e6","#fff","#f4c84f","#7cc6f2"]);
-    l2.foe={x:center()<SKYTOP.x+SKYTOP.w/2?SKYTOP.x+SKYTOP.w-16:SKYTOP.x+16,min:SKYTOP.x+14,max:SKYTOP.x+SKYTOP.w-14,base:SKYTOP.y,dir:-1,alive:true,flat:0,speed:55};
+    l2.foe=fairySmudge();
     sayToast("Max health is now "+maxHealth+"! …Uh-oh. Something nasty drifted in on the wind as the fairy left.")});
 }
 function skyDoor(){
@@ -1400,23 +1456,19 @@ function skyDoor(){
     ["Narrator","The Smudgy Key turns with a wet little click. The door swings open."],
     ["Narrator","Behind it there's no room and no street. Just a deep, inky dark… and the faint smell of fresh paint."],
     ["Dab","Ooh. That's either very exciting or very bad."],
-    ["Nib","Why not both?"],
-    ["Sarah","…I'm going to need that sandwich."]
+    ["Nib","Why not both?"]
   ],()=>{l2.done=true;complete=true;showEndScreen=true;endT=0});
 }
 function mapleFinale(){
   start([
-    ["Narrator","Mrs. Maple comes hurrying across the plaza, towing the giant balloon dog from the sculpture garden on a string. It bobs along behind her like the world's happiest cloud."],
     ["Mrs. Maple","Sarah, dear! I saw the whole thing from the kettle-corn line."],
     ["Mrs. Maple","The painting. The paintbrush. The pencil. The sky ripping open like cheap wrapping paper. I'm old, dear, but I'm not blind."],
     ["Mrs. Maple","Sarah. You must save the town."],
-    ["Sarah","…Can I at least finish my lemonade first?"],
-    ["Mrs. Maple","Of course, dear. Finish your lemonade. Then save the town. I'll pack you a sandwich."],
     ["Mrs. Maple","Oh, and dear? That door that fell out of the sky? I suspect it's meant for you. It landed way, way up on the festival's second floor, and Gus still hasn't fixed that elevator."],
     ["Mrs. Maple","Hold still. I brought a friend. He's been very patient about it."],
     ["Narrator","Mrs. Maple unties the balloon dog's string from her wrist and ties it firmly to Sarah's backpack."],
     ["Mrs. Maple","There! One good hop and he'll float you right up, dear. Mind the dog — he's a good boy, but he's mostly air."]
-  ].concat(has("Smudgy Key")?[]:[["Mrs. Maple","Oh! And this fell out of one of those Smudges. Shiny. I believe it's yours."]]),()=>{if(!has("Smudgy Key")){addItem("Smudgy Key");loot=loot.filter(l=>l.name!=="Smudgy Key")}l2.mapleDone=true;l2.dogGone=true;dogOn=true;sayToast("Floaty!")});
+  ].concat(has("Smudgy Key")?[]:[["Mrs. Maple","Oh! And this fell out of one of those Smudges. Shiny. I believe it's yours."]]),()=>{if(!has("Smudgy Key")){addItem("Smudgy Key");loot=loot.filter(l=>l.name!=="Smudgy Key")}l2.mapleDone=true;l2.dogGone=true;dogOn=true});
 }
 function dropDoorKey(m){spill(m.x,G-60,"item","Smudgy Key",-s.face*60);burst(m.x,G-50,18,["#b98ad8","#fff","#f4c84f"]);sayToast("The Smudge drops a key! Grab it!")}
 function spikeChat(){
@@ -1438,7 +1490,7 @@ function defeatSpike(){l2.spikeDown=true;gainXP("Prickles",SPIKE_X,G-190);burst(
   start([["Nib","Got him! Pointy beats spiky. Every time."],["Announcer","The stage is clear!"+(l2.catFreed?" Everybody to the stage — Mr. Biscuits, take your seat!":" Now we just need our judge…")]],()=>{l2.pendRes=l2.catFreed&&l2.chaseDone;if(l2.pendRes)sayToast("Everyone heads over to the stage…")})}
 function nibJab(){
   if(jabT>0)return;jabT=.32;if(level===3&&l3Jab(center()+s.face*55))return;if(level===4&&l4Jab(center()+s.face*55))return;if(scene==="festival"&&!l2.spikeDown&&Math.abs(SPIKE_X-(center()+s.face*55))<60&&onFloor()){jabT=.32;hitSpike();return}
-  const hx=center()+s.face*55,list=scene==="festival"?fsm.concat(l2.foe?[l2.foe]:[]):scene==="outside"?smudges:[];let hit=0;
+  const hx=center()+s.face*55,list=(scene==="festival"?fsm.concat(l2.foe?[l2.foe]:[]):scene==="outside"?smudges:[]).concat(treeFoes.filter(m=>m.scene===scene&&m.landed));let hit=0;
   for(const m of list){if(!m.alive)continue;const base=m.base??G;if(Math.abs(m.x-hx)<44&&s.y+s.h>base-80&&s.y<base){m.alive=false;hit++;gainXP("Smudge",m.x,base-70);if(m.key)dropDoorKey(m);burst(m.x,G-20,14,[INK,"#5b5277","#fff"]);spill(m.x,G-40,"coin",null,s.face*80)}}
   if(hit&&!l2.nibCheer){l2.nibCheer=true;sayToast("JAB! Nib pokes the Smudge into confetti — and a coin pops out!")}
 }
@@ -1488,7 +1540,7 @@ function updateFestival(dt,oldFeet){
         else if(s.inv<=0){health--;s.inv=1.3;s.vy=-320;s.x+=center()<m.x?-50:50;shake=.3;
           if(health<=0){crumple()}else sayToast("Ouch! Smudged! (-1 health)")}}}
     l2.drain=Math.min(.9,l2.drain+alive*.03*dt);
-    if(!alive){l2.fightDone=true;start([["Nib","Pointy justice!"],["Dab","Look — the painting's getting its color back!"]],()=>{l2.maple=camera-60;l2.dogGone=true;l2.dogXfer=0})}
+    if(!alive){l2.fightDone=true;start([["Nib","Pointy justice!"]],()=>{l2.maple=camera-60;l2.dogGone=true;l2.dogXfer=0})}
   }
   if(l2.fightDone){l2.drain=Math.max(0,l2.drain-dt*.5);for(const m of fsm)if(!m.alive)m.flat=Math.min(1,m.flat+dt*3)}
   if(l2.maple!=null&&!l2.mapleTalked){const target=center()-90;l2.maple+=Math.sign(target-l2.maple)*Math.min(Math.abs(target-l2.maple),150*dt);if(Math.abs(l2.maple-target)<4){l2.mapleTalked=true;mapleFinale()}}
@@ -1644,7 +1696,7 @@ function shopProps(kind,x,w,top,trim){
   if(kind==="toy"){g.save();g.translate(x+w-8,top-52);cut(()=>rr(-2,0,4,40,2),"#8a6a4d",{edge:3,shadow:false});g.rotate(time*3);for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.fillStyle=["#e5463f","#f4c84f","#3b8fd6","#5fb35a"][i];g.beginPath();g.moveTo(0,0);g.lineTo(14,-4);g.lineTo(14,6);g.closePath();g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke()}g.restore()}
   if(kind==="bakery"){const n=Math.floor((w-24)/14);for(let i=0;i<n;i++){g.fillStyle=i%2?"#fffdf6":"#e5577b";g.fillRect(x+12+i*14,top+16,14,10)}for(let i=0;i<n;i++){g.fillStyle=i%2?"#fffdf6":"#e5577b";g.beginPath();g.arc(x+19+i*14,top+26,7,0,Math.PI);g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke()}g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(x+12,top+16,n*14,10)}
   if(kind==="library"){cut(()=>{g.beginPath();g.moveTo(cx-20,top+12);g.quadraticCurveTo(cx-10,top+6,cx,top+12);g.quadraticCurveTo(cx+10,top+6,cx+20,top+12);g.lineTo(cx+20,top+24);g.quadraticCurveTo(cx+10,top+18,cx,top+24);g.quadraticCurveTo(cx-10,top+18,cx-20,top+24);g.closePath()},"#fffdf6",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(cx,top+12);g.lineTo(cx,top+24);g.stroke()
-    cut(()=>{g.beginPath();g.ellipse(x+16,top-30,8,10,0,0,7)},"#8a6a4d",{edge:4,shadow:false});g.fillStyle="#fff";circle(x+13,top-32,3);g.fill();circle(x+19,top-32,3);g.fill();g.fillStyle=INK;circle(x+13,top-32,1.3);g.fill();circle(x+19,top-32,1.3);g.fill()}
+  }
   if(kind==="weather"){const vx=cx,vy=top-68;cut(()=>rr(vx-2,vy,4,30,2),"#8a6a4d",{edge:3,shadow:false});g.save();g.translate(vx,vy);g.rotate(Math.sin(time*.7)*.6);g.fillStyle=INK;g.beginPath();g.moveTo(-18,0);g.lineTo(14,0);g.lineTo(14,-4);g.lineTo(22,1);g.lineTo(14,6);g.lineTo(14,2);g.lineTo(-18,2);g.closePath();g.fill();g.fillRect(-20,-5,4,12);g.restore();
     g.save();g.translate(x+20,top-42);g.rotate(time*4);for(let i=0;i<3;i++){g.rotate(Math.PI*2/3);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(0,0);g.lineTo(10,0);g.stroke();g.fillStyle="#f4c84f";circle(12,0,3.5);g.fill();g.stroke()}g.restore()}
   if(kind==="lost"){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(x+20,top+6);g.lineTo(x+20,top+18);g.moveTo(x+w-24,top+6);g.lineTo(x+w-24,top+16);g.stroke();
@@ -1737,7 +1789,6 @@ function drawSkyDoor(){
   if(l2.doorOpen){g.fillStyle="#0f0c1d";rr(DOOR_X-28,y-140,56,140,5);g.fill();g.fillStyle="#b98ad8";for(let i=0;i<5;i++){g.globalAlpha=.6;circle(DOOR_X-14+i*7,y-110+Math.sin(time*2+i)*30,2);g.fill()}g.globalAlpha=1;
     cut(()=>{g.beginPath();g.moveTo(DOOR_X+28,y-140);g.lineTo(DOOR_X+46,y-130);g.lineTo(DOOR_X+46,y-6);g.lineTo(DOOR_X+28,y);g.closePath()},"#5b4a8a",{edge:4,shadow:false})}
   else{cut(()=>rr(DOOR_X-28,y-140,56,140,5),"#5b4a8a",{edge:0,line:2,shadow:false});
-    g.fillStyle="#3a3352";for(const [dx,h] of[[-18,22],[-4,34],[12,18]]){rr(DOOR_X+dx,y-140,7,h,3);g.fill()}
     cut(()=>{g.beginPath();g.arc(DOOR_X+16,y-70,6,0,7)},"#b98ad8",{edge:3,shadow:false});g.fillStyle=INK;circle(DOOR_X+16,y-71,2);g.fill();g.fillRect(DOOR_X+15,y-70,2,6)}
 }
 function drawSkyClouds(){
@@ -1760,6 +1811,7 @@ function drawFairyBody(){
   g.lineWidth=2;g.strokeStyle=INK;g.beginPath();g.moveTo(16,46);g.lineTo(16,51);g.moveTo(24,46);g.lineTo(24,51);g.stroke();
 }
 function drawTrail(){
+  if(l2.hub)return;
   if(!l2.trail){g.save();g.translate(2770,128);g.rotate(time*2);g.fillStyle="#fff6a8";g.strokeStyle="#fff";g.lineWidth=2;star(0,0,11+Math.sin(time*6)*3,3);g.fill();g.stroke();g.restore();return}
   for(const p of TRAIL){g.save();g.setLineDash([7,5]);cut(()=>rr(p.x,p.y,p.w,14,5),"#c9f2f5",{edge:5,line:2.5,ink:"#2a8c99"});g.restore();
     g.strokeStyle="#3bb6c4";g.lineWidth=1.5;g.beginPath();for(let x=p.x+8;x<p.x+p.w-4;x+=8){g.moveTo(x,p.y+12);g.lineTo(x+6,p.y+3)}g.stroke()}
@@ -1796,7 +1848,7 @@ function drawFestival(){
   for(const m of fsm){if(m.alive){groundShadow(m.x,G+2,18);sprite(m.x,G+2,46,36,drawSmudgeBody,{sx:m.dir>0?-1:1,sy:1+Math.sin(time*10)*.06});if(m.key)drawIcon("Smudgy Key",m.x,G-52+Math.sin(time*5)*3,.5)}else if(m.flat<1){sprite(m.x,G+2,46,36,drawSmudgeBody,{sy:Math.max(.05,.2-m.flat*.2),sx:1.4,alpha:1-m.flat})}}
   drawLoot();drawDoodles();drawParticles();drawSarah();
   const hs=hideSpot();if(hs)drawCrate(hs);
-  if(l2.maple!=null){groundShadow(l2.maple,G+2,20);sprite(l2.maple,G+3,50,76,drawMapleBody,{sy:1+Math.abs(Math.sin(time*9))*.03});
+  if(l2.maple!=null){groundShadow(l2.maple,G+2,20);sprite(l2.maple,G+3,50,76,drawMapleBody,{sy:l2.hub?1:1+Math.abs(Math.sin(time*9))*.03});
     if(!dogOn){const k=l2.dogXfer||0,e=k*k*(3-2*k),hx=l2.maple+14,hy=G-40,sx=center(),sy=s.y+30,ax=hx+(sx-hx)*e,ay=hy+(sy-hy)*e;
       const mx=l2.maple+30+Math.sin(time*1.6)*6,my=G-160+Math.sin(time*2.2)*5,tx=center()+6,ty=s.y-70+Math.sin(time*3)*4;
       const bx=mx+(tx-mx)*e,by=my+(ty-my)*e-Math.sin(e*Math.PI)*40;
@@ -1889,7 +1941,7 @@ function goScene(name,x,y){scene=name;s.x=x-s.w/2;s.y=y??G-s.h;s.vy=0;fish.ph=0;
 function orchardInteract(){
   if(!onFloor())return null;const T=(l,f)=>[l,f,true];
   if(near(300,26))return["Read the sign",()=>start([["Sign","THE ORCHARD"]])];
-  for(const x of ORCH_TREES)if(near(x,30))return["Look at the apples",()=>sayToast("Shiny red apples, juuust out of reach. Maybe someday you'll be able to shake them loose.")];
+  for(const x of ORCH_TREES)if(near(x,45)&&onFloor())return["Shake the tree",()=>shakeTree(x)];
   if(!l2.hub&&near(1250,46))return T("Talk to the Registrar",festRegistrar);
   if(near(ORCH_LAKE_DOOR,34))return["Go to the lake",()=>{l2.lakeFrom="orchard";goScene("lake",170)}];
   return null;
@@ -1899,15 +1951,15 @@ function reelLines(){return hasReel?[]:[
   ["Reel","Hi hi hi! Name's Reel! Little buddy, professional fishing pole, amateur poet. Take me to the lake? Please? PLEASE?"],
   ["Sarah","Is… is the fishing pole talking?"],
   ["Dab","Another little buddy! The more the merrier!"],
-  ["Reel","At the end of the lake dock, press Space to cast. When the bobber gets yanked under, press Space again — fast! You've got two seconds. No pressure. Lots of pressure."]]}
+  ["Reel","At the end of the lake dock, press Space or Q to cast. When the bobber gets yanked under, press Space or Q again — fast! You've got two seconds. No pressure. Lots of pressure."]]}
 function reelGot(){if(hasReel)return;hasReel=true;l2.reelMet=true;burst(center(),s.y+10,14,["#7cc6f2","#fff","#f4c84f"]);sayToast("Reel joined you! Fish at the end of the lake dock. (E swaps buddies.)")}
 function festRegistrar(){
   if(l2.festReg){registrar();return}
   const contest=[
     ["Registrar","Now — are you entering the Art Contest too? Name?"],
-    ["Sarah","Sarah! My entry is a banner I painted mys— oh no."],
-    ["Sarah","I left it at home. On my bed. Drying. Next to my dignity."],
-    ["Registrar","Happens every year. The Clay Corner — the very first booth past the plaza — lets you whip something up. Bring it back here and I'll enter it."],
+    ["Sarah","Sarah! I brought a painting for the contest."],
+    ["Registrar","Lovely! Talk to me again whenever you're ready to submit it. You can enter just a painting, just a clay piece, or both."],
+    ["Registrar","The Clay Corner — the very first booth past the plaza — lets you make a clay piece. Bring it back here if you'd like to enter it too."],
     ["Registrar","Totally optional, of course. Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]];
   const done=lines=>{l2.festReg=true;l2.registered=true;burst(1250,G-90,18);start(lines.concat(contest),()=>sayToast("Registered! Head on through to the festival →"))};
   const pay=()=>{if(coins<5){start([["Registrar","You've got "+coins+" coin"+(coins===1?"":"s")+". It's 5 to get in — or wear an official Festival Pin and walk right in! Psst: folks say there's a tree by the lake with coins in it. The lake path is just back that way."]],()=>sayToast("Not enough coins (you have "+coins+", need 5)."));return}coins-=5;done([["Registrar","Five coins — received! Here's your wristband. Welcome to the Town Art Festival!"]])};
@@ -1944,7 +1996,7 @@ function drawOrchard(){
   cut(()=>rr(296,G-80,8,80,2),"#a8714a");cut(()=>rr(236,G-128,128,56,8),"#fff3d6",{edge:7});g.fillStyle="#5fb35a";g.font="bold 15px "+FONT;g.textAlign="center";g.font="bold 17px "+FONT;g.fillText("THE ORCHARD",300,G-94);g.textAlign="left";
   drawLakeDoor(ORCH_LAKE_DOOR);
   cut(()=>rr(-26,G-70,4,70,1),"#a8714a");cut(()=>rr(4,G-96,86,24,5),"#fff3d6",{edge:4,shadow:false});g.fillStyle=INK;g.font="bold 10px "+FONT;g.fillText("← BACK HOME",10,G-80);
-  ORCH_TREES.forEach((x,i)=>{tree(x,G,1.15,i%2?"#66bf72":"#4fae67");for(const [dx,dy] of[[-26,-112],[18,-98],[0,-128],[-12,-84],[30,-118],[-34,-96]]){cut(()=>{g.beginPath();g.arc(x+dx,G+dy,6,0,7)},"#e5463f",{edge:3,shadow:false});g.fillStyle="#3a7a3a";g.fillRect(x+dx-1,G+dy-9,2,4)}});
+  ORCH_TREES.forEach((x,i)=>{beginTreeShake(x);tree(x,G,1.15,i%2?"#66bf72":"#4fae67");if(!treeHarvested["orchard:"+x])for(const [dx,dy] of[[-26,-112],[18,-98],[0,-128],[-12,-84],[30,-118],[-34,-96]]){cut(()=>{g.beginPath();g.arc(x+dx,G+dy,6,0,7)},"#e5463f",{edge:3,shadow:false});g.fillStyle="#3a7a3a";g.fillRect(x+dx-1,G+dy-9,2,4)}g.restore()});
   ORCH_COINS.forEach(([x,y],i)=>{if(!l2.orchCoins[i])drawCoin(x,y+Math.sin(time*4+i)*2,8)});
   // registration table + velvet rope
   if(!l2.hub){
@@ -2028,8 +2080,7 @@ function drawTramp(t){cut(()=>rr(t.x+4,t.y+6,6,12,2),"#5b5277",{edge:3});cut(()=
 function lakeInteract(){
   if(fish.ph>0)return null;const T=(l,f)=>[l,f,true];
   if(near(70,44))return[l2.lakeFrom==="orchard"?"Back to the orchard":"Back to the festival",()=>l2.lakeFrom==="orchard"?goScene("orchard",ORCH_LAKE_DOOR):goScene("festival",LAKE_DOOR)];
-  if(near(700,30))return["Look at the tree",()=>sayToast(l2.lakeCoins.every(Boolean)?"A nice lakeside tree. You already shook… er, jumped the coins out of it.":"Something glints in the lower branches.")];
-  if(near(250,24))return["Read the sign",()=>start([["Sign","EGGS: ONLY FOR FRIENDS OF THE DOG. (The dog decides who his friends are. The dog is very picky.)"]])];
+  if(near(700,45)&&onFloor())return["Shake the tree",()=>shakeTree(700)];
   if(near(395,50))return["Peek into the coop",()=>sayToast("Bawk. Three chickens eye you suspiciously. A very serious dog stands between you and the eggs.")];
   if(near(530,30))return T("Talk to the dog",waffles);
   if(near(DOCK.x+60,40))return["Read the sign",()=>start([["Sign","FISHING AREA. Bring your own pole. (The fish bring their own fish.)"]])];
@@ -2053,7 +2104,7 @@ function meetReel(){
     ["Sarah","Is… is the fishing pole talking?"],
     ["Reel","Name's Reel! Little buddy, professional fishing pole, amateur poet. Everyone ran off when the lightning hit and left me here on the dock."],
     ["Dab","Another little buddy! The more the merrier!"],
-    ["Reel","Stand at the end of the dock and press Space to cast. Watch the bobber. When it gets yanked under — press Space again, fast! You've got two seconds. No pressure. Lots of pressure."]
+    ["Reel","Stand at the end of the dock and press Space or Q to cast. Watch the bobber. When it gets yanked under — press Space or Q again, fast! You've got two seconds. No pressure. Lots of pressure."]
   ],()=>{hasReel=true;equipped="Reel";burst(1000,G-30,16,["#7cc6f2","#fff","#f4c84f"]);sayToast("Reel joined you! Stand at the end of the dock and press Space to fish.")});
 }
 function castLine(bx){equipped="Reel";fish.bait=false;if(has("Bait")){useOne("Bait");fish.bait=true;sayToast("Baited the hook! ("+count("Bait")+" bait left)")}fish.bx=bx??1330+Math.random()*80;s.face=fish.bx<center()?-1:1;fish.ph=1;fish.t=0}
@@ -2075,10 +2126,10 @@ function updateFishing(dt){
   else if(fish.ph===5&&fish.t>1.1)fish.ph=0;
 }
 function updateLake(){
-  LAKE_COINS.forEach(([x,y],i)=>{if(!l2.lakeCoins[i]&&Math.abs(center()-x)<22&&s.y<y+10&&s.y+s.h>y-10){l2.lakeCoins[i]=1;coins++;burst(x,y,8,["#f4c84f","#fff"]);if(l2.lakeCoins.every(Boolean))sayToast("Got all 5 coins from the lakeside tree!")}});
+  LAKE_COINS.forEach(([x,y],i)=>{if(!l2.lakeCoins[i]&&Math.abs(center()-x)<22&&s.y<y+10&&s.y+s.h>y-10){l2.lakeCoins[i]=1;coins++;burst(x,y,8,["#f4c84f","#fff"])}});
   if(s.y>G+40){burst(center(),G+10,20,["#7cc6f2","#fff"]);s.x=DOCK.x+DOCK.w-120;s.y=G-s.h;s.vy=0;shake=.3;health--;
     if(health<=0){crumple()}
-    else sayToast("SPLASH! Sarah fishes herself out of the lake. (-1 health) 0/10, would not recommend.")}
+    else sayToast("SPLASH! Sarah fishes herself out of the lake. (-1 health)")}
 }
 function drawLake(){
   drawOutsideBackground(null);g.save();g.translate(-camera,0);drawGround();
@@ -2092,13 +2143,12 @@ function drawLake(){
   cut(()=>rr(DOCK.x+56,G-74,8,70,2),"#a8714a");cut(()=>rr(DOCK.x+16,G-112,88,42,6),"#fff3d6",{edge:5});g.fillStyle=INK;g.font="bold 12px "+FONT;g.textAlign="center";g.fillText("FISHING",DOCK.x+60,G-94);g.fillText("AREA",DOCK.x+60,G-79);g.textAlign="left";
   // exit door
   cut(()=>rr(30,G-140,80,140,10),"#7cc488",{edge:8});cut(()=>rr(42,G-128,56,128,6),"#c58a52",{edge:0,line:2,shadow:false});g.fillStyle="#f4c84f";circle(88,G-64,4);g.fill();
-  // coop + sign
-  cut(()=>rr(246,G-70,6,70,2),"#a8714a");cut(()=>rr(206,G-118,90,52,6),"#fff3d6",{edge:6});g.fillStyle=INK;g.font="bold 10px "+FONT;g.textAlign="center";g.fillText("EGGS:",251,G-102);g.fillText("FRIENDS OF",251,G-89);g.fillText("THE DOG ONLY",251,G-76);
+  // coop
   cut(()=>{g.beginPath();g.moveTo(320,G);g.lineTo(320,G-80);g.lineTo(395,G-130);g.lineTo(470,G-80);g.lineTo(470,G);g.closePath()},"#e5463f",{edge:8});
   cut(()=>rr(372,G-56,46,56,6),"#8d5a36",{edge:0,line:2,shadow:false});g.textAlign="left";
   for(const [x,i,f] of[[338,0,1],[438,1,-1],[466,2,1]])sprite(x,G-1,40,40,()=>drawChicken(Math.max(0,Math.sin(time*3+i*2))),{sx:f*1.2,sy:1.2,shadow:false});
   g.strokeStyle="#c9a23a";g.lineWidth=3;for(let x=290;x<=500;x+=14){g.beginPath();g.moveTo(x,G);g.lineTo(x,G-30);g.stroke()}g.beginPath();g.moveTo(290,G-24);g.lineTo(500,G-24);g.moveTo(290,G-10);g.lineTo(500,G-10);g.stroke();
-  tree(700,G,1.15,"#58b56a");for(const [dx,dy] of[[-24,-110],[20,-96],[-10,-86]]){cut(()=>{g.beginPath();g.arc(700+dx,G+dy,6,0,7)},"#e5463f",{edge:3,shadow:false})}
+  beginTreeShake(700);tree(700,G,1.15,"#58b56a");if(!treeHarvested["lake:700"])for(const [dx,dy] of[[-24,-110],[20,-96],[-10,-86]]){cut(()=>{g.beginPath();g.arc(700+dx,G+dy,6,0,7)},"#e5463f",{edge:3,shadow:false})}g.restore();
   LAKE_COINS.forEach(([x,y],i)=>{if(!l2.lakeCoins[i])drawCoin(x,y+Math.sin(time*4+i)*2,8)});
   // Waffles
   groundShadow(530,G+2,22);sprite(530,G+2,58,48,drawDogBody,{sx:center()<530?-1:1});
@@ -2211,7 +2261,7 @@ function placeTrampoline(){l2.tramp=true;burst(TRAMP_F.x+28,G-20,20);start([["Mr
 function updateFinaleClimb(){
   if(!l2.mapleDone)return;
   const onF2=s.ground&&s.y+s.h<=FLOOR2.y+2&&s.x+s.w>FLOOR2.x&&s.x<FLOOR2.x+FLOOR2.w;
-  if(onF2){l2.on2F=true;if(dogOn){dogOn=false;l2.rising=false;l2.dogUsed=true;balloonsAway.push({scene,x:center(),y:s.y-60,t:0,dog:true});sayToast("The balloon dog slips loose and floats off, wagging.")}}
+  if(onF2){l2.on2F=true;if(dogOn){dogOn=false;l2.rising=false;l2.dogUsed=true;balloonsAway.push({scene,x:center(),y:s.y-60,t:0,dog:true})}}
 }
 
 resetL2Extra();
@@ -2275,7 +2325,7 @@ function startLevel3(replay){
   if(replay){Object.assign(l3,{replay:true,lit:true,marina:true,reel:true,blue:true,necklace:true,green:true,gemSeen:true,bossDone:true,inLH:true});
     l3.dig[DIGS.findIndex(d=>d.item==="Heart Necklace")]=2;hasReel=true}
 }
-function saveL3(x,y){setTimeout(saveGame,0);checkpoint=x-s.w/2;checkpointY=y-s.h;checkpointScene=scene;health=maxHealth;burst(x,y-70,12,["#f4c84f","#fff"]);sayToast("Saved! Health restored. Press R any time to come back to this Save Block.")}
+function saveL3(x,y){setTimeout(saveGame,0);checkpoint=x-s.w/2;checkpointY=y-s.h;checkpointScene=scene;burst(x,y-70,12,["#f4c84f","#fff"]);sayToast("Saved! Press R any time to come back to this Save Block.")}
 // Sarah runs out of health: show a notice, then load the last save made at a Save Block (no other saves exist)
 let deadT=0;
 function crumple(){if(deadT>0)return;deadT=.001;health=0;s.vx=0;s.vy=0;dlg.on=false;invOpen=false}
@@ -2284,7 +2334,7 @@ function finishCrumple(){deadT=0;const d=readSave();
 function drawCrumple(){const a=Math.min(1,deadT*3);g.save();g.globalAlpha=a*.55;g.fillStyle="#2b2540";g.fillRect(0,0,W,H);g.globalAlpha=a;g.translate(W/2,H/2);
   cut(()=>rr(-250,-80,500,160,18),"#fffdf6",{edge:5});g.textAlign="center";g.fillStyle="#e5577b";g.font="bold 30px "+FONT;g.fillText("Sarah crumpled up!",0,-22);
   g.fillStyle=INK;g.font="18px "+FONT;g.fillText("Back to your last Save Block…",0,14);if(deadT>1){g.font="14px "+FONT;g.fillStyle="#8a7f9a";g.fillText("Press Space",0,48)}g.restore()}
-function respawnL3(){health=maxHealth;goScene(checkpointScene,checkpoint+s.w/2,checkpointY??G-s.h);if(l3.boss&&!l3.bossDone){l3.boss=null}}
+function respawnL3(){health=maxHealth;if(checkpointScene==="shop")restoreShop(checkpointShop||"clay");goScene(checkpointScene,checkpoint+s.w/2,checkpointY??G-s.h);if(l3.boss&&!l3.bossDone){l3.boss=null}}
 function hurtHP(n=1){if(shield>0){shield--;burst(center(),s.y+30,16,["#7cc6f2","#fff","#b98ad8"]);sayToast(shield===0?"CRACK! The Shell Shield breaks away. It did its best!":"The Shell Shield blocks the hit! (1 more hit left)");return false}health=Math.max(0,health-n);return true}
 function hurt3(fromX,msg,n=1){if(s.inv>0)return;s.inv=1.3;s.vy=-320;s.x+=center()<fromX?-46:46;shake=.3;const real=hurtHP(n);
   if(health<=0){crumple();return}if(real&&msg)sayToast(msg)}
@@ -2840,22 +2890,202 @@ const FISH={lake:[["Lake Perch",60],["Sunfish",28],["Catfish",10],["Golden Koi",
 const FISH_NAMES=[...FISH.lake,...FISH.sea].map(f=>f[0]);
 const SELL={"Lake Perch":3,"Sunfish":6,"Catfish":15,"Golden Koi":40,"Sea Perch":3,"Sea Bass":6,"Pufferfish":8,"Swordfish":20,"Seashell":4,"Fresh Eggs":2,"Turnip":5,"Health Potion":6,"Shell Shield":8,"Dog Food":2,"Bait":1,"Balloon":2,"Butter Pat":2,"Cheese Wedge":4,"Ball of Clay":3,"Lopsided Teapot":6};
 const TALLY_X=-110;
+Object.assign(SELL,{Apple:2,Branch:1});
 function rollFish(where,bait){const tab=FISH[where].map(([n,w],i)=>[n,bait?(i===0?w*.4:w*(i===3?4:1.6)):w]);let r=Math.random()*tab.reduce((a,b)=>a+b[1],0);for(const [n,w] of tab){r-=w;if(r<=0)return n}return tab[0][0]}
 const fishLine=n=>({"Lake Perch":"Lake Perch","Sunfish":"Sunfish! Bright as a lemon.","Catfish":"Catfish! Look at those whiskers.","Golden Koi":"GOLDEN KOI! Reel is speechless. (Reel is never speechless.)","Sea Perch":"Sea Perch","Sea Bass":"Sea Bass! Stripy.","Pufferfish":"Pufferfish! It's… puffing. Respectfully.","Swordfish":"SWORDFISH! Nib is jealous of the pointy nose."})[n]||n;
 // ---- the general store ----
-function tally(page=0){
-  const sellable=items.filter(n=>SELL[n]&&count(n)>0&&!KEY_ITEMS.includes(n));
-  if(!sellable.length){start([["Mr. Tally",l2.tallyMet?"You're all sold out! Come back when your pockets are full of odds. Or ends.":"Welcome to Odds & Ends! I buy just about anything that isn't nailed down: fish, shells, eggs, potions, turnips, teapots… You've got nothing I can buy right now, though."]]);return}
-  const per=4,pages=Math.ceil(sellable.length/per);page=page%pages;const shown=sellable.slice(page*per,page*per+per);
-  const opts=shown.map(n=>n+" ×"+count(n)+" — "+SELL[n]+" each");
-  if(pages>1)opts.push("More items ▶ ("+(page+1)+"/"+pages+")");
-  const fishHeld=items.filter(n=>FISH_NAMES.includes(n));if(fishHeld.length)opts.push("Sell all fish");opts.push("Done");
-  start([["Mr. Tally",l2.tallyMet?"What'll it be today?":"Welcome to Odds & Ends! I buy just about anything that isn't nailed down: fish, shells, eggs, potions, turnips, teapots… What are you selling?",opts,k=>{
-    l2.tallyMet=true;const o=opts[k];
-    if(o==="Done"){start([["Mr. Tally","Come back any time. Bring me something weird."]]);return}
-    if(o.startsWith("More items")){tally(page+1);return}
-    if(o==="Sell all fish"){let tot=0;for(const n of fishHeld){const c=count(n);tot+=c*SELL[n];removeItem(n)}coins+=tot;burst(SHOPK_X,G-80,18,["#f4c84f","#fff"]);start([["Mr. Tally","All your fish?! Pleasure doing business. That's "+tot+" coins!"]],tally);return}
-    const n=shown[k];useOne(n);coins+=SELL[n];burst(SHOPK_X,G-80,8,["#f4c84f","#fff"]);sayToast("Sold 1 "+n+" for "+SELL[n]+" coin"+(SELL[n]>1?"s":"")+".");tally(page)}]]);
+const TALLY_STOCK=[["Health Potion",12],["Turnip",8],["Butter Pat",4],["Cheese Wedge",8]];
+const CLAY_STOCK=[["Ball of Clay",5],["Pot",10]];
+let trade=null;
+function tally(){
+  trade=null;invOpen=false;
+  start([["Mr. Tally",l2.tallyMet?"Buying or selling today?":"Welcome to Odds & Ends! Are you buying or selling?",["Buy supplies","Sell my items","Just looking (leave)"],i=>{
+    l2.tallyMet=true;if(i<2)openTrade(i===0?"buy":"sell");
+  }]]);
+}
+function openTrade(mode){dlg.on=false;dlg.after=null;invOpen=false;keys.clear();trade={mode,sel:0,qty:1,message:""};updateAction()}
+function openClaySupplies(back){openTrade("buy");trade.vendor="clay";trade.back=back}
+function tradeBack(){if(trade.vendor==="clay"){const back=trade.back;closeTrade();if(back)back();else clayKeeper()}else tally()}
+function closeTrade(){trade=null;keys.clear();updateAction()}
+function tradeRows(){
+  if(!trade)return[];
+  if(trade.mode==="craft")return craftRows();
+  if(trade.mode==="buy")return(trade.vendor==="clay"?CLAY_STOCK:TALLY_STOCK).map(([name,price])=>({name,price}));
+  const rows=items.filter(n=>SELL[n]>0&&count(n)>0&&!KEY_ITEMS.includes(n)&&!n.includes("Key")).map(name=>({name,price:SELL[name]}));
+  const fish=rows.filter(r=>FISH_NAMES.includes(r.name));
+  if(fish.length)rows.push({name:"All fish",bulk:true,price:fish.reduce((n,r)=>n+r.price*count(r.name),0),fish});
+  return rows;
+}
+function tradeLimit(row){return !row?0:row.bulk?1:trade.mode==="buy"||trade.mode==="craft"?99:count(row.name)}
+function tradeCanConfirm(row){return trade&&trade.mode==="craft"?craftReady(row,trade.qty):!!row&&trade.qty>=1&&(trade.mode==="buy"?coins>=row.price*trade.qty:tradeLimit(row)>=trade.qty)}
+function tradeSelect(i){const rows=tradeRows();trade.sel=clamp(i,0,Math.max(0,rows.length-1));trade.qty=1;trade.message=""}
+function tradeQuantity(n){const row=tradeRows()[trade.sel];trade.qty=clamp(trade.qty+n,1,Math.max(1,tradeLimit(row)));trade.message=""}
+function tradeConfirm(){
+  if(trade&&trade.mode==="craft"){craftConfirm();return}
+  if(!trade)return;const row=tradeRows()[trade.sel];
+  if(!tradeCanConfirm(row)){trade.message=row?"Not enough coins for that purchase.":"Nothing to sell. You can go back or leave.";return}
+  const qty=trade.qty,total=row.price*qty;
+  if(trade.mode==="buy"){coins-=total;addItem(row.name,qty);trade.message="Bought "+qty+" "+row.name+" for "+total+" coins."}
+  else if(row.bulk){for(const f of row.fish)removeItem(f.name);coins+=total;trade.message="Sold all fish for "+total+" coins."}
+  else{for(let i=0;i<qty;i++)useOne(row.name);coins+=total;trade.message="Sold "+qty+" "+row.name+" for "+total+" coins."}
+  trade.sel=clamp(trade.sel,0,Math.max(0,tradeRows().length-1));trade.qty=1;updateAction();
+}
+function tradeKey(k,repeat){
+  if(trade.mode==="craft"){craftKey(k,repeat);return}
+  if(k==="Escape"){closeTrade();return}
+  if(k==="Backspace"||k==="b"){tradeBack();return}
+  if(k==="Tab"){if(trade.vendor!=="clay")openTrade(trade.mode==="buy"?"sell":"buy");return}
+  if(k==="ArrowRight"||k==="d")tradeSelect(trade.sel+1);
+  else if(k==="ArrowLeft"||k==="a")tradeSelect(trade.sel-1);
+  else if(k==="ArrowDown"||k==="s")tradeSelect(trade.sel+3);
+  else if(k==="ArrowUp"||k==="w")tradeSelect(trade.sel-3);
+  else if(k==="PageDown")tradeSelect(trade.sel+9);
+  else if(k==="PageUp")tradeSelect(trade.sel-9);
+  else if(k==="+"||k==="=")tradeQuantity(1);
+  else if(k==="-")tradeQuantity(-1);
+  else if((k===" "||k==="Enter")&&!repeat)tradeConfirm();
+}
+function tradeClick(x,y){
+  if(trade.mode==="craft"){craftClick(x,y);return}
+  const inside=(a,b,w,h)=>x>=a&&x<=a+w&&y>=b&&y<=b+h;
+  if(inside(750,45,150,32)){closeTrade();return}
+  if(inside(70,90,150,34)){openTrade("buy");return}
+  if(inside(230,90,150,34)){if(trade.vendor!=="clay")openTrade("sell");return}
+  if(inside(70,477,160,30)){tradeBack();return}
+  if(inside(70,442,90,26)){tradeSelect(trade.sel-9);return}
+  if(inside(430,442,90,26)){tradeSelect(trade.sel+9);return}
+  if(inside(570,310,38,32)){tradeQuantity(-1);return}
+  if(inside(832,310,38,32)){tradeQuantity(1);return}
+  if(inside(570,386,300,34)){tradeConfirm();return}
+  const first=Math.floor(trade.sel/9)*9,rows=tradeRows();
+  for(let i=0;i<9&&first+i<rows.length;i++)if(inside(70+(i%3)*152,144+Math.floor(i/3)*96,144,88)){tradeSelect(first+i);return}
+}
+function drawTrade(){
+  if(trade.mode==="craft"){drawCraft();return}
+  g.fillStyle="rgba(43,37,64,.65)";g.fillRect(0,0,W,H);
+  cut(()=>rr(40,28,880,490,26),"#fff3d6",{edge:9});
+  const buy=trade.mode==="buy",accent=buy?"#17a398":"#c86b32";
+  const text=(t,x,y,size=16,col=INK,align="left",max)=>{g.fillStyle=col;g.font="bold "+size+"px "+FONT;g.textAlign=align;if(max)g.fillText(t,x,y,max);else g.fillText(t,x,y)};
+  const button=(t,x,y,w,h,col="#fffdf6",ink=INK)=>{cut(()=>rr(x,y,w,h,10),col,{edge:3,shadow:false});text(t,x+w/2,y+h/2+5,14,ink,"center",w-12)};
+  text(trade.vendor==="clay"?"Clay Store":"Odds & Ends",70,68,25);drawCoin(580,60,10);text(coins+" coins",600,67,19);
+  button("Leave shop  ×",750,45,150,32);
+  button("BUY SUPPLIES",70,90,150,34,buy?accent:"#fffdf6",buy?"#fff":INK);
+  if(trade.vendor!=="clay")button("SELL MY ITEMS",230,90,150,34,buy?"#fffdf6":accent,buy?INK:"#fff");
+  text(trade.vendor==="clay"?"FOR YOUR OWN POCKETS":buy?"MR TALLY'S STOCK":"SARAH'S POCKETS",550,114,17,accent);
+  const rows=tradeRows();trade.sel=clamp(trade.sel,0,Math.max(0,rows.length-1));
+  const first=Math.floor(trade.sel/9)*9,row=rows[trade.sel];
+  for(let i=0;i<9;i++){
+    const r=rows[first+i],x=70+(i%3)*152,y=144+Math.floor(i/3)*96,sel=!!r&&first+i===trade.sel;
+    cut(()=>rr(x,y,144,88,12),sel?"#ffe4a0":"#f4e5c9",{edge:sel?4:2,ink:sel?accent:"#d5c3a4",shadow:false});
+    if(r){drawIcon(r.bulk?"Lake Perch":r.name,x+72,y+28,.62);text(r.name,x+72,y+60,14,INK,"center",132);text(r.bulk?r.price+" coins total":r.price+" coins · "+(buy?"Own ":"Have ")+count(r.name),x+72,y+78,12,"#655a4c","center",132)}
+  }
+  if(!rows.length){text("Nothing to sell yet.",292,260,20,INK,"center");text("Key items stay in your pockets.",292,288,14,"#655a4c","center")}
+  button("‹ Prev",70,442,90,26);text("Page "+(Math.floor(trade.sel/9)+1)+" / "+Math.max(1,Math.ceil(rows.length/9)),294,461,14,INK,"center");button("Next ›",430,442,90,26);
+  cut(()=>rr(550,142,340,290,18),"#fffdf6",{edge:4,shadow:false});
+  if(row){
+    drawIcon(row.bulk?"Lake Perch":row.name,595,188,.95);text(row.name,637,182,20,INK,"left",230);
+    text(row.bulk?"Sell every fish in your pockets":(buy?"Buy for ":"Sell for ")+row.price+" coins each",637,208,14,accent,"left",230);
+    const desc=row.bulk?"Includes all lake, sea, and canal fish. Key items are never sold.":row.name==="Pot"?potDescription():(INFO[row.name]||[""])[0];
+    wrap(desc,294,"14px "+FONT).slice(0,3).forEach((line,i)=>{g.fillStyle="#655a4c";g.font="14px "+FONT;g.textAlign="left";g.fillText(line,572,244+i*18)});
+    button("−",570,310,38,32);text(row.bulk?"All fish":"Quantity  "+trade.qty,720,332,18,INK,"center");button("+",832,310,38,32);
+    text((buy?"You pay: ":"You receive: ")+row.price*trade.qty+" coins",720,370,19,accent,"center");
+    const can=tradeCanConfirm(row);button(buy?"BUY ×"+trade.qty:row.bulk?"SELL ALL FISH":"SELL ×"+trade.qty,570,386,300,34,can?accent:"#b9b4a9","#fff");
+  }else{text("Your pockets are empty.",720,258,19,INK,"center");text("You can go back or leave.",720,286,15,"#655a4c","center")}
+  const message=trade.message||(buy?"Choose an item and quantity to buy.":"Only items with a sale price appear here.");
+  wrap(message,330,"13px "+FONT).slice(0,2).forEach((line,i)=>text(line,550,450+i*17,13,accent));
+  button(trade.vendor==="clay"?"‹ Back to seller":"‹ Back to Mr. Tally",70,477,160,30);
+  text("Arrows select · + / − quantity · Enter trade · Esc leave",250,498,13,"#655a4c","left",640);g.textAlign="left";
+}
+// ---- cooking and potion recipes ----
+const CRAFT_RECIPES={
+  chef:[{id:"tonic",name:"Turnip-Butter Tonic",output:"Health Potion",card:"Recipe Card",ingredients:[["Turnip",1],["Butter Pat",1]]},{id:"cheese",name:"Butter Cheese",output:"Cheese Wedge",card:"Cheese Recipe",ingredients:[["Butter Pat",2]]},{id:"soup",name:"Fish and Turnip Soup",output:"Soup",card:"Soup Recipe",fish:true,pot:true,ingredients:[["Turnip",1]]}],
+  fizz:[{id:"shell",name:"Potion with Seashell",output:"Health Potion",fish:true,ingredients:[["Seashell",1]]},{id:"coins",name:"Potion with Coins",output:"Health Potion",fish:true,ingredients:[["Coins",3]]}]
+};
+function craftFishOptions(){return items.filter(n=>FISH_NAMES.includes(n)&&count(n)>0).sort((a,b)=>(SELL[a]||0)-(SELL[b]||0))}
+function openCraft(shop){
+  dlg.on=false;dlg.after=null;invOpen=false;keys.clear();
+  trade={mode:"craft",shop,filter:"all",sel:0,qty:1,fish:craftFishOptions()[0]||null,message:""};updateAction();
+}
+function craftRequirements(recipe,qty=1){
+  if(!recipe)return[];
+  const req=recipe.ingredients.map(([name,n])=>({name,need:n*qty,have:name==="Coins"?coins:count(name)}));
+  if(recipe.fish){const name=trade.fish||"Any fish";req.unshift({name,need:qty,have:trade.fish?count(trade.fish):0})}
+  if(recipe.pot)req.push({name:"Pot uses",need:qty,have:remainingPotUses(),pot:true});
+  return req;
+}
+function craftReady(recipe,qty=1){return !!recipe&&(!recipe.card||has(recipe.card))&&qty>=1&&craftRequirements(recipe,qty).every(r=>r.have>=r.need)}
+function craftRows(){const rows=CRAFT_RECIPES[trade.shop];return trade.filter==="ready"?rows.filter(r=>craftReady(r)):rows}
+function craftFilter(filter){trade.filter=filter;trade.sel=0;trade.qty=1;trade.message=""}
+function craftCycleFish(dir){const fish=craftFishOptions();if(!fish.length)return;const i=fish.indexOf(trade.fish);trade.fish=fish[(i+dir+fish.length)%fish.length];trade.message=""}
+function craftBack(){const shop=trade.shop;trade=null;keys.clear();if(shop==="chef")chef();else fizz()}
+function craftConfirm(){
+  const recipe=craftRows()[trade.sel];
+  if(!craftReady(recipe,trade.qty)){trade.message=recipe?"Missing ingredients or recipe card. Nothing used.":"No recipes ready yet. Try All recipes.";return}
+  const qty=trade.qty;
+  for(const r of craftRequirements(recipe,qty)){if(r.keep)continue;if(r.pot)usePotUses(r.need);else if(r.name==="Coins")coins-=r.need;else for(let i=0;i<r.need;i++)useOne(r.name)}
+  addItem(recipe.output,qty);trade.qty=1;trade.sel=clamp(trade.sel,0,Math.max(0,craftRows().length-1));
+  trade.message="Made "+qty+" "+recipe.output+(qty>1&&recipe.output!=="Soup"?"s":"")+"! Added to your pockets."+(recipe.pot?" Pot uses left: "+remainingPotUses()+".":"");updateAction();
+}
+function craftKey(k,repeat){
+  if(k==="Escape"){closeTrade();return}
+  if(k==="Backspace"||k==="b"){craftBack();return}
+  if(k==="Tab"){craftFilter(trade.filter==="all"?"ready":"all");return}
+  if(k==="q"||k==="e"){if(craftRows()[trade.sel]?.fish)craftCycleFish(k==="q"?-1:1);return}
+  if(k==="ArrowRight"||k==="d"||k==="ArrowDown"||k==="s")tradeSelect(trade.sel+1);
+  else if(k==="ArrowLeft"||k==="a"||k==="ArrowUp"||k==="w")tradeSelect(trade.sel-1);
+  else if(k==="+"||k==="=")tradeQuantity(1);
+  else if(k==="-")tradeQuantity(-1);
+  else if((k===" "||k==="Enter")&&!repeat)craftConfirm();
+}
+function craftClick(x,y){
+  const hit=(a,b,w,h)=>x>=a&&x<=a+w&&y>=b&&y<=b+h;
+  if(hit(750,45,150,32)){closeTrade();return}
+  if(hit(70,90,150,34)){craftFilter("all");return}
+  if(hit(230,90,150,34)){craftFilter("ready");return}
+  if(hit(70,477,180,30)){craftBack();return}
+  if(hit(570,328,38,30)){tradeQuantity(-1);return}
+  if(hit(832,328,38,30)){tradeQuantity(1);return}
+  if(craftRows()[trade.sel]?.fish&&hit(570,366,38,30)){craftCycleFish(-1);return}
+  if(craftRows()[trade.sel]?.fish&&hit(832,366,38,30)){craftCycleFish(1);return}
+  if(hit(570,418,300,34)){craftConfirm();return}
+  for(let i=0;i<craftRows().length;i++)if(hit(70+i*152,144,144,170)){tradeSelect(i);return}
+}
+function drawCraft(){
+  const chef=trade.shop==="chef",accent=chef?"#b96927":"#7a5c99",green="#247b59",red="#b34449";
+  g.fillStyle="rgba(43,37,64,.65)";g.fillRect(0,0,W,H);cut(()=>rr(40,28,880,490,26),"#fff3d6",{edge:9});
+  const text=(t,x,y,size=16,col=INK,align="left",max)=>{g.fillStyle=col;g.font="bold "+size+"px "+FONT;g.textAlign=align;if(max)g.fillText(t,x,y,max);else g.fillText(t,x,y)};
+  const button=(t,x,y,w,h,col="#fffdf6",ink=INK)=>{cut(()=>rr(x,y,w,h,10),col,{edge:3,shadow:false});text(t,x+w/2,y+h/2+5,14,ink,"center",w-12)};
+  text(chef?"Chef Crumb's Kitchen":"Madame Fizz's Potions",70,68,25);drawCoin(580,60,10);text(coins+" coins",600,67,19);button("Close / Cancel ×",750,45,150,32);
+  button("ALL RECIPES",70,90,150,34,trade.filter==="all"?accent:"#fffdf6",trade.filter==="all"?"#fff":INK);
+  button("CAN MAKE",230,90,150,34,trade.filter==="ready"?accent:"#fffdf6",trade.filter==="ready"?"#fff":INK);
+  text(chef?"COOKING RECIPES":"POTION RECIPES",550,114,17,accent);
+  const rows=craftRows();trade.sel=clamp(trade.sel,0,Math.max(0,rows.length-1));const recipe=rows[trade.sel];
+  rows.forEach((r,i)=>{const x=70+i*152,ready=craftReady(r),locked=r.card&&!has(r.card),sel=i===trade.sel;
+    cut(()=>rr(x,144,144,170,14),sel?"#ffe4a0":locked?"#e5dfd3":"#f4e5c9",{edge:sel?4:2,ink:sel?accent:"#d5c3a4",shadow:false});
+    drawIcon(r.output,x+72,187,1);text(r.name,x+72,236,14,INK,"center",132);
+    text(locked?"Recipe not learned":ready?"✓ Can make":"Missing ingredients",x+72,266,13,locked?"#786952":ready?green:red,"center",132);
+    text("In pockets: "+count(r.output),x+72,293,13,"#655a4c","center");
+  });
+  if(!rows.length){text("Nothing ready to make yet.",294,220,19,INK,"center");text("All recipes shows what you need.",294,250,15,"#655a4c","center")}
+  cut(()=>rr(550,142,340,322,18),"#fffdf6",{edge:4,shadow:false});
+  if(recipe){
+    text(recipe.name,720,174,21,INK,"center",310);drawIcon(recipe.output,588,205,.75);text("Makes "+trade.qty+" "+recipe.output,625,211,16,INK,"left",245);
+    text(recipe.card&&!has(recipe.card)?"Recipe not learned":craftReady(recipe,trade.qty)?"Ready to make":"Still needed",572,241,16,craftReady(recipe,trade.qty)?green:red);
+    craftRequirements(recipe,trade.qty).forEach((r,i)=>{const ok=r.have>=r.need;const name=r.name==="Recipe Card"?"Tonic recipe card":r.name==="Cheese Recipe"?"Cheese recipe card":r.name;text((ok?"✓ ":"× ")+name,572,258+i*19,14,ok?green:red,"left",210);text(r.have+" / "+r.need,866,258+i*19,15,ok?green:red,"right")});
+    button("−",570,328,38,30);text("Quantity  "+trade.qty,720,350,17,INK,"center");button("+",832,328,38,30);
+    if(recipe.fish){button("‹",570,366,38,30);text("Use: "+(trade.fish||"No fish"),720,387,14,INK,"center",210);button("›",832,366,38,30)}
+    else text("Recipes are learned permanently.",720,387,13,"#655a4c","center");
+    const ready=craftReady(recipe,trade.qty);button((chef?"COOK":"BREW")+" ×"+trade.qty,570,418,300,34,ready?accent:"#b9b4a9","#fff");
+  }else{text("Choose All recipes",720,278,19,INK,"center");text("to see missing ingredients.",720,309,15,"#655a4c","center")}
+  let hint=trade.message||"Select a recipe to see ingredients and how many you have. Nothing is used until you confirm.";
+  if(!trade.message&&chef&&recipe){
+    if(recipe.card&&!has(recipe.card))hint=recipe.id==="tonic"?"Find the Tonic recipe card by the Clay Corner café table.":recipe.id==="soup"?"Find the Soup Recipe in the hidden pottery-nook chest in Chapter 2-1.":"Find the Cheese recipe card in the Library roof chest.";
+    else if(recipe.pot)hint="Soup restores 5 health. Each serving uses 1 fish, 1 Turnip, and 1 Pot use. Each Pot has 5 uses before it wears out.";
+    else if(recipe.id==="tonic"&&!has("Butter Pat"))hint="For the Tonic, I need a Butter Pat. In totally unrelated news, did you know that swan sculpture is made of butter?";
+  }
+  wrap(hint,440,"15px "+FONT).slice(0,6).forEach((line,i)=>{g.fillStyle="#655a4c";g.font="15px "+FONT;g.textAlign="left";g.fillText(line,70,349+i*20)});
+  button(chef?"‹ Back to Chef Crumb":"‹ Back to Madame Fizz",70,477,180,30);
+  text("Arrows select · + / − quantity · Enter make · Esc close"+(recipe?.fish?" · Q/E fish":""),270,498,12,"#655a4c","left",630);g.textAlign="left";
 }
 // ---- saving ----
 const SAVE_KEY="sarah-fading-world-save-v1";
@@ -2863,25 +3093,28 @@ const L3_KEEP=["marina","marinaTalk","traded","dig","reel","blue","fishN","gemAt
 let titleMenu=null;
 function gatherSave(){
   return{v:1,saved:Date.now(),level,scene:checkpointScene,x:checkpoint+s.w/2,feet:checkpointY!=null?checkpointY+s.h:G,
-    cp:{scene:checkpointScene,x:checkpoint,y:checkpointY},coins,maxHealth,xp,plv,journal,items:[...items],counts:{...counts},
+    cp:{scene:checkpointScene,x:checkpoint,y:checkpointY,shop:checkpointScene==="shop"?(checkpointShop||shopId):null},coins,maxHealth,health,xp,plv,journal,items:[...items],counts:{...counts},potUses:[...potUses],
     buddies:{hasDab,hasNib,hasReel,equipped,pinWorn,shield},
     l1:{doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},
-    doodles:doodles.map(d=>d.found),smudges,l2:JSON.parse(JSON.stringify(l2)),l3:Object.fromEntries(L3_KEEP.map(k=>[k,l3[k]])),l4:Object.fromEntries(CL_KEEP.map(k=>[k,l4[k]]))};
+    doodles:doodles.map(d=>d.found),smudges,treeFoes:JSON.parse(JSON.stringify(treeFoes)),treeHarvested:{...treeHarvested},l2:JSON.parse(JSON.stringify(l2)),l3:Object.fromEntries(L3_KEEP.map(k=>[k,l3[k]])),l4:Object.fromEntries(CL_KEEP.map(k=>[k,l4[k]]))};
 }
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(gatherSave()))}catch(e){}}
 function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return d&&d.v===1?d:null}catch(e){return null}}
 function applySave(d){
   level=d.level;const L1=d.l1||{};
   ({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk}=Object.assign({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},L1));
-  (d.doodles||[]).forEach((f,i)=>{if(doodles[i])doodles[i].found=f});smudges=d.smudges||[];
+  (d.doodles||[]).forEach((f,i)=>{if(doodles[i])doodles[i].found=f});smudges=d.smudges||[];treeFoes=d.treeFoes||[];treeShakes={};treeHarvested={...(d.treeHarvested||{})};
   items=[...d.items];for(const k in counts)delete counts[k];Object.assign(counts,d.counts);
-  coins=d.coins;maxHealth=d.maxHealth;health=maxHealth;xp=d.xp;plv=d.plv;journal=d.journal||{};
+  potUses=Array.from({length:count("Pot")},(_,i)=>clamp(Number(d.potUses?.[i])||5,1,5));
+  coins=d.coins;maxHealth=d.maxHealth;health=Number.isFinite(d.health)?clamp(d.health,1,maxHealth):maxHealth;xp=d.xp;plv=d.plv;journal=d.journal||{};
   ({hasDab,hasNib,hasReel,equipped,pinWorn,shield}=Object.assign({hasDab,hasNib,hasReel,equipped,pinWorn,shield},d.buddies));
   resetL2();resetL2Extra();Object.assign(l2,d.l2);fsm=[];if(l2.chase===1)l2.chase=0;
+  if(l2.foe&&l2.foe.alive&&l2.foe.base===SKYTOP.y)l2.foe=fairySmudge();
   resetL3();Object.assign(l3,d.l3||{});l3.boss=null;
   resetL4();Object.assign(l4,d.l4||{});l4.ferryGo=null;buildFoes4();
-  checkpointScene=d.cp.scene;checkpoint=d.cp.x;checkpointY=d.cp.y;
-  dogOn=false;balloonOn=false;complete=false;showEndScreen=false;invOpen=false;dlg.on=false;fish.ph=0;loot=[];parts=[];mini=null;book=null;lvlUp=null;
+  checkpointScene=d.cp.scene;checkpoint=d.cp.x;checkpointY=d.cp.y;checkpointShop=d.cp.shop||null;
+  dogOn=false;balloonOn=false;complete=false;showEndScreen=false;invOpen=false;trade=null;dlg.on=false;fish.ph=0;loot=[];parts=[];mini=null;book=null;lvlUp=null;
+  if(d.scene==="shop")restoreShop(checkpointShop||"clay");else shopId=null;
   goScene(d.scene,d.x,d.feet-s.h);
   camY=scene==="clay"?clamp(s.y-(G-s.h),-640,240):scene==="festival"?clamp(s.y-150,FLOOR2.y-250,0):scene==="lighthouse"?clamp(s.y-300,DY-420,0):0;if(scene==="clay")l4.safe={x:s.x,y:s.y};
   sayToast("Welcome back! You're at your last Save Block.");
@@ -2907,11 +3140,15 @@ const SHOPS={
   alch:{name:"ALCHEMY",keeper:"Madame Fizz",from:"under",door:2305,wall:["#2e3a3a","#354646","diamonds"],floor:["#5a4a6a","#4d3f5c"],trim:"#7cc488"}};
 const SHOP_TALK={pet:()=>polly(),odds:()=>tally(),lost:()=>pocket(),arcade:()=>pixel(),alch:()=>fizz()};
 let shopId=null;
-function enterShop(id){shopId=id;SCENE_NPCS.shop={[SHOPS[id].keeper]:SHOPK_X};goScene("shop",SHOP_DOOR_X+70,G-s.h);s.face=1}
-function leaveShop(){const sh=SHOPS[shopId];goScene(sh.from,sh.door,(sh.from==="clay"?floorAt(sh.door):G)-s.h);s.face=1;camY=sh.from==="clay"?clamp(s.y-(G-s.h),-640,240):0;shopId=null}
+const CLAY_SAVE_X=420;
+function restoreShop(id){shopId=id;SCENE_NPCS.shop={[SHOPS[id].keeper]:SHOPK_X}}
+function enterShop(id){restoreShop(id);goScene("shop",SHOP_DOOR_X+70,G-s.h);s.face=1}
+function leaveShop(){const id=shopId,sh=SHOPS[id];goScene(sh.from,sh.door,(sh.from==="clay"?floorAt(sh.door):G)-s.h);s.face=1;camY=sh.from==="clay"?clamp(s.y-(G-s.h),-640,240):0;shopId=null;if(id==="clay"){l4.inStore=false;afterClayStoreExit()}}
+function saveClayStore(){checkpoint=CLAY_SAVE_X-s.w/2;checkpointY=G-s.h;checkpointScene="shop";checkpointShop="clay";burst(CLAY_SAVE_X,G-65,12,["#f4c84f","#fff"]);saveGame();sayToast("Saved!")}
 function shopInteract(){
   if(!onFloor()||!shopId)return null;const sh=SHOPS[shopId];
   if(near(SHOP_DOOR_X,46))return["Leave the shop",leaveShop];
+  if(shopId==="clay"&&near(CLAY_SAVE_X,34))return["Save at the Save Block",saveClayStore];
   if(center()>COUNTER.x-110)return["Talk to "+sh.keeper,SHOP_TALK[shopId],true];
   return null;
 }
@@ -2945,7 +3182,6 @@ function drawShop(){const sh=SHOPS[shopId];if(!sh)return;
     for(const [x,w,h,c] of[[230,70,60,"#c98a5a"],[300,60,90,"#b9825a"],[250,56,40,"#d4a06a"]])cut(()=>rr(x-w/2,G-h-(x===250?60:0),w,h,4),c,{edge:5});
     g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(380,150);g.lineTo(560,150);g.stroke();
     for(const [x,c] of[[400,"#e5577b"],[440,"#7cc6f2"],[480,"#f4c84f"],[520,"#5fb35a"]]){cut(()=>{g.beginPath();g.moveTo(x-8,150);g.lineTo(x+8,150);g.lineTo(x+10,190);g.quadraticCurveTo(x+16,200,x+4,202);g.lineTo(x-8,190);g.closePath()},c,{edge:4,shadow:false})}
-    g.fillStyle=ink;g.font="italic bold 11px "+FONT;g.fillText("one sock each. we don't know either.",380,222);
     cut(()=>{g.beginPath();g.moveTo(440,G);g.lineTo(450,G-110);g.lineTo(458,G)},"#3b5a8f",{edge:4});cut(()=>{g.beginPath();g.arc(450,G-110,36,Math.PI,0)},"#e5577b",{edge:5})}
   if(shopId==="arcade"){
     for(const [x,c,t] of[[230,"#3b8fd6","ZAP!"],[330,"#e5577b","SMUDGE!"],[430,"#5fb35a","BLIP"]]){cut(()=>rr(x-36,G-170,72,170,6),c,{edge:7});cut(()=>rr(x-28,G-156,56,48,4),"#1b1730",{edge:0,line:2,shadow:false});
@@ -2998,7 +3234,6 @@ function returnHome(){
     ["Narrator","The beam carries Sarah up and up, through the inky dark, and straight out through the page door she fell in by, onto the second floor."],
     ["Narrator","Right beside her, the old elevator gives a cheerful DING. Its lights are on. Someone fixed it! Down it goes, all the way to the ground floor."],
     ["Gus","Welcome home, Sarah! Told you I'd get her running. Up and down, smooth as butter. Fresh butter, not swan butter."],
-    ["Narrator","Sarah steps out into town. The festival is over: the booths, the stage and the sculptures are all packed away, and the streets feel quiet and roomy."],
     ["Gus","And now that the festival's done, some of the shops have opened back up. The pet store, the new general store by the entrance, and the shops down in Undertown. Chef Crumb and Inka kept their booths open too. Everyone else is on vacation."],
     ["Gus","Oh, and is that a new fishing pole? Take it down to the lake! Those fish have been bored all festival."],
     ["Sarah","We made it! The coast is colorful again, and we're… home."],
@@ -3089,12 +3324,8 @@ function pixel(){
     coins--;mini={t:0,round:0,hits:0,pos:0,dir:1,speed:260,res:null,resT:0,zone:120+Math.random()*200,done:false}}]]);
 }
 function fizz(){
-  const fishName=["Lake Perch","Sea Perch","Canal Minnow","Sunfish","Sea Bass","Reed Pike","Pufferfish","Clay Carp","Catfish","Swordfish","Rainbow Trout","Golden Koi"].find(n=>has(n))||null;
-  start([["Madame Fizz","Welcome, welcome! Madame Fizz brews the finest potions under the town. Bring me one fish and one seashell — or 3 coins instead of the shell — and I'll brew you a Health Potion.",["Brew a Health Potion","Just browsing"],k=>{
-    if(k!==0){start([["Madame Fizz","Browse away. Please don't sniff the purple one. It sniffs back."]]);return}
-    if(!fishName){start([["Madame Fizz","No fish, no potion! Reel could help with that, I suspect."]]);return}
-    if(has("Seashell"))useOne("Seashell");else if(coins>=3)coins-=3;else{start([["Madame Fizz","I need a seashell — or 3 coins. Potions don't brew themselves. Well, some do. Not this one."]]);return}
-    useOne(fishName);addItem("Health Potion");burst(SHOPK_X,G-90,20,["#b98ad8","#5fb35a","#fff"]);start([["Narrator","BLORP. FIZZ. A tiny purple cloud. Madame Fizz hands over a warm, wobbly bottle."],["Madame Fizz","One Health Potion! Fish-flavored. You can't taste it. Mostly."]],()=>sayToast("Got a Health Potion!"))}]]);
+  trade=null;invOpen=false;
+  start([["Madame Fizz","Shall we brew a potion? Choose your recipe and which fish to use. A seashell or 3 coins covers the rest.",["Show potion recipes","Just browsing (leave)"],i=>{if(i===0)openCraft("fizz")}]]);
 }
 // ---- arcade mini-game: STOP THE SMUDGE ----
 function updateMini(dt){const m=mini;m.t+=dt;
@@ -3196,7 +3427,7 @@ const CL_POTS=[
 const CL_COINS=[[1815,G-272],[1840,G-282],[1865,G-272],[2085,G-335],[2255,G-365],[2425,G-325],[2945,G-150],[3945,shel(3930).y-125],[3975,shel(3930).y-135],
   [6620,G+196],[6665,G+196],[6720,G+196],[7280,G-125],[7435,G-195],[7760,G-235],[8190,G-435]];
 const CL_FOES=[[2000,1990,2230,G],[2350,2280,2520,G],[2700,2640,2880,G],[3000,2960,3230,G],[8120,8040,8250,G-300],[8330,8270,8420,G-300],[8500,8440,8580,G-300]];
-// no Save Blocks in this chapter: Sarah quietly gets a respawn checkpoint at each of these spots (the game does NOT save here)
+// Outdoor respawn checkpoints do not save. The Clay Store has a manual Save Block.
 const CL_CHECKS=[[3290,G],[5300,G+220],[6790,G+220],[8040,G-300],[9780,G-620]];
 const CL_SPAWN=[{x:3390,dir:1,zone:[3250,5160],every:2.3,speed:520},{x:9630,dir:-1,zone:[8560,9720],every:2.7,speed:400}];
 // teacup and teapot monsters: [kind, x, min, max, base]. First hit cracks them, the second breaks them.
@@ -3299,7 +3530,7 @@ function updateBalls(dt){
   CL_SPAWN.forEach((sp,i)=>{const inZone=center()>sp.zone[0]&&center()<sp.zone[1]&&scene==="clay"&&!(i===1&&gangOn);
     if(!inZone){l4.sp[i]=Math.min(l4.sp[i],1.4);return}
     l4.sp[i]-=dt;if(l4.sp[i]<=0){l4.sp[i]=sp.every;l4.balls.push({x:sp.x,y:floorAt(sp.x)??G,dir:sp.dir,speed:sp.speed,rot:0,fall:false,vy:0});shake=Math.max(shake,.12);
-      if(!l4.rumbled[i]){l4.rumbled[i]=true;sayToast(i===0?"Rumble rumble…":"Rumble rumble… from up the hill.")}}});
+      l4.rumbled[i]=true;}});
   const R=32;
   for(const b of l4.balls){b.x+=b.dir*b.speed*dt;b.rot+=b.dir*b.speed*dt/R;
     if(!b.fall){const fy=ballFloor(b.x);if(fy==null){b.fall=true;b.vy=60}else b.y+=(fy-b.y)*Math.min(1,dt*30)}
@@ -3343,10 +3574,13 @@ function updateGulls4(dt,oldFeet){
       if(f.mode==="swoop"&&!f.stole){f.stole=true;if(coins>0){coins--;f.carry=(f.carry||0)+1;sayToast("SQUAWK! A Gull snatched a coin!")}
         else if(s.inv<=0){s.inv=1.3;shake=.3;const real=hurtHP();if(health<=0){crumple();}else if(real)sayToast("SQUAWK! Pecked by a Gull! (-1 health)")}}}}
 }
-function mkWare(kind,x,min,max,base,sc,hp,i){return{kind,x,min,max,base,sc,hp,hpMax:hp,i,alive:true,flat:0,t:i*.7,dir:i%2?1:-1,inv:0,hop:0,hv:0,w:kind==="pot"?60:44,h:kind==="pot"?50:36,speed:kind==="pot"?40:60}}
+function mkWare(kind,x,min,max,base,sc,hp,i){return{kind,x,min,max,base,sc,hp,hpMax:hp,i,alive:true,flat:0,t:i*.7,dir:i%2?1:-1,inv:0,stun:0,hop:0,hv:0,w:kind==="pot"?60:44,h:kind==="pot"?50:36,speed:kind==="pot"?40:60}}
 function mkGang(){const b=G-620;return[mkWare("pot",GANG_X[1],9700,10380,b,1.9,7,-1),mkWare("cup",GANG_X[0],9700,10380,b,1.35,5,-2),mkWare("cup",GANG_X[2],9700,10380,b,1.35,5,-3)].map(f=>({...f,gang:1}))}
 const allWares=()=>[...(l4.wares||[]),...(l4.gangFoes||[])];
-function hitWare(f){if(f.inv>0||!f.alive||f.beaten)return;f.hp--;f.inv=.45;const top=f.base-f.h*f.sc;
+function hitWare(f){if(f.inv>0||!f.alive||f.beaten)return;f.hp--;f.inv=.45;f.stun=0;f.dir*=-1;const top=f.base-f.h*f.sc;
+  if(f.gang){f.goal=clamp(f.x+f.dir*260,ARENA[0],ARENA[1]);f.steam=0;
+    if(f.kind==="cup"&&f.st==="leap")f.vx=f.dir*Math.max(180,Math.abs(f.vx||0));
+    else{f.st="walk";f.stT=0;f.slamIn=1.8;f.cool=1.8}}
   if(f.hp>0){burst(f.x,top+10,8,["#fff","#cfd8e0",INK]);return}
   f.alive=false;burst(f.x,f.base-f.h*f.sc/2,22,["#fff","#f4f1ea","#6aa6d8","#e8b0c8",INK]);
   if(f.gang){coins+=f.kind==="pot"?5:2}else{l4.wdead[f.i]=true;coins++}
@@ -3354,7 +3588,8 @@ function hitWare(f){if(f.inv>0||!f.alive||f.beaten)return;f.hp--;f.inv=.45;const
   if(f.gang&&l4.gangFoes.every(g=>!g.alive))setTimeout(gangBeaten,700)}
 function updateWares(dt,oldFeet){
   for(const f of allWares()){if(!f.alive){f.flat=Math.min(1,f.flat+dt*3);continue}
-    f.t+=dt;f.inv=Math.max(0,f.inv-dt);
+    f.inv=Math.max(0,f.inv-dt);
+    f.t+=dt;
     if(f.gang)moveGang(f,dt);
     else{f.x+=f.dir*f.speed*dt;if(f.x<f.min||f.x>f.max){f.dir*=-1;f.x=clamp(f.x,f.min,f.max)}}
     if(!f.gang&&(f.hv||f.hop<0)){f.hv+=1450*dt;f.hop+=f.hv*dt;if(f.hop>=0){f.hop=0;f.hv=0}}
@@ -3422,7 +3657,11 @@ function drawWare(f){const sc=f.sc,w=(f.w+8)*sc,h=(f.h+6)*sc,k=f.hpMax-f.hp,body
   if(!f.alive){if(f.flat<1)sprite(f.x,f.base+2,w,h,body,{sy:Math.max(.05,.2-f.flat*.2),sx:1.4,alpha:1-f.flat});return}
   groundShadow(f.x,f.base+2,f.w*sc*.4);
   let bob=0,sy=1,sxs=1;if(f.gang){if(f.st==="walk")bob=-Math.abs(Math.sin(f.t*5))*5;else if(f.st==="crouch"){sy=.82;sxs=1.12}else if(f.st==="slam"&&f.stT<.15){sy=.85;sxs=1.1}}
-  sprite(f.x,f.base+2+f.hop+bob,w,h,body,{sx:(f.dir>0?1:-1)*sxs,sy})}
+  sprite(f.x,f.base+2+f.hop+bob,w,h,body,{sx:(f.dir>0?1:-1)*sxs,sy,alpha:f.inv>0&&Math.floor(time*16)%2?.55:1});
+  if(f.gang||f.hp<f.hpMax){const bw=Math.max(48,f.w*sc),by=f.base+f.hop-f.h*sc-18;
+    cut(()=>rr(f.x-bw/2,by,bw,8,4),"#fffdf6",{edge:2,shadow:false});g.fillStyle="#e5577b";rr(f.x-bw/2+2,by+2,Math.max(0,(bw-4)*f.hp/f.hpMax),4,2);g.fill();
+    g.fillStyle=INK;g.font="bold 11px "+FONT;g.textAlign="center";g.fillText(f.hp+" / "+f.hpMax,f.x,by-5);g.textAlign="left";
+  }}
 // ---- the teapot gang (just before the Clay Store) ----
 function gangTalk(){
   l4.gang="talk";l4.balls=[];const n=l4.pots.filter(Boolean).length;s.face=1;
@@ -3443,12 +3682,12 @@ function gangTalk(){
 }
 function gangBeaten(){
   if(l4.gang==="fight"){l4.gang="won";sayToast("The teapot gang is broken up!");return}
-  if(l4.gang==="fight2"){l4.gang="won2";finishL4()}}
+  if(l4.gang==="fight2"){l4.gang="won2";if(l4.doorGone)finishL4();else montyTakesDoor()}}
 function gangReturns(){
   l4.gang="talk2";l4.balls=[];s.face=1;
   start([
     ["Narrator","A rattle of china, coming back up the hill. The teapot gang is back, and they look even crankier."],
-    ["Big Teapot","We asked the villager. She's been at her drying rack all day! You FIBBED!",["…Okay. That was me. I'm sorry.","She must be fibbing!","Can we do this later? Someone just stole my door!"],k=>{
+    ["Big Teapot","We asked the villager. She's been at her drying rack all day! You FIBBED!",["…Okay. That was me. I'm sorry.","She must be fibbing!","Can we do this later? I have a delivery!"],k=>{
       const go=()=>{l4.gang="fight2";l4.gangFoes=mkGang()};
       start([[ "Big Teapot",["Too late for sorry!","The villager doesn't fib. YOU fib.","Later? LATER?! We've waited all afternoon!"][k]],["Big Teapot","Teacups, GET HER!"]],go)}]]);
 }
@@ -3461,7 +3700,7 @@ function l4Jab(hx){if(scene!=="clay")return false;let hit=false;
   for(const f of allWares())if(f.alive&&Math.abs(f.x-hx)<24*f.sc+22&&s.y+s.h>f.base-f.h*f.sc-60&&s.y<f.base+10){hit=true;hitWare(f)}
   return hit}
 function updateClay(dt,oldFeet){
-  if(scene==="nook"){s.x=clamp(s.x,40,W-40-s.w);return}
+  if(scene==="nook"){s.x=clamp(s.x,40,W-40-s.w);if(s.duck&&s.ground&&near(90,50)&&s.y+s.h>G-4)leaveNook();return}
   if(s.ground&&(!s.plat||(!s.plat.mover&&!s.plat.tip&&!s.plat.ferry&&!s.plat.crack)))l4.safe={x:s.x,y:s.y};
   CL_CHECKS.forEach(([x,y],i)=>{if(i>l4.cp&&s.ground&&!s.plat&&center()>x&&Math.abs(s.y+s.h-y)<6){l4.cp=i;checkpoint=s.x;checkpointY=s.y;checkpointScene="clay"}});
   for(const gp of CL_GAPS)if(center()>gp.x0&&center()<gp.x1&&s.y+s.h>gp.y){
@@ -3471,8 +3710,8 @@ function updateClay(dt,oldFeet){
   if(l4.gang==null&&!l4.order&&s.ground&&center()>9700&&scene==="clay"){gangTalk();return}
   if(!l4.crossed&&center()>5220)l4.crossed=true;
   CL_COINS.forEach(([x,y],i)=>{if(!l4.coins[i]&&Math.abs(center()-x)<22&&s.y<y+12&&s.y+s.h>y-12){l4.coins[i]=true;coins++;burst(x,y,8,["#f4c84f","#fff"])}});
-  // crawl (duck + walk) under the footprint shelter to find the hidden nook
-  if(s.duck&&s.ground&&!s.plat&&Math.abs(center()-CL_NOOK)<40&&(keys.has("a")||keys.has("d")||keys.has("ArrowLeft")||keys.has("ArrowRight"))){enterNook();return}
+  // Down crawls through the low opening from either side.
+  if(s.duck&&s.ground&&!s.plat&&Math.abs(center()-CL_NOOK)<40){enterNook();return}
   if(s.x<=CL_MIN+1&&(keys.has("a")||keys.has("ArrowLeft"))&&!l4.edgeTip){l4.edgeTip=true;sayToast("Just a railing and a long drop to the rooftops. Nothing more back this way.")}
   if(s.x+s.w>=CL_W-1&&l4.done&&!l4.endTip){l4.endTip=true;sayToast("The path past the kilns is still being drawn. (Chapter 2-2 is coming soon!)")}
 }
@@ -3504,9 +3743,10 @@ function clayInteract(){
 }
 function nookInteract(){
   if(!s.ground)return null;
-  if(near(90,50)&&s.y+s.h>G-4)return["Crawl back out to the delivery road",leaveNook];
-  if(!l4.nchest&&near(NOOK_CHEST,40)&&Math.abs(s.y+s.h-NOOK_LEDGE.y)<4)return["Open the chest",()=>{l4.nchest=true;coins+=10;addItem("Bait",3);burst(NOOK_CHEST,NOOK_LEDGE.y-40,22,["#f4c84f","#fff","#c98a5a"]);
-    start([["Narrator","Inside: 10 coins and three tins of wriggly Bait."],["Narrator","Through a crack in the wall, Sarah can see the fork in the road, way back near the start. This is the chest she spotted behind the wall!"],["Reel","Bait! Now THAT is a useful treasure. To the canal!"]],()=>sayToast("Got 10 coins and Bait ×3!"))}];
+  if(near(90,50)&&s.y+s.h>G-4)return["Crawl out (Down)",leaveNook];
+  if((!l4.nchest||!has("Soup Recipe"))&&near(NOOK_CHEST,40)&&Math.abs(s.y+s.h-NOOK_LEDGE.y)<4)return[l4.nchest?"Check the chest for a recipe":"Open the chest",()=>{
+    const first=!l4.nchest;l4.nchest=true;if(first){coins+=10;addItem("Bait",3)}if(!has("Soup Recipe"))addItem("Soup Recipe");burst(NOOK_CHEST,NOOK_LEDGE.y-40,22,["#f4c84f","#fff","#c98a5a"]);
+    start([["Narrator",first?"Inside: 10 coins, three tins of Bait, and a Soup Recipe!":"Tucked under the lining is a Soup Recipe!"],["Sarah","Fish and turnip soup! One fish, one turnip, and a reusable pot. Restores five health."],["Reel","I can help with one of those ingredients."]],()=>sayToast("Got the Soup Recipe! Bring it to Chef Crumb."))}];
   return null;
 }
 function dabClay(){
@@ -3531,50 +3771,59 @@ function ferryRide(){if(!hasReel){sayToast("The other bank is a long way off. Yo
   equipped="Reel";l4.ferryGo=l4.ferry<.5?1:0;l4.pull=l4.ferryGo;l4.hookT=0;s.face=l4.ferryGo?1:-1;burst(HOOPS[l4.pull].x,HOOPS[l4.pull].y,8,["#fff","#f4c84f"])}
 function villager(){const n=l4.villager++;const asked=new Set();
   const OPTS=[["Where is the Clay Store?",[["Villager","All the way at the top of the hill. Just keep heading right and keep climbing. You can't miss it. Well, you can. But try not to."]]],
-    ["Seen anyone unusual today?",[["Villager","Funny you ask. A tall gray fellow in a gray top hat came through this morning. Bought a whole cart of gray clay. Who buys GRAY clay?"],["Dab","…A gray top hat?"]]],
+    ["Seen anyone unusual today?",[["Villager","Funny you ask. A tall gray fellow in a gray top hat came through this morning. Bought a whole cart of clay and gray glaze."],["Dab","…A gray top hat?"]]],
     ["Anything fun to find around here?",()=>l4.lchest?[["Villager","You found the chest out past the door already? Well, aren't you quick!"]]:[["Villager","Fun? Hmm. Don't tell anyone, but if you go left, past that door you came through, keep on going."],["Villager","There's a treasure out there that nobody ever bothers to walk to."]]],
-    ["What are you drying?",[["Villager","Pots! Well, they'll be pots. Right now they're mostly hope."]]]];
+    ["What are you drying?",[["Villager","Pots! Well, they'll be pots. Right now they're mostly hope."],["Villager","A Ball of Clay is 5 coins, or a finished Pot is 10. Pots hold liquid dishes like soup. You can reuse each pot five times before it wears out.",["Buy Ball of Clay (5 coins)","Buy Pot (10 coins)","No thanks"],i=>{
+      if(i>1){menu(false);return}const item=i===0?"Ball of Clay":"Pot",price=i===0?5:10;
+      if(coins<price){start([["Villager","A "+item+" costs "+price+" coins. Come back when you have enough, dear."]],()=>menu(false));return}
+      coins-=price;addItem(item);start([["Villager",item==="Pot"?"Here you go! A Pot with five uses. Bring it along when you make soup.":"Here you go! One Ball of Clay. Have fun making something!"]],()=>menu(false));
+    }]]]];
   const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"I'd better get going. Bye!"];
     start([["Villager",first?(n===0?"Oh! A visitor! Welcome to the pottery village. What can I do for you?":"Back again? What can I do for you?"):"Anything else, dear?",ch,k=>{if(k>=left.length){start([["Villager","Off you go, then! Mind the cracked steps."]]);return}asked.add(left[k][0]);const pg=typeof left[k][1]==="function"?left[k][1]():left[k][1];start(pg,()=>menu(false))}]])};
   menu(true);
 }
 // ---- the Clay Store (an interior, using the shop system) ----
+function claySupplies(back){start([["Shopkeeper","For yourself? A Ball of Clay is 5 coins, or a Pot is 10. Pots hold liquid dishes like soup. Each pot can be reused five times before it wears out."]],()=>openClaySupplies(back))}
+function afterClayStoreExit(){
+  if(!l4.order||l4.done||l4.doorGone||l4.monty>0)return;
+  if(l4.gang==="later")gangReturns();
+  else if(!["fight","fight2","talk2"].includes(l4.gang))montyTakesDoor();
+}
 function clayKeeper(){
-  if(l4.done){const l=["That gray fellow went off past the kilns. I'd hurry, if I were you.","Come back any time. We always have clay. It's kind of our whole thing."];start([["Shopkeeper",l[(l4.kTalk=(l4.kTalk||0)+1)%2]]]);return}
-  if(l4.order)return;
+  if(l4.done||l4.order){start([["Shopkeeper","Would you like some clay or a pot for yourself?",["Buy clay or a pot","Just browsing (leave)"],i=>{if(i===0)claySupplies(()=>clayKeeper())}]]);return}
   const asked=new Set();
   const OPTS=[["What is the clay for?",[["Shopkeeper","Inka's art store goes through clay like nobody's business. Pots, bowls, little clay frogs. The frogs are very popular."]]],
-    ["Has anyone else been in today?",[["Shopkeeper","Just one other customer. A tall fellow, all in gray, with a gray top hat. Bought every brick of gray clay I had."],["Sarah","Gray clay? Who even wants gray clay?"],["Shopkeeper","That's what I said! He didn't laugh."]]],
+    ["Has anyone else been in today?",[["Shopkeeper","Just one other customer. A tall fellow, all in gray, with a gray top hat. Bought clay and every bottle of gray glaze I had to coat it with."],["Sarah","Only gray glaze?"],["Shopkeeper","Only gray. Not a single other color."]]],
     ["Do you make all of this yourself?",[["Shopkeeper","Every pot on these shelves. My hands haven't been clean since I was six."]]]];
-  const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"That's everything, thanks!"];
-    start([["Shopkeeper",first?"Ah, the town order! Already paid for. Anything you want to know while you're here?":"Anything else?",ch,k=>{if(k>=left.length){wrap();return}asked.add(left[k][0]);start(left[k][1],()=>menu(false))}]])};
+  const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"Buy clay or a pot for myself","Collect the prepaid order","I'll come back later"];
+    start([["Shopkeeper",first?"Ah, the town order! Already paid for. Anything you want to know while you're here?":"Anything else?",ch,k=>{if(k===left.length){claySupplies(()=>menu(false));return}if(k===left.length+1){wrap();return}if(k>left.length)return;asked.add(left[k][0]);start(left[k][1],()=>menu(false))}]])};
   const wrap=()=>start([
     ["Shopkeeper","Give me one moment while I wrap it up."],
     ["Narrator","The shopkeeper bustles around the back, stacking bricks of fresh clay into a sturdy parcel."],
     ["Dab","That's it? No boss? No tentacles? Just… shopping?"],
     ["Nib","I'm a little disappointed. And a little relieved."],
-    ["Shopkeeper","Here you go! One clay order, wrapped and ready. Careful, it's heavy."],
-    ["Narrator","Sarah turns to go. Through the shop window, far down the hill, something gray moves beside the landing where she arrived."],
-    ["Sarah","Wait. Is that… a top hat?"]
-  ],()=>{l4.order=true;addItem("Clay Order");sayToast("Got the Clay Order! (It's in Key Items.)");setTimeout(montyTakesDoor,0)});
+    ["Shopkeeper","Here you go! One clay order, wrapped and ready. Careful, it's heavy."]
+  ],()=>{l4.order=true;addItem("Clay Order");sayToast("Got the Clay Order! (It's in Key Items.)")});
   start([
     ["Shopkeeper","Welcome to the Clay Store! Mind the dust. Clay is ninety percent dust and ten percent opinions."],
     ["Sarah","Hi! I'm picking up an order for Mrs. Maple. For Inka's art store, back in town."]
   ],()=>menu(true));
 }
 function montyTakesDoor(){
-  leaveShop();s.x=9720-s.w/2;s.face=-1;l4.monty=1;l4.keeperOut=true;l4.inStore=false;camY=clamp(s.y-(G-s.h),-640,240);
+  if(scene!=="clay"||l4.monty>0||l4.doorGone||!l4.order)return;
+  s.face=-1;l4.monty=1;l4.keeperOut=true;l4.inStore=false;camY=clamp(s.y-(G-s.h),-640,240);
   start([
-    ["Narrator","Sarah bursts out of the Clay Store and runs to the edge of the courtyard. Far, far below, at the landing where she arrived…"],
+    ["Sarah","Wait. Is that… a top hat?"],
+    ["Narrator","Far below, at the landing where Sarah arrived…"],
     ["Narrator","…a tall figure in a gray coat and a gray top hat is standing beside the return door."],
     ["Sarah","HEY! That's our door!"],
     ["Narrator","The stranger tips his hat up the hill toward her. Then he grips the edge of the door… and RRRIIIP. He tears it right out of the page."],
     ["Narrator","He folds the door up like a letter, tucks it under his arm, and strolls off out of sight."],
     ["Dab","He tore it out. That door was our way home!"],
     ["Nib","So… we're stuck here?"],
-    ["Shopkeeper","That's the fellow who bought all my gray clay this morning! He went off that way, past the kilns."],
+    ["Shopkeeper","That's the fellow who bought clay and all my gray glaze this morning! He went off that way, past the kilns."],
     ["Sarah","Then that's where we're going. We're getting our door back."]
-  ],()=>{l4.monty=2;l4.doorGone=true;if(l4.gang==="later")setTimeout(gangReturns,300);else finishL4()});
+  ],()=>{l4.monty=2;l4.doorGone=true;finishL4()});
 }
 function keeperOutside(){start([["Shopkeeper","He went off past the kilns, that way. To the right! Good luck, dear. And don't drop that clay."]])}
 function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.lastCatch=n;addItem(n);burst(fish.bx,CL_WATER+6,18,["#7cc6f2","#fff","#f4c84f"]);
@@ -3583,7 +3832,7 @@ function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.last
 // ---- objective + hints ----
 function objectiveL4(){
   if(l4.done)return"Follow the stranger in the gray top hat past the kilns. (Chapter 2-2 is still being drawn!)";
-  if(scene==="shop")return"Pick up Mrs. Maple's clay order from the Shopkeeper.";
+  if(scene==="shop")return l4.order?"The order is in your pockets. Shop, save, or use the EXIT door whenever you're ready.":"Pick up Mrs. Maple's clay order from the Shopkeeper. You can shop or save before leaving.";
   if(scene==="nook")return l4.nchest?"Crawl back out (far left) to the delivery road.":l4.nookStairs?"Climb the doodle staircase to the chest.":"Use Dab (Q) to look for a way up to that ledge.";
   if(l4.gang==="fight"||l4.gang==="fight2")return"Break up the teapot gang!";
   if(l4.order)return"See who's down by the door.";
@@ -3789,7 +4038,8 @@ function drawNook(){
 // ---- Clay Store interior decor (drawn by drawShop) ----
 function drawClayShopDecor(){
   for(const y of[170,250]){cut(()=>rr(190,y,360,14,4),"#8d5a36",{edge:6});for(let i=0;i<6;i++){const x=215+i*58;cut(()=>rr(x-18,y-24,36,24,3),["#c8643c","#b9734a","#e8b38a"][i%3],{edge:3,shadow:false})}}
-  for(const [x,n] of[[240,3],[320,2],[420,4]])drawStack(x,G,n,.9);
+  for(const [x,n] of[[240,3],[320,2]])drawStack(x,G,n,.9);
+  groundShadow(CLAY_SAVE_X,G+2,20);sprite(CLAY_SAVE_X,G-10+Math.sin(time*2)*3,50,50,drawSaveBody);
   cut(()=>{g.beginPath();g.ellipse(520,G-30,44,11,0,0,7)},"#8d5a36",{edge:5});cut(()=>rr(512,G-30,16,30,3),"#6b4a35",{edge:4});
   if(!l4.order){cut(()=>rr(COUNTER.x+120,G-86,70,30,4),"#c98a5a",{edge:4});g.strokeStyle="#fff3d6";g.lineWidth=3;g.beginPath();g.moveTo(COUNTER.x+155,G-86);g.lineTo(COUNTER.x+155,G-56);g.stroke()}
 }
@@ -3861,10 +4111,11 @@ let last=0;
 function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
   g.save();if(shake>0)g.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*10*shake);
   if(scene==="bedroom")drawBedroom();else if(scene==="resident")drawResident();else if(scene==="festival")drawFestival();else if(scene==="orchard")drawOrchard();else if(scene==="lake")drawLake();else if(scene==="under")drawUnder();else if(scene==="shop")drawShop();else if(scene==="beach")drawBeach();else if(scene==="lighthouse")drawLighthouse();else if(scene==="clay")drawClay();else if(scene==="nook")drawNook();else drawOutside();
+  if(treeFoes.some(m=>m.scene===scene)){g.save();g.translate(-camera,-camY);drawTreeFoes();g.restore()}
   g.restore();
   g.save();g.fillStyle=grain;g.fillRect(0,0,W,H);g.restore();
   if(flash>0){g.fillStyle=`rgba(255,255,255,${Math.min(.95,flash)})`;g.fillRect(0,0,W,H)}
-  if(!titleMenu){drawHud();if(chapterCard)drawChapterCard();if(invOpen)drawInventory();drawDialogue()}if(mini)drawMini();if(book)drawBook();if(lvlUp)drawLevelUp();if(deadT>0)drawCrumple();if(showEndScreen)drawEndScreen();if(titleMenu)drawTitleMenu();
+  if(!titleMenu){drawHud();if(chapterCard)drawChapterCard();if(invOpen)drawInventory();drawDialogue();if(trade)drawTrade()}if(mini)drawMini();if(book)drawBook();if(lvlUp)drawLevelUp();if(deadT>0)drawCrumple();if(showEndScreen)drawEndScreen();if(titleMenu)drawTitleMenu();
   requestAnimationFrame(frame)}
 
 start([
