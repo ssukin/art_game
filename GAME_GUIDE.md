@@ -1,0 +1,550 @@
+# Sarah and the Fading World: Game Guide
+
+**This is the design source of truth.** Read it before changing anything. It covers how the game plays, the style guide, the story and characters, every branching or optional path, and the open questions.
+
+The other docs have narrower jobs:
+- `README.md` is the player walkthrough (step by step, with prices and controls).
+- `STORY_AND_HANDOFF.md` holds the working rules, the code map and the change log.
+
+If any of them disagree with this guide, this guide wins. Fix the other file.
+
+Last updated: 2026-12-27, from the build at the tip of branch `claude/project-thread-eqpv2o` plus local, unpushed edits.
+
+---
+
+## 0. Before you touch anything
+
+### Who decides
+Sarah (GitHub `ssukin`) owns the game. Her latest stated decision always wins over code, docs or your own ideas. When something isn't decided, ask her and don't invent it. Section 9 lists the open questions.
+
+### Her standing rules (all still in force)
+
+**Publishing**
+- Never publish to GitHub unless she says so in that message. That means no push, no PR and no merge.
+- Permission to push covers only the batch she named. It never covers merging into `main`, which is what GitHub Pages serves as the live game.
+
+**Where to work**
+- Work locally.
+- Her test folder: `C:\Users\sarah\OneDrive\Documents\ChatGPT\Game`.
+- Her test link: `file:///C:/Users/sarah/OneDrive/Documents/ChatGPT/Game/index.html`.
+- Never write to her `GitHub\art_game` or `GitHub\CodingwGPT` folders.
+
+**Building and testing**
+- Build only when she clearly asks. If she asks for ideas, only suggest.
+- Make exactly the fixes she reports, and don't redesign around them.
+- Test every change in a real browser (Playwright) and look at the screenshots.
+- Update `README.md` when gameplay changes, and this guide when design changes.
+
+**Workflow**
+- Keep all game work in one ongoing thread. Don't start new threads per ask.
+- Keep ideas simple, with no invented lore or extra backstory.
+
+**Inspiration**
+- Super Paper Mario (Wii) for the look.
+- Animal Crossing for the cozy town and characters.
+- Link's Awakening (Switch) for puzzles and item-gated exploration.
+- No Nintendo characters, names, art, music or levels. Every design must be original.
+
+---
+
+## 1. The game in one paragraph
+
+Sarah is an artist in a paper-craft town that lives in a giant sketchbook, and every place in it is a page. On the morning of the Town Art Festival the sky tears, because the town's **designer** has just died. Without a designer, the pages start to lose their color. A new **second floor** with **six rainbow doors** appears above the festival. Each door is a trial, and whoever finishes all six becomes the new designer. Sarah is chosen. Through each door she gains a **buddy**, a **skill** and an **object** that she brings home and places in town.
+
+The game is a 2D side-scrolling platformer with a hub town and levels branching off it ("spokes"). It also has light RPG parts: XP, an inventory, shops, cooking and fishing.
+
+---
+
+## 2. How the game plays
+
+### Controls
+
+| Key | Action |
+|---|---|
+| A/D or ←/→ | Move |
+| W / ↑ | Jump; climb up a ladder |
+| S / ↓ | Climb down; crouch, hide behind crates, crawl through low gaps |
+| Space | Talk, open, use, go through a door (**one press**); advance dialogue |
+| Q | Use the equipped buddy's power |
+| E | Swap buddy |
+| F | Scoop's dig shortcut |
+| I | Pockets (inventory) |
+| R | Go back to the last checkpoint |
+| Esc | Close any window |
+
+Arrows plus Space pick dialogue choices.
+
+A pink **!** over Sarah means something nearby can be used with Space. The on-screen Activate button does the same thing as Space.
+
+### Buddies (one equipped at a time; Q uses it)
+
+| Buddy | What it is | Where Sarah gets it | Q does |
+|---|---|---|---|
+| **Dab** | Paintbrush | Mrs. Maple's grandmother's chest (Level 0, Part 1) | Paints faded or hidden things back into view: signs, steps, dock, shells, gems, windows. Hidden doodles pop into coins. |
+| **Nib** | The designer's pencil | Festival, above the art-supply stand (revealed by Dab) | Jab attack. It flips Hermit Smudges. |
+| **Reel** | Fishing pole | Shipwreck chest (Level 1) | Fishing, and hooking **any ring**, by the ring rules below |
+| **Scoop** | Shovel | Old toolbox in 2-2's Abandoned Spur | Digging (ground, walls, the mine, the fossil) and the Burrower's tail |
+
+**Reel's ring rules** (Reel explains them in Level 1, and every level must follow them):
+- A ring overhead swings you.
+- A ring across a gap (on a rock or the far bank, also from a boat) pulls you over.
+- A ring on something that moves (a boat, a cart, a drawbridge) pulls that thing to you.
+
+### Health, damage, death and saving
+
+**Health and damage**
+- Sarah starts with 10 health. Each level up adds 5 and refills health.
+- Getting hurt shows a shake and flash only, with **no text**.
+
+**Running out of health**
+- A "Sarah crumpled up!" card appears.
+- The game then reloads the **last Save Block save**, and anything since that save is lost.
+
+**Saving**
+- The game saves **only at Save Blocks** (yellow blocks with a face). There is no autosave anywhere.
+- Saving does not heal Sarah.
+- Saves live in the browser (`sarah-fading-world-save-v1`). Buttons under the game download or load a `.json` backup.
+
+**Checkpoints** (separate from saving)
+- R and falls send Sarah back to the last checkpoint.
+- Checkpoints never save the game.
+
+### XP
+- Every creature gives XP. Lv 2 needs 15 XP, and each level after that needs 10 more than the one before.
+- A level up freezes the game, shows confetti, adds 5 max health and refills health.
+- The Journal pocket lists every creature: how to beat it and how many Sarah has beaten.
+
+### Pockets (inventory)
+- Pockets are Items, Key Items, Buddy, Journal and Hints. Opening Pockets pauses the world.
+- Hints shows the current goal and a checklist.
+- Key items can't be sold.
+
+### Shops, cooking and trading
+
+**Shops.** Every seller uses **the same pop-up shop window**: a grid of items, quantity −/+, the total and coins, then Buy, Back and Leave.
+
+| Seller | What they sell |
+|---|---|
+| Mr. Tally (Odds & Ends) | Buys and sells (he is the only one who buys) |
+| Polly (Paws & Claws) | Dog Food, Bait ×3 |
+| Inka (Art Supplies) | Balloons |
+| 2-1 villager | Ball of Clay, Pot |
+| Clay Store | Ball of Clay, Pot |
+
+A new seller must use this window (`openVendor` / `VENDORS`), not a dialogue menu.
+
+**Cooking and potions.** Chef Crumb and Madame Fizz use the same window in a recipe mode, with **All recipes** and **Can make** filters.
+
+**Other trades**
+- Marina: 3 Seashells for the Shell Shield.
+- Waffles: Dog Food for 3 Fresh Eggs.
+- Inka: the Clay Order for 15 coins.
+
+### Fishing
+- Equip Reel and press Space or Q at a fishing spot.
+- When the bobber is yanked under, press Space or Q within 2 seconds.
+- Bait makes bites faster and rare fish more likely.
+- Each water has its own fish: the lake, the sea and the canal. The README has the table.
+
+### Trees
+- Space beside a tree shakes it. The first shake drops **exactly 2 apples**, and every tree shows 2.
+- Later shakes have a 50% chance of a Branch, 10% of a falling Smudge, and 40% of nothing.
+
+### Bottom-of-screen messages (strict)
+
+**Allowed:**
+- item gets ("Got …!")
+- saves
+- locked or blocked hints ("Locked. The doors open in rainbow order.")
+- shop and recipe confirmations inside their own windows
+- the response when the player chooses to inspect something
+- the response when the player uses an item from Pockets
+
+**Not allowed:**
+- damage text
+- narration of what's on screen
+- jokes about what just happened
+- "Whoosh!" travel lines
+- edge-of-map notes
+- tutorial text where a picture would do
+
+`sayToast()` drops any text containing "(-N health)".
+
+### Dialogue and narrator lines (strict)
+Sarah, 2026-12-27: describing what you see on screen should not happen. Dialogue and Narrator lines are **for moving the plot along, not for explaining gameplay**, unless the player would truly be stuck without it.
+
+**Not allowed:**
+- Lines that describe what is already on screen. For example: "Down the shore, someone is waving a claw…", "Inside, the lighthouse is gray from floor to ceiling…", "She's standing on a landing above a pottery village…".
+- Lines that tell the player what is obvious. For example: "Some Smudges fell out of the tear. Stomp them.", "RUN!", "There's a trampoline over there!".
+- Travel narration when going back through a door.
+- Repeating control hints the player already got.
+
+**Allowed:**
+- Plot beats the player can't see. Examples: the sky tearing, a flower far away losing its color, the reveal.
+- Characters' jokes and reactions.
+- The **first time** a buddy's control is introduced (once).
+- A hint for something that can't be worked out by looking. Examples: Prickles can't be stomped; the Burrower is hurt only on its yellow tail.
+- Responses when the player chooses to look at or use something.
+
+---
+
+## 3. Style guide
+
+### Look
+Paper craft, in the spirit of Super Paper Mario:
+- Everything is a **cut-out card** with a white paper edge and soft shading.
+- Characters are flat and flip paper-thin when they turn.
+- Silhouettes are **rounded, crisp and never blocky**. Sarah has said this three times.
+- Outlines are **thin and tinted from the fill color**, not heavy black.
+
+### Canvas and text
+- 960×540, with the ground line at `G=440`.
+- Font: `"Trebuchet MS","Segoe UI",system-ui,sans-serif`, bold for labels.
+- Ink color `INK="#2b2540"` is used for faces, text and accents.
+
+### Drawing rules (code)
+
+**Paper shapes**
+- Draw every paper shape with `cut(buildPath, fill, opts)`. It adds the white edge, the tinted outline (`inkFor(fill)`), the drop shadow and soft top-light/bottom-shade (`paperShade`).
+- Options: `{edge, line, shadow:false, shade:0}`.
+- Don't draw big flat rectangles with `fillRect` for scenery.
+
+**Shared helpers** (use them instead of inventing new styles)
+- Wood: `woodGrain()` for any wood surface; `plank4()` for any wooden plank platform.
+- Masonry: `bricks()` for brick and stone.
+- Pottery: `vase()` / `drawStack()` for pottery.
+- Buildings: `tileRoof()`, `archWin()`, `drawHouse()` for buildings.
+- Shops: `awning()` and `bladeSign()` for shops.
+- Light: `shadeBox()` for light falloff.
+- Rooms: `wallpaper()` / `floorBlocks()` for interiors.
+- Outdoors: `cloud()`, `tree()`, `caveWall()`.
+
+**Variety and performance**
+- For per-spot variety use `hash(x)`, never `Math.random()` in drawing. Drawing must look the same every frame, or it flickers.
+- Loops of scenery must start on a grid of their own step: `Math.floor((camera-80)/step)*step`. Otherwise they jump as the camera moves.
+- Keep it fast: skip shapes that are off-screen, and draw many small repeats (bricks, cobbles, distant houses) with plain fills, not `cut()`.
+
+### Color
+- **The town is always in full color.** Never gray or desaturate the hub.
+- The only gray moments are:
+  - the brief flash after the judging, when the color comes fully back;
+  - things that are faded on purpose so Dab can restore them (one gray flower, one sign, steps, windows, a dock);
+  - unopened rainbow doors.
+- Level palettes:
+  - **Town:** sunny sky blue, green grass, pastel shops.
+  - **Level 1:** sunset and coral. It is faded pink-gray until the lamp is lit, then glowing orange with coral reefs.
+  - **2-1:** warm terracotta village under a peach sunset.
+  - **2-2:** brick kilns, warm tiles, darker caves.
+- Common accents: yellow `#f4c84f`, pink `#e5577b`, cream `#fffdf6` / `#fff3d6`, sky `#7cc6f2`, teal `#17a398` / `#2fb3a7`, terracotta `#c8643c`, wood `#8d5a36` / `#a8714a`.
+
+### Buildings
+- Every store has its **own shape** that says what it sells: Pet Store doghouse, Hatter's giant hat, Toy Shop blocks, Bakery cupcake, Library book band, Weather observatory, leaning Lost & Found, cabinet-shaped Arcade.
+- Every store has a hanging picture sign. Houses have swept roofs, shutters and flower boxes.
+
+### Trees (Sarah, 2026-12-27)
+- Every tree in every scene uses `tree(x, y, scale, color, apples)`: a woody trunk and **one crisp canopy outline** with solid light highlights.
+- No soft or see-through blobs, no stacked circles with lines showing through, and no tiny fuzzy trees on far hills.
+- Apple trees show **exactly 2 apples**. They are drawn with `drawIcon("Apple")`, the same art as the Apple that drops, and they disappear once the tree has been shaken.
+
+### Busy backgrounds (Sarah, 2026-12-27)
+- Backgrounds stay calm, so Sarah and the things she can use stand out. This matters most in the opening (bedroom and first road).
+- Bedroom: soft wide wallpaper stripes, with no dots, pinstripes or light beams, and one picture on the wall.
+- Outside: plain rounded hills with no dashed paths or tufts, and only a few background trees.
+- When adding detail, add it to things the player uses, not to the backdrop.
+
+### Words on screen (Sarah, 2026-12-27)
+Use words **sparingly, and only on signs and shop signs** (a signpost, a shop's hanging sign, a house name plate, a contest placard). Don't write words on props, crates, bags, creatures or backgrounds.
+
+Already removed:
+- the crate labels by Mrs. Maple's house ("ART STUFF", "FRAGILE", …)
+- the floating "GRANDMA'S CHEST" and "PRICKLES" labels
+- "(on loan)", "~ run! ~", "HIGH SCORE: KEVIN" and the arcade cabinet words
+- the dog-food bag lettering (now a bone picture) and the bait price
+- "far below…"
+- 2-2's floating "THE FOLDED PAGE DOOR", "SCOOP · Q" and "LIFT" labels, and its boss tip line
+
+HUD, menus, title cards and mini-game instructions are not part of the world and are fine.
+
+### Hints and signs
+- Prefer **pictures over words**: picture signs, clue pictures on objects, Dab-revealed drawings.
+- Keep signs few and short, and the text must fit its board.
+- Levels don't explain each section in text.
+
+### Writing and dialogue
+- Dialogue is gentle and funny, in short lines, in comic speech bubbles.
+- Characters speak for themselves. A Narrator only opens the game.
+- No narrator asides in parentheses.
+
+---
+
+## 4. Story (decided)
+
+### The designer and the doors
+- The world is a sketchbook, and each place is a page.
+- The town was drawn by **the designer**. Who the designer was **does not matter**, and it is **not Grandma**. Don't add a backstory.
+- The sky tearing on festival morning is the moment the designer died. Without a designer, the color fades: page by page, in the levels. **The town itself stays colored** (Sarah, 2026-12-26: "Don't make the town actually gray").
+- When the designer died, a **second floor** with **six rainbow doors** (red, orange, yellow, green, blue, purple) appeared above the festival. Each door is a trial, and whoever finishes all six becomes the new designer.
+- **Nib** is the designer's pencil. He fell from the sky and waited for one person. Finding him is the sign that Sarah was chosen.
+
+### Hints before the reveal
+- Gus says the floor above the elevator wasn't there yesterday.
+- Mrs. Maple says her grandmother's chest would open "on the day the town needed it" and that she'll explain "after the festival."
+- Mr. Umber says "today of all days" and won't explain.
+
+### The reveal (after the judging)
+1. Juniper wins with "Our Town, in Color".
+2. The festival flashes gray as Smudges soak up the color.
+3. Beating them brings the color back.
+4. Mrs. Maple explains the designer, the fading and the doors.
+5. She ties the balloon dog to Sarah's backpack. The dog floats her up to the second floor, and the red door opens.
+
+### Objects Sarah brings home
+Each object has a **picture clue** of where it goes. Placing it lets Sarah **choose a color** for that spot.
+
+| Door | Buddy | Skill | Object | Where it goes |
+|---|---|---|---|---|
+| Red (Level 1) | Reel | Fishing, hooking rings | **Fishing License** | Frame on the lake dock; she picks the flag color |
+| Orange (Level 2) | Scoop | Digging | **Handmade Mug** | Stand between Odds & Ends and Chef Crumb; she picks the awning color |
+
+### What's out
+- **Monty / Professor Monochrome is out** of the game, along with any gray-hatted stranger, prophecy or "legendary adventurer" lines.
+- The clay order is only a **small favor for Inka**. The orange door is the real reason Sarah goes to Level 2.
+
+---
+
+## 5. Characters
+
+**Sarah** is the hero: an artist, kind and a little goofy. She painted a **painting** (not a banner) for the contest.
+
+### Buddies
+- **Dab:** the paintbrush, cheerful. Townsfolk know him from old stories (he helped paint the town long ago).
+- **Nib:** the designer's pencil, brave and pointy.
+- **Reel:** the fishing pole, dramatic.
+- **Scoop:** the shovel, found in 2-2.
+
+### Town
+- **Mrs. Maple:** the neighbor. She has her grandmother's chest and the ladder, gives the reveal and the balloon dog, and sends Sarah to the orange door.
+- **Gus:** fixes the elevator to the second floor.
+- **Mr. Umber:** knows something; teaches hiding behind crates.
+- **Pippa:** a kid.
+- **Registrar:** entry fee, the bargaining color quiz ("CMYK girl"), contest entries.
+- **Potter Pat:** the festival Clay Corner (Ball of Clay or Lopsided Teapot).
+- **Chef Crumb:** cooking.
+- **Inka:** Art Supplies; balloons; the clay order.
+- **Lou:** has decorative binoculars; hints at Nib.
+- **Brie:** the butter-swan sculptor who chases Sarah.
+- **Announcer.**
+- **Juniper:** wins the contest.
+- **Mr. Biscuits:** the cat judge, stuck in the jungle gym.
+- **Prickles:** a spiky creature blocking the stage.
+- **Waffles:** the lake dog who wants Dog Food.
+- **Quill:** at the library; shows the Great Sketchbook.
+
+### Shops
+- **Polly:** pet store.
+- **Mr. Tally:** Odds & Ends, buys and sells.
+- **Mr. Pocket:** Lost & Found; the Old Sketch.
+- **Pixel:** Arcade; the "Stop the Smudge" mini-game.
+- **Madame Fizz:** Alchemy; potions.
+- **Bouncer** at the Grimy Grotto and the **Bartender** in Undertown.
+
+### Level 1
+- **Marina:** hermit crab and Shell Shack owner; trades 3 Seashells for the Shell Shield.
+
+### Chapter 2
+- **2-1:** the **Villager** at her drying rack, and the **Clay Store Shopkeeper**.
+- **2-2 (draft):** the **Potter** in the studio and the **Kiln Clerk**.
+
+### Creatures
+
+| Creature | Where | How to beat it | XP |
+|---|---|---|---|
+| Smudge | Town, ink drips | Stomp or jab | 1 |
+| Prickles | Festival stage | 2 Nib jabs; can't be stomped | 1 |
+| Sidecrab | Level 1 | Stomp only when its claws are down | 1 |
+| Gull | Coast, canal | Swoops to steal a coin; hit it low to get the coin back | 2 |
+| Hermit Smudge | Level 1 | Nib flips it, then stomp | 2 |
+| The Blot | Level 1 boss | Jab the tentacles, stomp the head | 10 |
+| Clay Creature | 2-1 | Stomp or jab; no flip needed | 2 |
+| Teacup | 2-1, 2-2 | 2 hits (crack, then break); the gang's teacups take 5 | 1 |
+| Teapot | Gang only | 7 hits | 2 |
+| Moving Prickles | 2-2 | 3 hits; spits low fireballs | — |
+| Kiln Burrower | 2-2 boss | Damage only on its yellow spade tail | — |
+
+---
+
+## 6. Structure and status
+
+| Area | Status | Notes |
+|---|---|---|
+| Level 0, Part 1: home and road | Built | |
+| Level 0, Part 2: festival | Built | |
+| Hub (town after Level 1) | Built | Festival packed away; shops open with interiors |
+| Level 1: Watercolor Coast (red door) | Built | Replayable |
+| Level 2, Chapter 2-1: Road to the Clay Store (orange door) | Built | |
+| Level 2, Chapter 2-2: kilns and tunnels | **Playable development draft** | Pacing and story still open for her feedback |
+| Yellow, green, blue, purple doors | **Planned, not designed** | Locked: "The doors open in rainbow order." |
+| Grimy Grotto, the mysterious gate | Closed on purpose | No plan yet |
+
+### Level 0, Part 1 (home and the road)
+1. Bedroom:
+   - Wardrobe: Health Potion and Road Chest Key.
+   - Easel: take the painting, or leave it.
+   - The bed is bouncy.
+2. Road:
+   - Mailbox letter.
+   - Road chest (Turnip).
+   - Upward fountain (Grandma's Chest Key).
+   - Festival Pin on Mrs. Maple's roof.
+3. Storm: one flower goes gray and Smudges appear.
+4. Bring the ladder from the tree to Mrs. Maple. Climb to her grandmother's chest, which frees **Dab**.
+5. Dab restores the gray flower, which gives the **Town Gate Key**. The gate leads to Part 2.
+
+### Level 0, Part 2 (festival)
+1. Orchard, then the Registrar: pay, bargain or wear the pin.
+2. Festival:
+   - Contest entries (optional).
+   - Free Mr. Biscuits with butter.
+   - Brie's chase.
+   - Dab reveals the stairs to **Nib**.
+3. **Prickles must be beaten before judging.**
+4. Results, the gray flash and the Smudge fight.
+5. The reveal and the balloon dog lead to the second floor and the red door.
+
+### Level 1 (Watercolor Coast)
+1. Beach:
+   - Marina.
+   - Dab reveals shells, coins and the Red gem lying on the sand. There's **no digging** in Level 1.
+2. Tide Flats.
+3. Hidden dock (Dab), then the shipwreck: **Reel**.
+4. Fish up the Blue gem.
+5. Hoop swings, the mid-air pit hoop, the far-rock pull, the crates with gulls, then the drawbridge.
+6. Lighthouse climb:
+   - Three gray windows that Dab colors. Their order bottom to top is the lamp order, random each game.
+   - The Green gem.
+7. **The Blot.** Then gems in the lamp in window order lights the coast. A wrong order just pops the gems back out.
+8. Fishing License, then ride the beam home.
+
+### Hub
+1. Gus's welcome.
+2. Mrs. Maple: the orange door plus Inka's clay favor.
+3. Optional: Quill's sketchbook.
+4. Shops, the lake (Waffles, fishing), Undertown, cooking, the library roof and sky fairy.
+5. Placing objects.
+
+### Chapter 2-1
+1. Landing with the TO TOWN door, the secret chest and the Villager.
+2. Dab sign at the fork, then a peek at the walled chest.
+3. Pottery yard with tipping shelves and cracked pots.
+4. Narrow passage with clay creatures.
+5. Rolling-ball road with shelters.
+6. Hidden nook (optional): the pot puzzle gives the Soup Recipe.
+7. Collection pit, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
+8. Crumbling uphill route, then the wide landing fight, then the uphill delivery lane.
+9. **Teapot gang.**
+10. Clay Store: questions, shopping, the prepaid Clay Order and a Save Block.
+11. The return door fades to gray. "Chapter 2-1 complete!" The marked draft door leads into 2-2.
+
+### Chapter 2-2 (draft)
+1. Cart (Reel rights it).
+2. Track forks (Q switches).
+3. Delivery Hall or Abandoned Spur. **Scoop** is in the Spur.
+4. Visitors or Staff doors.
+5. Pottery studio:
+   - It needs a personal Ball of Clay.
+   - Make, trim and fire the **Handmade Mug**. The mug is proof Sarah is a potter.
+6. Clay diggings and the directional mine.
+7. Gray Glaze Gallery: three hook crossings and two valves.
+8. Deep cart line, then the **Kiln Burrower**.
+9. Recover the folded door, then go home.
+10. Back in town: the Undertown fossil with Scoop.
+
+---
+
+## 7. Divergent paths (choices, optional routes, order freedom)
+
+### Choices that change what happens
+
+| Where | Choice | Outcome |
+|---|---|---|
+| Bedroom easel | **Take it with me** / Leave it here | Taking it gives *Sarah's Painting*, which can be entered in the contest. If she registers without it, she realizes she left it home, and she can run back for it at any time before judging. |
+| Registrar, entry | Pay 5 coins / Try bargaining / I'll put my pin on | Pin worn: free entry. Bargaining: guessing **Cyan** gets in free (works once); any other color means paying. |
+| Registrar, contest | Enter my painting / Enter my clay piece / Nothing | Either entry, both or neither, in any order, until judging. Entering anything earns the 20-coin "for trying" award. The results text names what was entered. |
+| Potter Pat (Clay Corner) | Ball of Clay / Lopsided Teapot / cancel | Which clay entry Sarah holds. |
+| Brie's chase, when caught | "Sorry." / "It was for a good cause!" / "What butter?" | "Sorry." ends the chase. Refusing twice earns a buttery slap. |
+| 2-1 Villager | Ask in any order: the store, strange things, what she's drying, anything fun | "Anything fun" points to the secret chest. "What are you drying" opens her shop window. |
+| **Teapot gang** | Answer chain (see below) | Fight now, or postpone the fight until after the Clay Store. |
+| Clay Store | Ask questions / buy for myself / collect the order / come back later | Leaving without the order does not advance the story. Leaving with it triggers the ending, or the postponed fight first. |
+| Placing objects (hub) | Three colors each | Flag color on the lake dock, and the mug-stand awning color. Cosmetic, saved. |
+| Quill | Look at the Sketchbook: yes / no | Optional view of which pages are back in color. |
+| 2-2 Visitors / Staff | Either door | Visitors is a dead end that returns to the junction. Telling the clerk about the lost door gives a studio shortcut. Staff leads on. |
+| 2-2 mug | Round / Heart / Crooked handle | Cosmetic. Kept on the mug and mentioned when used. |
+| 2-2 end | Go home / Visit the studio / Keep exploring | Order freedom before leaving. |
+
+**The teapot gang answer chain**
+1. "That wasn't me!" or "Who's asking?" (which asks again), or "Yes, it was me. Sorry!", which means fight now.
+2. "Nope. Not me." or "Okay, okay. It was me.", which means fight now.
+3. "Then WHO was it?!" Answering **"It was the person at the beginning of the floor!"** sends them off to question the Villager. The fight then happens after Sarah leaves the Clay Store with the order, before the ending. Answering "It was me." means fight now.
+
+### Optional areas and secrets
+**Level 0**
+- Festival Pin on Mrs. Maple's roof.
+- Coins from the flower and from the lakeside tree.
+- The hole down into **Undertown** (Town Map, shops, the fossil).
+- Library roof chest, then sky clouds, then the one-time fairy (+5 max health).
+- Arcade mini-game.
+- Cooking: Health Potion, Cheese, and Soup once the Soup Recipe is found.
+
+**Level 1**
+- Shell Shield trade.
+- Fishing for rare fish.
+- Hidden treasure on the Tide Flats.
+
+**2-1**
+- Secret chest left of the landing.
+- The hidden nook pot puzzle.
+- The upper row of tipping shelves.
+- Coins under the canal steps.
+- Canal fishing.
+
+**2-2**
+- Return-track loops to try the other branch.
+- Supply pockets in the mine.
+- Buried caches.
+
+### Order freedom
+- Part 2: the contest entries, Mr. Biscuits and the side areas can happen in any order. Prickles must fall before the results.
+- Level 1 gems: the Red gem (sand) and the Blue gem (fishing) come before the lighthouse. The Green gem is found during the climb. If it's missing, the deck has a drop-down gap back to it.
+- Hub: shops, the clay delivery to Inka and placing objects can happen in any order, and Level 1 can be replayed.
+
+---
+
+## 8. Systems glossary (code names)
+
+**State and progress**
+- Level numbers in code: 1 = Level 0 Part 1, 2 = Part 2 and hub, 3 = Level 1, 4 = Chapter 2-1, 5 = Chapter 2-2.
+- State objects are `l2`, `l3`, `l4`, `l5`. Saves come from `saveGame` / `applySave`.
+
+**Dialogue and interaction**
+- `start(pages, done)` with each page as `[speaker, text, choices?, onPick?]`.
+- Interactions: per-scene `…Interact()` functions return `[label, fn]`.
+
+**Shops and placed objects**
+- Shops: `openTrade`, `openVendor`, `VENDORS`, `TALLY_STOCK`, `CLAY_STOCK`, `SELL`, crafting `CRAFT_RECIPES`.
+- Placed objects: `l2.town`, `placeTownThing`.
+- `worldFadeAmount()` now covers only the gray flash after judging.
+
+**Testing**
+- Cheats are behind password **Test1**, in the "Admin Cheats Only" panel. `window.__game` exposes test hooks.
+
+---
+
+## 9. Open questions (ask Sarah; don't invent)
+
+1. **Doors 3 to 6** (yellow, green, blue, purple): themes, buddies, skills and objects are all undecided.
+2. **The orange door's town object.** Her plan said "a pot she made at the clay store". The build uses the **Handmade Mug** made in 2-2's studio. Keep the mug, or switch to a pot?
+3. **What happens after all six doors** (becoming the designer, the ending) is undecided.
+4. **Chapter 2-2** is a draft by another assistant. Its pacing, length and story beats (gray glaze, the folded door, the Burrower) are waiting on her playtest.
+5. **The Grimy Grotto and the mysterious gate** have no plans yet.
+6. **The gray flash after judging:** she suggested it. Confirm she's happy that it's the only time the town goes gray.
+7. **The contest entry window:** can the painting still be fetched from home after the judging has started? It currently can't, because entries close at the results.

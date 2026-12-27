@@ -8,7 +8,7 @@ Open `index.html` in a desktop browser, or upload it to a GitHub repository and 
 
 ## Look and feel
 
-The game is styled as a paper-craft adventure: characters are flat cut-outs with white paper borders that flip paper-thin when they turn around, the world is built from blocky cardstock hills and patterned ground blocks, and everyone talks in comic speech bubbles. Everything is still drawn in code on a canvas, with no downloaded art.
+The game is styled as a paper-craft adventure: characters are flat cut-outs with white paper borders that flip paper-thin when they turn around, the world is built from rounded cardstock hills and patterned ground blocks, and everyone talks in comic speech bubbles. Everything is still drawn in code on a canvas, with no downloaded art.
 
 ## Controls
 
@@ -17,10 +17,9 @@ The game is styled as a paper-craft adventure: characters are flat cut-outs with
 - **S** or **Down arrow**: climb down the ladder
 - **Space**: activate nearby doors, chests, signs and people; advance dialogue
 - **Q**: Buddy power — with Dab, bring hidden things back into view (doodles burst into coins); with Reel, hook any ring or cast a line
-- **E**: cycle buddies, including Scoop after finding him; **Q** uses his shovel ability. **F** is a digging shortcut
+- **E**: swap the equipped buddy (once you have more than one, Scoop included). **F** is Scoop's digging shortcut
 - **I**: open or close Sarah's Pockets (inventory)
-- **E**: swap equipped buddy (once you have more than one)
-- **R**: return to the last Save Block (or, in Chapter 1 and 2-1, the last checkpoint)
+- **R**: go back to the last checkpoint (this never saves the game)
 - **Running out of health:** a "Sarah crumpled up!" notice appears, then the game loads your last save from a Save Block (press Space or wait a few seconds). Anything since that save is lost.
 - **Arrows / W / S + Space**: pick an answer when a conversation gives you choices
 
@@ -36,7 +35,7 @@ The town is **Level 0**, the hub you keep coming back to. It has two parts: **Pa
 
 ## Level 0 — Part 1: Home and the road
 
-Sarah starts in her bedroom (the bed is bouncy). Open the wardrobe, then walk into the Health Potion and Road Chest Key to pick them up. Open the front door with Space, then press Space again to go outside. On her first exit Sarah notices a gate that appeared overnight — locked, with the art festival on the other side.
+Sarah starts in her bedroom (the bed is bouncy). Open the wardrobe, then walk into the Health Potion and Road Chest Key to pick them up. Press Space once at the front door to go outside. On her first exit Sarah notices a gate that appeared overnight — locked, with the art festival on the other side.
 
 Along the road: a mailbox with a letter from the Festival Committee and a flower that tells her the fountain is spraying the wrong way. Use the Road Chest Key on the chest to release a **Turnip**. Jump into the fountain's upward stream to ride it up and grab **Grandma's Chest Key**. The Save Block saves your progress without restoring health. Another flower gives Sarah three coins. Climb the art crates onto Mrs. Maple's roof for the **Festival Pin**.
 
@@ -109,7 +108,7 @@ When the lamp is lit, its beam swings up to point at the sky, right where Sarah 
 
 **Replaying Level 1.** The Level 1 door on the second floor (marked ✓ LEVEL 1) can be entered again. The replay starts on the beach with the coast already in full color: Reel is with you, the three gems are already in the lamp, the windows are colored, the drawbridge is down and The Blot is gone. Creatures, treasure, the tide flats, the hidden dock and the lighthouse climb are all there to play. At the top of the lighthouse, step into the beam to ride home.
 
-**The town is still fading.** Back home, the town looks a little washed out. Every object Sarah places (see The story) brings some of the color back.
+**The town stays in full color.** The fading happens on the level pages, not in the town. Every object Sarah brings home goes in its own spot in town, and she picks its color.
 
 **Coming home, step by step:**
 1. The beam drops Sarah out of the page door, and **Gus's newly fixed elevator** carries her straight down to the ground floor. The temporary doodle steps used to reach Nib are now gone and cannot be climbed. Gus welcomes her home, explains that the festival is over and some shops have reopened, and suggests taking her new fishing pole (Reel) to the lake. (Ride the elevator back up to the second floor any time.)
@@ -231,11 +230,9 @@ The [Chapter 2-2 review](CHAPTER_2_2_REVIEW.md) records the latest combat/progre
 
 Scoop’s ground-pile and fossil animations now thrust downward; clay walls use a sideways thrust, the mine supports all four directions, and the Burrower keeps the separate combat strike. Verified a complete mine traversal with both pockets, the lift, continuous held digging, stone blocking, cup combat, terrain persistence and current-health saving.
 
-## Published playtest snapshot
+## Where the game lives
 
-This snapshot includes the current Chapter 2-2 build, Scoop, cart routes, pottery, Burrower redesign and directional clay mine. The proposed replacement-Designer/rainbow-trials storyline remains a discussion proposal and has not been applied.
-
-[Play the game](https://ssukin.github.io/art_game/) · [Edit the game on GitHub](https://github.com/ssukin/art_game/edit/main/index.html)
+The designer / rainbow-doors story is built into this version. The published game on GitHub Pages ([play](https://ssukin.github.io/art_game/)) is only updated when Sarah says to publish. For design rules, story and characters, see `GAME_GUIDE.md`.
 
 
 ## Art pass (2026-12-27)
@@ -244,7 +241,7 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 ## Restored updates (Dec 27)
 
 - **Take your painting.** At the easel in Sarah's bedroom, choose **Take it with me** to put **Sarah's Painting** in your Pockets. The Registrar enters it (and you can still enter a clay piece too). If you register without it, Sarah realises she left it at home.
-- Fewer bottom-of-screen messages: only item gets, saves, damage and locked or blocked hints.
+- Fewer bottom-of-screen messages: only item gets, saves and locked or blocked hints. Losing health shows a shake, never text.
 - Judging can't start until Prickles is dealt with. The balloon dog no longer leaves a second copy behind.
 - Doors take one Space press.
 - Trees drop exactly 2 apples on the first shake.
@@ -252,3 +249,10 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - The town is never grayed out after Level 1. Only the brief gray flash after judging remains, and the color comes fully back.
 - No bottom-of-screen text when Sarah gets hurt; the shake shows it.
 - Every seller uses the same pop-up shop window as Odds & Ends: Polly at Paws & Claws (Dog Food, Bait ×3), Inka (Balloons), the 2-1 villager and the Clay Store (Ball of Clay, Pot).
+
+## Playtest round (Dec 27, afternoon)
+
+- Every tree is drawn the same crisp way, and each apple tree shows 2 apples that look like the ones that drop.
+- The bedroom and the first road have calmer backgrounds.
+- Words appear only on signs and shop signs, not on crates, props or backgrounds.
+- Story lines no longer describe what's on screen or explain things you can already see how to do.
