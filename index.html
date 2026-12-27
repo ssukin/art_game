@@ -3872,8 +3872,8 @@ function cheatHub(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green G
 // The ground here has slopes and drops, so it comes from CL_FLOOR (floorAt) instead of G.
 // ===========================================================================
 const CL_MIN=-900,CL_W=10500,CL_START=190,CL_DOOR=110,CL_SIGN=720,CL_LCHEST=-640,CL_PEEK=1040,CL_VILL=470,CL_STORE=10050,CL_KEEPER_OUT=10150,CL_KILNS=10370,CL_DOCK=6480,CL_NOOK=4255;
-const CL_FLOOR=[[CL_MIN-100,G,3350,G],[3350,G,5000,G+220],[5200,G+220,5560,G+220],[6440,G+220,7000,G+220],[7000,G,7200,G],[8000,G-300,8600,G-300],[8690,G-300,9650,G-620],[9650,G-620,CL_W+100,G-620]];
-const CL_GAPS=[{x0:5000,x1:5200,kind:"pit",y:G+330},{x0:5560,x1:6440,kind:"water",y:G+250},{x0:7200,x1:8000,kind:"pit",y:G+110},{x0:8600,x1:8690,kind:"pit",y:G-170}];
+const CL_FLOOR=[[CL_MIN-100,G,2640,G],[3240,G,3350,G],[3350,G,5000,G+220],[5200,G+220,5560,G+220],[6440,G+220,7000,G+220],[7000,G,7200,G],[8000,G-300,8600,G-300],[8690,G-300,9650,G-620],[9650,G-620,CL_W+100,G-620]];
+const CL_GAPS=[{x0:2640,x1:3240,kind:"pit",y:G+110},{x0:5000,x1:5200,kind:"pit",y:G+330},{x0:5560,x1:6440,kind:"water",y:G+250},{x0:7200,x1:8000,kind:"pit",y:G+110},{x0:8600,x1:8690,kind:"pit",y:G-170}];
 const CL_WATER=G+238,FERRY={w:160,a:5562,b:6278,y:G+222};
 // hoops on posts at each bank: from the ferry, Reel hooks the hoop on the other bank and pulls Sarah across
 const HOOPS=[{x:5532,y:G+130},{x:6462,y:G+130}];
@@ -3885,8 +3885,8 @@ const CL_PLATS=[
   {x:1460,y:G-70,w:130,table:1},{x:1640,y:G-140,w:110},{x:1790,y:G-240,w:100},
   {x:1960,y:G-160,w:100,tip:1},{x:2130,y:G-210,w:100,tip:1},{x:2300,y:G-150,w:100,tip:1},{x:2450,y:G-100,w:100,tip:1},
   {x:2045,y:G-300,w:80,tip:1},{x:2215,y:G-330,w:80,tip:1},{x:2385,y:G-290,w:80,tip:1},
-  // the narrow passage
-  {x:2700,y:G-95,w:70,crack:1},{x:2910,y:G-115,w:70,crack:1},{x:3120,y:G-95,w:70,crack:1},
+  // the shelf drop: a pit crossed only on tipping shelves (don't linger) and a cracked plank (keep moving)
+  {x:2740,y:G-70,w:70,tip:1},{x:2900,y:G-150,w:70,tip:1},{x:3050,y:G-90,w:70,tip:1},{x:3190,y:G-140,w:50,crack:1},
   // the rolling clay road (shelter platforms, a detour ledge, a low brick stack, the footbridge over the collection pit)
   shel(3480),shel(3700),shel(3930),{x:3930,y:shel(3930).y-95,w:74,detour:1},shel(4200,110),shel(4560),shel(4860),
   {x:4380,y:floorAt(4426)-38,w:46,h:70,block:1},
@@ -3905,7 +3905,7 @@ const CL_BLOCKS=CL_PLATS.filter(p=>p.block);
 // cracked pots: stomp them or bump them from below (hang:1 pots hang from a hook). coin = coins inside.
 const CL_POTS=[
   {x:1700,y:G-34,coin:1},{x:1680,y:G-174,coin:1},{x:1585,y:G-200,hang:1,coin:1},{x:2050,y:G-34,coin:0},{x:2400,y:G-34,coin:1},
-  {x:2790,y:G-34,coin:1},{x:2990,y:G-34,coin:0},{x:3050,y:G-200,hang:1,coin:1},
+  {x:2600,y:G-34,coin:1},{x:3300,y:G-34,coin:0},{x:3085,y:G-200,hang:1,coin:1},
   {x:3742,y:shel(3700).y-34,coin:1},{x:4600,y:shel(4560).y-34,coin:1},{x:3990,y:shel(3930).y-129,coin:2},
   {x:6635,y:G+186,coin:1},{x:6705,y:G+186,coin:0},
   {x:7600,y:G-269,coin:1},{x:7905,y:G-299,coin:1},{x:7450,y:G-330,hang:1,coin:1},
@@ -3913,12 +3913,12 @@ const CL_POTS=[
 ];
 const CL_COINS=[[1815,G-272],[1840,G-282],[1865,G-272],[2085,G-335],[2255,G-365],[2425,G-325],[2945,G-150],[3945,shel(3930).y-125],[3975,shel(3930).y-135],
   [6620,G+196],[6665,G+196],[6720,G+196],[7280,G-125],[7435,G-195],[7760,G-235],[8190,G-435]];
-const CL_FOES=[[2000,1990,2230,G],[2350,2280,2520,G],[2700,2640,2880,G],[3000,2960,3230,G],[8120,8040,8250,G-300],[8330,8270,8420,G-300],[8500,8440,8580,G-300]];
+const CL_FOES=[[2000,1990,2230,G],[2350,2280,2520,G],[1520,1440,1600,G],[2470,2420,2540,G],[8120,8040,8250,G-300],[8330,8270,8420,G-300],[8500,8440,8580,G-300]];
 // Outdoor respawn checkpoints do not save. The Clay Store has a manual Save Block.
 const CL_CHECKS=[[3290,G],[5300,G+220],[6790,G+220],[8040,G-300],[9780,G-620]];
 const CL_SPAWN=[{x:3390,dir:1,zone:[3250,5160],every:2.3,speed:520},{x:9630,dir:-1,zone:[8560,9720],every:2.7,speed:400}];
 // teacup and teapot monsters: [kind, x, min, max, base]. First hit cracks them, the second breaks them.
-const CL_WARES=[["cup",2200,2150,2290,G],["cup",3150,3070,3240,G],["cup",5350,5260,5430,G+220],["cup",7100,7020,7180,G],["cup",8250,8170,8400,G-300]];
+const CL_WARES=[["cup",2200,2150,2290,G],["cup",3290,3250,3345,G],["cup",5350,5260,5430,G+220],["cup",7100,7020,7180,G],["cup",8250,8170,8400,G-300]];
 const GANG_X=[9960,10060,10160];
 const POT_SLOTS=[400,470,540],POT_KINDS=[{col:"#c8643c",shape:"vase"},{col:"#5aa9e6",shape:"round"},{col:"#f4c84f",shape:"jug"}];
 function drawPuzzlePot(kind,x,base,sc=1,gray=false){const k=POT_KINDS[kind],c=gray?"#b8b2aa":k.col;g.save();g.translate(x,base);g.scale(sc,sc);
@@ -4524,7 +4524,7 @@ function drawClay(){
   for(const [x,n] of[[1610,2],[1930,3],[2400,2]])drawStack(x,G,n);
   cut(()=>{g.beginPath();g.moveTo(2560,G);g.lineTo(2600,G);g.lineTo(2520,G-260);g.lineTo(2490,G-250);g.closePath()},"#9a6a44",{edge:5});g.strokeStyle="rgba(60,30,15,.25)";g.lineWidth=1.2;for(const o of[8,18,28]){g.beginPath();g.moveTo(2560+o*.4+4,G-4);g.lineTo(2500+o*.6,G-250);g.stroke()}
   // narrow passage: tall pottery stacks on both sides and a beam overhead
-  for(let x=2660;x<3300;x+=220)drawStack(x,G-8,3,.9);
+  for(const x of[2530,3330])drawStack(x,G-8,2,.9);
   cut(()=>rr(2600,G-300,720,24,6),"#9a6a44",{edge:6});woodGrain(2600,G-300,720,24,"rgba(60,30,15,.22)",9);for(let bx=2630;bx<3320;bx+=120){g.fillStyle="#6b6470";circle(bx,G-288,3);g.fill()}
   // the delivery road: chutes, sign, footprints + low passage to the nook
   CL_SPAWN.forEach(drawChute);

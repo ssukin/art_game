@@ -532,6 +532,30 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 
 ---
 
+## 7b. Mechanics: where each starts, comes back and combines
+
+**Sarah's rule (2026-12-27):** a mechanic is never one-and-done. Introduce it somewhere safe, bring it back where it matters, then combine it with other mechanics so puzzles and action build up, the way Link's Awakening reuses each item. When you add a mechanic, add a row here.
+
+| Mechanic | Introduced (safe) | Comes back | Combined with |
+|---|---|---|---|
+| Stomp | Level 0 road, Smudges | Every level | Nib jab (Prickles can't be stomped); hanging pots |
+| Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem, dock and windows, 2-1 fork sign and staircase | Lighthouse window colors set the lamp order |
+| Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Stomp (flip, then stomp) |
+| Reel: swing ring | Level 1 hoops | Mid-air pit hoop | Pull rings in the same run |
+| Reel: pull across | Level 1 far rock | 2-1 canal banks | Ferry ride |
+| Reel: pull a mover | Level 1 drawbridge | 2-1 ferry, 2-2 cart, track switch, glaze chain | Cart forks; gulls on the ferry |
+| Fishing | Lake dock | Sea (Blue gem), canal | Bait, cooking |
+| Cracked plank (breaks if you stand) | Lighthouse ledges | 2-1 collection pit, uphill route, delivery lane, **shelf drop** | Tipping shelves (shelf drop) |
+| Tipping shelf (swings down if you linger) | 2-1 pottery yard, optional with the floor below | **2-1 shelf drop: a pit crossed only on tipping shelves and a cracked plank** (added 2026-12-27) | Cracked plank; a hanging pot to bump mid-crossing |
+| Hanging pot (bump from below) | 2-1 yard | Shelf drop, uphill route | Tipping shelves (bump it before the shelf drops) |
+| Rolling clay balls and shelters | 2-1 delivery road | Uphill delivery lane | Crumbling route |
+| Gulls steal coins | Level 1 crates | 2-1 canal | Ferry ride |
+| Color or order puzzle | Registrar color quiz | Lighthouse gem order, 2-1 nook pots | Dab coloring |
+| Digging (Scoop) | 2-2 clay pile | Mine, Burrower tail, Undertown fossil | Cart routes |
+| Hide behind crates (Down) | Brie's chase | **One-off so far** (see ideas) | |
+| Crawl through low gaps (Down) | 2-1 nook passage | **One-off so far** (see ideas) | |
+| Balloon (higher jump) | Inka's stand | Library roof and sky clouds | |
+
 ## 8. Systems glossary (code names)
 
 **State and progress**
