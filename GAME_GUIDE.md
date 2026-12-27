@@ -246,8 +246,19 @@ Paper craft, in the spirit of Super Paper Mario:
 - No soft or see-through blobs, no stacked circles with lines showing through, and no tiny fuzzy trees on far hills.
 - Apple trees show **exactly 2 apples**. They are drawn with `drawIcon("Apple")`, the same art as the Apple that drops, and they disappear once the tree has been shaken.
 
-### Busy backgrounds (Sarah, 2026-12-27)
-- Backgrounds stay calm, so Sarah and the things she can use stand out. This matters most in the opening (bedroom and first road).
+### Calm backgrounds: a rule for the whole game (Sarah, 2026-12-27)
+Sarah has called backgrounds too busy twice: the opening, then the stacked pots and clay walls in Level 2.
+
+**Every scene's backdrop must be calm:**
+- soft, low-contrast colors
+- a few large shapes rather than many small ones
+- no repeated busy patterns (dots, pinstripes, contour lines, per-brick highlights)
+- distant things faded and simple (no windows or roof tiles on far houses)
+
+Only the things the player touches or needs to notice get detail and strong outlines.
+
+When you add scenery, add less than you think. Check a screenshot and ask whether Sarah and the things she can use clearly stand out.
+- Level 2 now uses small stacks of 2 or 3 pots, spaced apart (never walls of pots). The far village has a few plain faded houses, the brick walls are soft with fewer beams, and the cave backdrops have fewer shapes.
 - Bedroom: soft wide wallpaper stripes, with no dots, pinstripes or light beams, and one picture on the wall.
 - Outside: plain rounded hills with no dashed paths or tufts, and only a few background trees.
 - When adding detail, add it to things the player uses, not to the backdrop.
