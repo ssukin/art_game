@@ -227,7 +227,9 @@ const useOne=n=>{if(!has(n))return;if(n==="Pot")potUses.shift();counts[n]=(count
 function remainingPotUses(){return has("Pot")?potUses.reduce((sum,n)=>sum+n,0):0}
 function usePotUses(n){for(let i=0;i<n;i++){potUses[0]--;if(potUses[0]<=0)useOne("Pot")}}
 function potDescription(){return"Holds liquid dishes. Five uses per pot. "+(has("Pot")?"Next pot: "+potUses[0]+" / 5 uses left. Total uses: "+remainingPotUses()+".":"Each serving uses one use; replace the pot after five servings.")}
-function sayToast(t){toastText=t;toastTimer=3.4;live.textContent=t}
+// no bottom-of-screen text for getting hurt: the shake and flash already show it
+const HURT_RE=/\(-\d+ health\)|Shell Shield blocks the hit|CRACK! The Shell Shield/;
+function sayToast(t){if(HURT_RE.test(t))return;toastText=t;toastTimer=3.4;live.textContent=t}
 function burst(x,y,n=14,colors=["#f4c84f","#e5577b","#17a398","#7cc6f2","#fff"]){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*220;parts.push({scene,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:1+Math.random()*.6,rot:Math.random()*6,vr:(Math.random()-.5)*12,color:colors[i%colors.length]})}}
 function spill(x,y,type,name,dx){loot.push({scene,x,y,vx:dx??(Math.random()-.5)*180,vy:-380,type,name,got:false,wait:.45})}
 function doorLabel(x,y,text,col="#3bb6c4"){g.font="bold 12px "+FONT;const w=Math.max(72,g.measureText(text).width+22);cut(()=>rr(x-w/2,y,w,24,8),col,{edge:5});g.fillStyle="#fff";g.textAlign="center";g.fillText(text,x,y+17);g.textAlign="left"}
@@ -1651,7 +1653,7 @@ function catStuck(){
     ["Sarah","Don't look at the swan. Don't look at the swan."],
     ["Narrator","Everyone looks at the swan."]
   ]);return}
-  if(!has("Butter Pat")){sayToast("Mr. Biscuits is still stuck. You need something slippery. (That swan is VERY slippery.)");return}
+  if(!has("Butter Pat")){sayToast("Mr. Biscuits is still stuck. You need something slippery.");return}
   start([
     ["Narrator","Sarah gently smears a little butter around the bars…"],
     ["Narrator","SHLOOOP! Mr. Biscuits pops free, lands on all four feet, and stares at Sarah for a long, long moment."],
@@ -1675,11 +1677,9 @@ function lou(){start([["Lou",hasNib?"So THAT was the shiny thing. A pencil! I'll
 function inka(){
   if(l2.hub&&has("Clay Order")){removeItem("Clay Order");coins+=15;l2.clayDelivered=true;burst(2470,G-90,16,["#b9734a","#f4c84f","#fff"]);start([["Inka","My clay! You're a lifesaver. Here, for your trouble."],["Inka","I'll make something colorful with it. Something VERY colorful. Take that, fading."]],()=>sayToast("Got 15 coins!"));return}
   const hi=l2.talk.inka?"Back for more? Balloons are 5 coins. Brushes are free to look at. Glitter is forever.":"Art supplies! Brushes, paints, glitter — and balloons, 5 coins each! Hold one and your next jump goes twice as high.";l2.talk.inka=1;
-  start([["Inka",hasNib&&l2.talk.inkaNib!==1?(l2.talk.inkaNib=1,"Is that pencil talking? Don't tell the other pencils. They'll unionize. Anyway — "+hi):hi,["Buy a balloon (5 coins)","Just browsing"],i=>{
+  start([["Inka",hasNib&&l2.talk.inkaNib!==1?(l2.talk.inkaNib=1,"Is that pencil talking? Don't tell the other pencils. They'll unionize. Anyway — "+hi):hi,["Buy a balloon","Just browsing"],i=>{
     if(i===1){start([["Inka","Browse away! Don't touch the glitter. It touches back."]]);return}
-    if(coins<5){start([["Inka","That's 5 coins, sweetie — you've got "+coins+". Have Dab sniff around with Q: hidden doodles pop into coins!"]],()=>sayToast("Not enough coins for a balloon (you have "+coins+", need 5)."));return}
-    coins-=5;addItem("Balloon");burst(2470,G-120,10,["#e5577b","#7cc6f2","#f4c84f"]);
-    start([["Inka","One balloon! Use it from your Pockets, then jump. Pro tip: somebody left a chest on the Library roof ages ago. Nobody can reach it. Well. Nobody WITHOUT a balloon. And people say there\'s something living in the clouds above it."]],()=>{sayToast("Got a Balloon! (It's in your Pockets.)")});
+    openVendor("inka",inka)
   }]]);
 }
 function announcer(){
@@ -3379,19 +3379,26 @@ function tally(){
   }]]);
 }
 function openTrade(mode){dlg.on=false;dlg.after=null;invOpen=false;keys.clear();trade={mode,sel:0,qty:1,message:""};updateAction()}
-function openClaySupplies(back){openTrade("buy");trade.vendor="clay";trade.back=back}
-function tradeBack(){if(trade.vendor==="clay"){const back=trade.back;closeTrade();if(back)back();else clayKeeper()}else tally()}
+// every seller uses the same pop-up shop window; only Mr. Tally also buys things from you
+const VENDORS={
+  clay:{title:"Clay Store",label:"FOR YOUR OWN POCKETS",back:"‹ Back to seller",stock:()=>CLAY_STOCK},
+  villager:{title:"Pottery Village",label:"FOR YOUR OWN POCKETS",back:"‹ Back to villager",stock:()=>CLAY_STOCK},
+  pet:{title:"Paws & Claws",label:"POLLY'S STOCK",back:"‹ Back to Polly",stock:()=>[...(!has("Dog Food")&&!l2.wafflesFed?[["Dog Food",4,1,1]]:[]),["Bait",5,3]]},
+  inka:{title:"Art Supplies",label:"INKA'S STOCK",back:"‹ Back to Inka",stock:()=>[["Balloon",5]]}};
+function openVendor(v,back){openTrade("buy");trade.vendor=v;trade.back=back}
+function openClaySupplies(back){openVendor("clay",back)}
+function tradeBack(){if(trade.vendor){const back=trade.back,v=trade.vendor;closeTrade();if(back)back();else if(v==="clay")clayKeeper()}else tally()}
 function closeTrade(){trade=null;keys.clear();updateAction()}
 function tradeRows(){
   if(!trade)return[];
   if(trade.mode==="craft")return craftRows();
-  if(trade.mode==="buy")return(trade.vendor==="clay"?CLAY_STOCK:TALLY_STOCK).map(([name,price])=>({name,price}));
+  if(trade.mode==="buy")return(trade.vendor?VENDORS[trade.vendor].stock():TALLY_STOCK).map(([name,price,pack,max])=>({name,price,pack:pack||1,max,label:pack>1?name+" ×"+pack:name}));
   const rows=items.filter(n=>SELL[n]>0&&count(n)>0&&!KEY_ITEMS.includes(n)&&!n.includes("Key")).map(name=>({name,price:SELL[name]}));
   const fish=rows.filter(r=>FISH_NAMES.includes(r.name));
   if(fish.length)rows.push({name:"All fish",bulk:true,price:fish.reduce((n,r)=>n+r.price*count(r.name),0),fish});
   return rows;
 }
-function tradeLimit(row){return !row?0:row.bulk?1:trade.mode==="buy"||trade.mode==="craft"?99:count(row.name)}
+function tradeLimit(row){return !row?0:row.bulk?1:row.max?row.max:trade.mode==="buy"||trade.mode==="craft"?99:count(row.name)}
 function tradeCanConfirm(row){return trade&&trade.mode==="craft"?craftReady(row,trade.qty):!!row&&trade.qty>=1&&(trade.mode==="buy"?coins>=row.price*trade.qty:tradeLimit(row)>=trade.qty)}
 function tradeSelect(i){const rows=tradeRows();trade.sel=clamp(i,0,Math.max(0,rows.length-1));trade.qty=1;trade.message=""}
 function tradeQuantity(n){const row=tradeRows()[trade.sel];trade.qty=clamp(trade.qty+n,1,Math.max(1,tradeLimit(row)));trade.message=""}
@@ -3400,7 +3407,7 @@ function tradeConfirm(){
   if(!trade)return;const row=tradeRows()[trade.sel];
   if(!tradeCanConfirm(row)){trade.message=row?"Not enough coins for that purchase.":"Nothing to sell. You can go back or leave.";return}
   const qty=trade.qty,total=row.price*qty;
-  if(trade.mode==="buy"){coins-=total;addItem(row.name,qty);trade.message="Bought "+qty+" "+row.name+" for "+total+" coins."}
+  if(trade.mode==="buy"){coins-=total;addItem(row.name,qty*row.pack);trade.message="Bought "+(qty*row.pack)+" "+row.name+" for "+total+" coins."}
   else if(row.bulk){for(const f of row.fish)removeItem(f.name);coins+=total;trade.message="Sold all fish for "+total+" coins."}
   else{for(let i=0;i<qty;i++)useOne(row.name);coins+=total;trade.message="Sold "+qty+" "+row.name+" for "+total+" coins."}
   trade.sel=clamp(trade.sel,0,Math.max(0,tradeRows().length-1));trade.qty=1;updateAction();
@@ -3409,7 +3416,7 @@ function tradeKey(k,repeat){
   if(trade.mode==="craft"){craftKey(k,repeat);return}
   if(k==="Escape"){closeTrade();return}
   if(k==="Backspace"||k==="b"){tradeBack();return}
-  if(k==="Tab"){if(trade.vendor!=="clay")openTrade(trade.mode==="buy"?"sell":"buy");return}
+  if(k==="Tab"){if(!trade.vendor)openTrade(trade.mode==="buy"?"sell":"buy");return}
   if(k==="ArrowRight"||k==="d")tradeSelect(trade.sel+1);
   else if(k==="ArrowLeft"||k==="a")tradeSelect(trade.sel-1);
   else if(k==="ArrowDown"||k==="s")tradeSelect(trade.sel+3);
@@ -3425,7 +3432,7 @@ function tradeClick(x,y){
   const inside=(a,b,w,h)=>x>=a&&x<=a+w&&y>=b&&y<=b+h;
   if(inside(750,45,150,32)){closeTrade();return}
   if(inside(70,90,150,34)){openTrade("buy");return}
-  if(inside(230,90,150,34)){if(trade.vendor!=="clay")openTrade("sell");return}
+  if(inside(230,90,150,34)){if(!trade.vendor)openTrade("sell");return}
   if(inside(70,477,160,30)){tradeBack();return}
   if(inside(70,442,90,26)){tradeSelect(trade.sel-9);return}
   if(inside(430,442,90,26)){tradeSelect(trade.sel+9);return}
@@ -3442,24 +3449,24 @@ function drawTrade(){
   const buy=trade.mode==="buy",accent=buy?"#17a398":"#c86b32";
   const text=(t,x,y,size=16,col=INK,align="left",max)=>{g.fillStyle=col;g.font="bold "+size+"px "+FONT;g.textAlign=align;if(max)g.fillText(t,x,y,max);else g.fillText(t,x,y)};
   const button=(t,x,y,w,h,col="#fffdf6",ink=INK)=>{cut(()=>rr(x,y,w,h,10),col,{edge:3,shadow:false});text(t,x+w/2,y+h/2+5,14,ink,"center",w-12)};
-  text(trade.vendor==="clay"?"Clay Store":"Odds & Ends",70,68,25);drawCoin(580,60,10);text(coins+" coins",600,67,19);
+  text(trade.vendor?VENDORS[trade.vendor].title:"Odds & Ends",70,68,25);drawCoin(580,60,10);text(coins+" coins",600,67,19);
   button("Leave shop  ×",750,45,150,32);
   button("BUY SUPPLIES",70,90,150,34,buy?accent:"#fffdf6",buy?"#fff":INK);
-  if(trade.vendor!=="clay")button("SELL MY ITEMS",230,90,150,34,buy?"#fffdf6":accent,buy?INK:"#fff");
-  text(trade.vendor==="clay"?"FOR YOUR OWN POCKETS":buy?"MR TALLY'S STOCK":"SARAH'S POCKETS",550,114,17,accent);
+  if(!trade.vendor)button("SELL MY ITEMS",230,90,150,34,buy?"#fffdf6":accent,buy?INK:"#fff");
+  text(trade.vendor?VENDORS[trade.vendor].label:buy?"MR TALLY'S STOCK":"SARAH'S POCKETS",550,114,17,accent);
   const rows=tradeRows();trade.sel=clamp(trade.sel,0,Math.max(0,rows.length-1));
   const first=Math.floor(trade.sel/9)*9,row=rows[trade.sel];
   for(let i=0;i<9;i++){
     const r=rows[first+i],x=70+(i%3)*152,y=144+Math.floor(i/3)*96,sel=!!r&&first+i===trade.sel;
     cut(()=>rr(x,y,144,88,12),sel?"#ffe4a0":"#f4e5c9",{edge:sel?4:2,ink:sel?accent:"#d5c3a4",shadow:false});
-    if(r){drawIcon(r.bulk?"Lake Perch":r.name,x+72,y+28,.62);text(r.name,x+72,y+60,14,INK,"center",132);text(r.bulk?r.price+" coins total":r.price+" coins · "+(buy?"Own ":"Have ")+count(r.name),x+72,y+78,12,"#655a4c","center",132)}
+    if(r){drawIcon(r.bulk?"Lake Perch":r.name,x+72,y+28,.62);text(r.label||r.name,x+72,y+60,14,INK,"center",132);text(r.bulk?r.price+" coins total":r.price+" coins · "+(buy?"Own ":"Have ")+count(r.name),x+72,y+78,12,"#655a4c","center",132)}
   }
   if(!rows.length){text("Nothing to sell yet.",292,260,20,INK,"center");text("Key items stay in your pockets.",292,288,14,"#655a4c","center")}
   button("‹ Prev",70,442,90,26);text("Page "+(Math.floor(trade.sel/9)+1)+" / "+Math.max(1,Math.ceil(rows.length/9)),294,461,14,INK,"center");button("Next ›",430,442,90,26);
   cut(()=>rr(550,142,340,290,18),"#fffdf6",{edge:4,shadow:false});
   if(row){
-    drawIcon(row.bulk?"Lake Perch":row.name,595,188,.95);text(row.name,637,182,20,INK,"left",230);
-    text(row.bulk?"Sell every fish in your pockets":(buy?"Buy for ":"Sell for ")+row.price+" coins each",637,208,14,accent,"left",230);
+    drawIcon(row.bulk?"Lake Perch":row.name,595,188,.95);text(row.label||row.name,637,182,20,INK,"left",230);
+    text(row.bulk?"Sell every fish in your pockets":(buy?"Buy for ":"Sell for ")+row.price+" coins"+(row.pack>1?" a pack":" each"),637,208,14,accent,"left",230);
     const desc=row.bulk?"Includes all lake, sea, and canal fish. Key items are never sold.":row.name==="Pot"?potDescription():(INFO[row.name]||[""])[0];
     wrap(desc,294,"14px "+FONT).slice(0,3).forEach((line,i)=>{g.fillStyle="#655a4c";g.font="14px "+FONT;g.textAlign="left";g.fillText(line,572,244+i*18)});
     button("−",570,310,38,32);text(row.bulk?"All fish":"Quantity  "+trade.qty,720,332,18,INK,"center");button("+",832,310,38,32);
@@ -3468,7 +3475,7 @@ function drawTrade(){
   }else{text("Your pockets are empty.",720,258,19,INK,"center");text("You can go back or leave.",720,286,15,"#655a4c","center")}
   const message=trade.message||(buy?"Choose an item and quantity to buy.":"Only items with a sale price appear here.");
   wrap(message,330,"13px "+FONT).slice(0,2).forEach((line,i)=>text(line,550,450+i*17,13,accent));
-  button(trade.vendor==="clay"?"‹ Back to seller":"‹ Back to Mr. Tally",70,477,160,30);
+  button(trade.vendor?VENDORS[trade.vendor].back:"‹ Back to Mr. Tally",70,477,160,30);
   text("Arrows select · + / − quantity · Enter trade · Esc leave",250,498,13,"#655a4c","left",640);g.textAlign="left";
 }
 // ---- cooking and potion recipes ----
@@ -3765,16 +3772,10 @@ function closeBook(){const first=book&&book.first;book=null;
     ["Quill","In the meantime, the town could use some help. The pet store's open again, and the shops downstairs too."]
   ],()=>{l2.door2=true})}}
 function polly(){
-  const dog=!has("Dog Food")&&!l2.wafflesFed;
-  const opts=[...(dog?["Buy Dog Food (4 coins)"]:[]),"Buy Bait ×3 (5 coins)","Just looking"];
   const hi=l2.pollyMet?(l2.wafflesFed?"Waffles came by to say thank you. Well. He barked. I'm translating generously. Need anything?":"Back again! What can I get you?"):"Welcome to Paws & Claws! We're open again! Dog food for a certain lake dog, and bait for anyone with a fishing pole.";
-  start([["Polly",hi,opts,k=>{l2.pollyMet=true;const o=opts[k];
-    if(o==="Just looking"){start([["Polly",has("Dog Food")&&!l2.wafflesFed?"That bag's for Waffles, right? Down by the lake. He's been very patient.":"Take your time! The goldfish are judging you, but gently."]]);return}
-    const cost=o.startsWith("Buy Dog")?4:5;
-    if(coins<cost){start([["Polly","Oh — you're a little short. "+cost+" coins, sweetie. The goldfish believe in you."]]);return}
-    coins-=cost;
-    if(cost===4){addItem("Dog Food");sayToast("Got Dog Food!")}
-    else{addItem("Bait",3);start([["Polly","Three tins of bait! Fish bite faster with it, and the fancy ones get curious. Each cast uses one."]],()=>sayToast("Got Bait ×3! ("+count("Bait")+" total)"))}}]]);
+  start([["Polly",hi,["Buy something","Just looking"],k=>{l2.pollyMet=true;
+    if(k===1){start([["Polly",has("Dog Food")&&!l2.wafflesFed?"That bag's for Waffles, right? Down by the lake. He's been very patient.":"Take your time! The goldfish are judging you, but gently."]]);return}
+    openVendor("pet",polly)}]]);
 }
 function wafflesHub(){
   if(has("Dog Food")){useOne("Dog Food");l2.wafflesFed=true;addItem("Fresh Eggs",3);burst(530,G-50,20,["#f4c84f","#fff","#c98a5a"]);start([
@@ -4271,11 +4272,7 @@ function villager(){const n=l4.villager++;const asked=new Set();
   const OPTS=[["Where is the Clay Store?",[["Villager","All the way at the top of the hill. Just keep heading right and keep climbing. You can't miss it. Well, you can. But try not to."]]],
     ["Has anything strange happened today?",[["Villager","Funny you ask. The kilns up past the Clay Store went gray this morning. Gray smoke, gray glaze, gray everything."],["Dab","The fading. It's reached this page too."]]],
     ["Anything fun to find around here?",()=>l4.lchest?[["Villager","You found the chest out past the door already? Well, aren't you quick!"]]:[["Villager","Fun? Hmm. Don't tell anyone, but if you go left, past that door you came through, keep on going."],["Villager","There's a treasure out there that nobody ever bothers to walk to."]]],
-    ["What are you drying?",[["Villager","Pots! Well, they'll be pots. Right now they're mostly hope."],["Villager","A Ball of Clay is 5 coins, or a finished Pot is 10. Pots hold liquid dishes like soup. You can reuse each pot five times before it wears out.",["Buy Ball of Clay (5 coins)","Buy Pot (10 coins)","No thanks"],i=>{
-      if(i>1){menu(false);return}const item=i===0?"Ball of Clay":"Pot",price=i===0?5:10;
-      if(coins<price){start([["Villager","A "+item+" costs "+price+" coins. Come back when you have enough, dear."]],()=>menu(false));return}
-      coins-=price;addItem(item);start([["Villager",item==="Pot"?"Here you go! A Pot with five uses. Bring it along when you make soup.":"Here you go! One Ball of Clay. Have fun making something!"]],()=>menu(false));
-    }]]]];
+    ["What are you drying?",[["Villager","Pots! Well, they'll be pots. Right now they're mostly hope."],["Villager","A Ball of Clay is 5 coins, or a finished Pot is 10. Pots hold liquid dishes like soup. You can reuse each pot five times before it wears out.",["Have a look","No thanks"],i=>{if(i===1){menu(false);return}openVendor("villager",()=>menu(false))}]]]];
   const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"I'd better get going. Bye!"];
     start([["Villager",first?(n===0?"Oh! A visitor! Welcome to the pottery village. What can I do for you?":"Back again? What can I do for you?"):"Anything else, dear?",ch,k=>{if(k>=left.length){start([["Villager","Off you go, then! Mind the cracked steps."]]);return}asked.add(left[k][0]);const pg=typeof left[k][1]==="function"?left[k][1]():left[k][1];start(pg,()=>menu(false))}]])};
   menu(true);
@@ -4417,13 +4414,44 @@ function drawPlat4(p){
     cut(()=>{g.beginPath();g.ellipse(p.x+p.w/2,p.y-8,18,8,0,0,7)},"#b9734a",{edge:3,shadow:false});return}
   cut(()=>rr(p.x,p.y,p.w,14,4),"#d9a86a",{edge:5});cut(()=>{g.beginPath();g.moveTo(p.x+p.w/2-8,p.y+14);g.lineTo(p.x+p.w/2,p.y+30);g.lineTo(p.x+p.w/2+8,p.y+14);g.closePath()},"#a8714a",{edge:3,shadow:false});
 }
-function drawStack(x,base,n,sc=1){for(let i=0;i<n;i++){const y=base-i*30*sc,w=(34-(i%3)*4)*sc;cut(()=>{g.beginPath();g.ellipse(x+Math.sin(i*1.7)*4,y-14*sc,w/2,15*sc,0,0,7)},["#d07a4a","#e8b38a","#c8643c"][i%3],{edge:4,shadow:false})}}
-function drawCottage(x,base,w,h,wall,roof,i){
-  cut(()=>rr(x,base-h,w,h,4),wall,{edge:7});
-  cut(()=>rr(x+w*.62,base-h-46,16,40,2),"#a8483a",{edge:4});if(i%2===0)cut(()=>rr(x+w*.62-4,base-h-50,24,8,2),"#8d3a2a",{edge:3,shadow:false});
-  cut(()=>{g.beginPath();g.moveTo(x-12,base-h+8);g.lineTo(x+w/2+(i%2?6:-6),base-h-40);g.lineTo(x+w+12,base-h+8);g.closePath()},roof,{edge:7});
-  cut(()=>rr(x+w/2-14,base-50,28,50,10),"#8d5a36",{edge:4,shadow:false});cut(()=>rr(x+12,base-h+24,22,20,3),"#a6def5",{edge:4,shadow:false});
-}
+function potPath(kind){g.beginPath();
+  if(kind===1){g.moveTo(-17,-17);g.quadraticCurveTo(-16,-1,-6,0);g.lineTo(6,0);g.quadraticCurveTo(16,-1,17,-17);g.closePath()}
+  else if(kind===2){g.moveTo(-5,-44);g.lineTo(-4,-37);g.bezierCurveTo(-17,-31,-15,-6,-6,0);g.lineTo(6,0);g.bezierCurveTo(15,-6,17,-31,4,-37);g.lineTo(5,-44);g.closePath()}
+  else{g.moveTo(-7,-30);g.lineTo(-8,-25);g.bezierCurveTo(-21,-20,-19,-3,-9,0);g.lineTo(9,0);g.bezierCurveTo(19,-3,21,-20,8,-25);g.lineTo(7,-30);g.closePath()}}
+const POT_TOP=[-30,-17,-44],POT_RIM=[8.5,17.5,6.5];
+function vase(x,base,kind,col,sc=1,stripe){const dk=mixHex(col,"#3a1a10",.3),lt=mixHex(col,"#ffffff",.3);g.save();g.translate(x,base);g.scale(sc,sc);
+  potPath(kind);g.strokeStyle="#fffdf6";g.lineWidth=4.5;g.lineJoin="round";g.stroke();
+  const gr=g.createLinearGradient(-18,0,18,0);gr.addColorStop(0,lt);gr.addColorStop(.45,col);gr.addColorStop(1,dk);g.fillStyle=gr;g.fill();
+  g.save();g.clip();const t=POT_TOP[kind];g.fillStyle=stripe||"rgba(255,248,230,.55)";g.fillRect(-20,t*.55-1.5,40,3);g.fillStyle="rgba(60,25,15,.25)";g.fillRect(-20,t*.55+3,40,1.5);
+  g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(-8,t*.45,2.2,-t*.22,-.15,0,7);g.fill();g.restore();
+  g.strokeStyle=inkFor(col);g.lineWidth=1.6;g.stroke();
+  const rw=POT_RIM[kind];g.fillStyle=lt;g.beginPath();g.ellipse(0,t,rw,kind===1?3.6:2.6,0,0,7);g.fill();g.stroke();g.fillStyle=dk;g.beginPath();g.ellipse(0,t+.4,rw-2.4,kind===1?2:1.3,0,0,7);g.fill();
+  g.restore()}
+function drawStack(x,base,n,sc=1){const cols=["#d07a4a","#e8b38a","#c8643c","#b9734a"];let y=base;
+  for(let i=0;i<n;i++){const top=i===n-1&&n>1,kind=top?2:(i%3===1?1:0),k=sc*(kind===1?.95:.92);
+    vase(x+Math.sin(i*1.7+x)*3,y,kind,cols[(i+Math.round(x/60))%4],k,i%2?"#fff3d6":"rgba(60,30,20,.22)");y-=(kind===1?17:30)*k}}
+function tileRoof(x0,x1,yTop,yEave,roof){const w=x1-x0,rdk=mixHex(roof,"#2b1830",.28);
+  const rp=()=>{g.beginPath();g.moveTo(x0-16,yEave);g.quadraticCurveTo(x0+w*.08,yEave-8,x0+w*.24,yTop+8);g.quadraticCurveTo(x0+w*.28,yTop,x0+w*.34,yTop);g.lineTo(x0+w*.66,yTop);g.quadraticCurveTo(x0+w*.72,yTop,x0+w*.76,yTop+8);g.quadraticCurveTo(x0+w*.92,yEave-8,x1+16,yEave);g.quadraticCurveTo(x0+w/2,yEave-6,x0-16,yEave);g.closePath()};
+  cut(rp,roof,{edge:8});g.save();rp();g.clip();const rows=Math.max(3,Math.round((yEave-yTop)/12));
+  for(let r=0;r<rows;r++){const yy=yTop+r*(yEave-yTop)/rows;g.fillStyle=r%2?"rgba(255,255,255,.13)":"rgba(0,0,0,0)";g.fillRect(x0-20,yy,w+40,(yEave-yTop)/rows);g.strokeStyle=rdk;g.lineWidth=1.4;g.beginPath();for(let xx=x0-24+(r%2)*8;xx<x1+24;xx+=16){g.moveTo(xx,yy+(yEave-yTop)/rows);g.arc(xx+8,yy+(yEave-yTop)/rows,8,Math.PI,0,true)}g.stroke()}
+  g.restore();cut(()=>rr(x0+w*.3,yTop-5,w*.4,8,4),rdk,{edge:3,shadow:false})}
+function archWin(wx,wy,ww,wh,shut){if(shut)for(const sx of[wx-10,wx+ww+1])cut(()=>rr(sx,wy+4,9,wh-4,3),shut,{edge:3,shadow:false,line:1.2});
+  const ap=()=>{g.beginPath();g.moveTo(wx,wy+wh);g.lineTo(wx,wy+ww/2);g.arc(wx+ww/2,wy+ww/2,ww/2,Math.PI,0);g.lineTo(wx+ww,wy+wh);g.closePath()};
+  cut(ap,"#fffaf2",{edge:5});g.save();g.translate(wx+ww/2,wy+wh/2);g.scale(.8,.86);g.translate(-wx-ww/2,-wy-wh/2);const gl=g.createLinearGradient(0,wy,0,wy+wh);gl.addColorStop(0,"#ffe9b8");gl.addColorStop(1,"#f6c27c");g.fillStyle=gl;ap();g.fill();g.restore();
+  g.strokeStyle="#fffaf2";g.lineWidth=2.5;g.beginPath();g.moveTo(wx+ww/2,wy+4);g.lineTo(wx+ww/2,wy+wh-3);g.moveTo(wx+3,wy+wh*.58);g.lineTo(wx+ww-3,wy+wh*.58);g.stroke();
+  cut(()=>rr(wx-4,wy+wh-2,ww+8,8,3),"#b5713f",{edge:3,shadow:false});for(let k=0;k<4;k++){g.fillStyle=["#e5577b","#f4c84f","#fff","#e5577b"][k];circle(wx+2+k*(ww-4)/3,wy+wh-3,2.8);g.fill()}}
+function drawCottage(x,base,w,h,wall,roof,i){const hv=hash(x),shut=hv<.5?"#5fb35a":"#3bb6c4";
+  cut(()=>rr(x+w*.66,base-h-46,16,44,3),"#c97a5a",{edge:4});cut(()=>rr(x+w*.66-4,base-h-50,24,8,3),"#a9604a",{edge:3,shadow:false});
+  cut(()=>rr(x,base-h,w,h,10),wall,{edge:7});g.save();rr(x,base-h,w,h,10);g.clip();
+  g.fillStyle="rgba(255,255,255,.22)";for(let k=0;k<5;k++){const px=x+hash(x+k)*w,py=base-h+20+hash(x+k*3)*(h-40);g.beginPath();g.ellipse(px,py,10+hash(k+x)*10,5,0,0,7);g.fill()}
+  g.fillStyle=mixHex(wall,"#5a3a2a",.2);g.fillRect(x,base-16,w,16);g.fillStyle="rgba(255,255,255,.3)";for(let xx=x+3;xx<x+w;xx+=20){g.beginPath();g.roundRect(xx,base-14,16,10,4);g.fill()}g.restore();
+  tileRoof(x,x+w,base-h-40,base-h+10,roof);
+  archWin(x+12,base-h+26,24,30,shut);if(w>110)archWin(x+w-36,base-h+26,24,30,shut);
+  const dp=()=>{g.beginPath();g.moveTo(x+w/2-14,base);g.lineTo(x+w/2-14,base-36);g.arc(x+w/2,base-36,14,Math.PI,0);g.lineTo(x+w/2+14,base);g.closePath()};
+  cut(dp,"#8d5a36",{edge:5,shadow:false});g.save();dp();g.clip();for(let px=x+w/2-7;px<x+w/2+14;px+=7){g.fillStyle="rgba(40,20,10,.3)";g.fillRect(px,base-54,1.5,54)}g.restore();g.fillStyle="#f4c84f";circle(x+w/2+8,base-24,2.4);g.fill();
+  vase(x+w+10,base,2,"#c8643c",.7);vase(x-10,base,0,"#e8b38a",.7)}
+function bricks(x,y,w,h,col,bh=13,bw=28){const dk=mixHex(col,"#3a1a10",.18),lt=mixHex(col,"#ffffff",.16);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  for(let r=0,yy=y+2;yy<y+h;r++,yy+=bh){for(let xx=x-(r%2?bw/2:0)+2;xx<x+w;xx+=bw){const hv=hash(xx*.37+yy);g.fillStyle=hv<.33?dk:hv>.7?lt:col;g.beginPath();g.roundRect(xx,yy,bw-3,bh-3,3.5);g.fill();g.fillStyle="rgba(255,255,255,.22)";g.fillRect(xx+3,yy+1.5,bw-9,1.5)}}g.restore()}
 function drawMontyInset(){
   const cx=790,cy=300,r=118,k=l4.tearK;g.save();
   cut(()=>{g.beginPath();g.arc(cx,cy,r+6,0,7)},"#fffdf6",{edge:10});g.beginPath();g.arc(cx,cy,r,0,7);g.clip();
@@ -4438,42 +4466,55 @@ function drawMontyInset(){
 }
 function drawClay(){
   // sky + distant village (parallax)
-  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#f7d2b0");gr.addColorStop(1,"#fdf1e0");g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.save();g.translate(860,90);g.rotate(time*.12);g.fillStyle="#ffe48f";for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(-8,-40);g.lineTo(0,-56);g.lineTo(8,-40);g.fill()}g.restore();
-  cut(()=>{g.beginPath();g.arc(860,90,34,0,7)},"#ffd65c",{edge:8});
-  {const oy=-camY*.25;g.fillStyle="#e9c4a2";g.beginPath();g.moveTo(0,330+oy);for(let x=0;x<=W;x+=40)g.lineTo(x,300+oy+Math.sin((x+camera*.12)*.006)*40);g.lineTo(W,H);g.lineTo(0,H);g.fill();
-    for(let i=0;i<14;i++){const span=1560,x=((i*120-camera*.18)%span+span)%span-140,yb=330+oy+(i%3)*14,[,wall,roof]=CL_HOUSES[i%6];g.save();g.globalAlpha=.75;
-      const hy=yb-46-(i%2)*14;g.fillStyle="#a8483a";g.fillRect(x+44,hy-32,10,24);g.fillStyle=wall;g.fillRect(x,hy,64,60);shadeBox(x,hy,64,60,.25,.18);g.fillStyle=roof;g.beginPath();g.moveTo(x-8,hy+6);g.lineTo(x+32,hy-24);g.lineTo(x+72,hy+6);g.fill();
-      g.strokeStyle="rgba(90,30,20,.3)";g.lineWidth=1.2;for(let k=1;k<3;k++){g.beginPath();g.moveTo(x-8+k*10,hy+6-k*7.5);g.lineTo(x+72-k*10,hy+6-k*7.5);g.stroke()}
-      g.fillStyle="rgba(255,240,200,.85)";g.fillRect(x+10,hy+16,12,12);g.fillRect(x+42,hy+16,12,12);g.fillStyle="rgba(90,50,40,.5)";g.fillRect(x+26,hy+30,12,30);g.restore()}}
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#f5b597");gr.addColorStop(.5,"#fbd8b6");gr.addColorStop(1,"#fdf1e0");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.save();g.translate(860,90-camY*.04);g.rotate(time*.12);g.fillStyle="#ffe48f";for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(-8,-40);g.lineTo(0,-56);g.lineTo(8,-40);g.fill()}g.restore();
+  cut(()=>{g.beginPath();g.arc(860,90-camY*.04,34,0,7)},"#ffd65c",{edge:8});
+  for(let i=0;i<5;i++){const span=1500,cx=((i*310-camera*.04)%span+span)%span-160;cloud(cx,64+(i%3)*30-camY*.06,.62+(i%2)*.28)}
+  {const oy=-camY*.25,farY=x=>250+oy+Math.sin((x+camera*.06)*.004)*46+Math.sin((x+camera*.06)*.013)*12;
+    g.fillStyle="#f0cbab";g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=24)g.lineTo(x,farY(x));g.lineTo(W,H);g.closePath();g.fill();
+    g.strokeStyle="rgba(200,140,100,.25)";g.lineWidth=2;for(const d of[22,44]){g.beginPath();for(let x=0;x<=W;x+=24)g.lineTo(x,farY(x)+d);g.stroke()}
+    for(let i=0;i<12;i++){const span=1560,x=((i*130+40-camera*.06)%span+span)%span-100,hy=farY(x);g.fillStyle="#c9a983";g.beginPath();g.ellipse(x,hy-16,6,20,0,0,7);g.fill();g.fillStyle="rgba(255,255,255,.18)";g.beginPath();g.ellipse(x-2,hy-20,2,12,0,0,7);g.fill()}
+    const nearY=x=>322+oy+Math.sin((x+camera*.12)*.006)*30;
+    g.fillStyle="#ebbf9a";g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=24)g.lineTo(x,nearY(x));g.lineTo(W,H);g.closePath();g.fill();
+    g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=24)g.lineTo(x,nearY(x));g.stroke();
+    for(let i=0;i<14;i++){const span=1560,x=((i*120-camera*.18)%span+span)%span-140,yb=nearY(x+32)+8+(i%3)*10,[,wall,roof]=CL_HOUSES[i%6],hw=56+(i%3)*8,hh=40+(i%2)*14,hy=yb-hh;
+      g.save();g.globalAlpha=.85;const rdk=mixHex(roof,"#3a1a20",.25);
+      g.fillStyle="#b9604a";g.fillRect(x+hw*.68,hy-30,9,22);
+      g.fillStyle=wall;g.beginPath();g.roundRect(x,hy,hw,hh+10,6);g.fill();shadeBox(x,hy,hw,hh+10,.25,.2);
+      g.fillStyle=roof;g.beginPath();g.moveTo(x-8,hy+6);g.quadraticCurveTo(x+hw*.12,hy,x+hw*.3,hy-20);g.lineTo(x+hw*.7,hy-20);g.quadraticCurveTo(x+hw*.88,hy,x+hw+8,hy+6);g.closePath();g.fill();
+      g.strokeStyle=rdk;g.lineWidth=1.1;for(let k=0;k<2;k++){g.beginPath();const yy=hy-12+k*9;for(let xx=x-4+k*5;xx<x+hw+4;xx+=10){g.moveTo(xx,yy);g.arc(xx+5,yy,5,Math.PI,0,true)}g.stroke()}
+      g.fillStyle="rgba(255,236,190,.95)";for(const wx of[x+8,x+hw-20]){g.beginPath();g.moveTo(wx,hy+26);g.lineTo(wx,hy+16);g.arc(wx+6,hy+16,6,Math.PI,0);g.lineTo(wx+12,hy+26);g.fill()}
+      g.fillStyle="rgba(110,60,40,.55)";g.beginPath();g.moveTo(x+hw/2-6,yb+10);g.lineTo(x+hw/2-6,yb-6);g.arc(x+hw/2,yb-6,6,Math.PI,0);g.lineTo(x+hw/2+6,yb+10);g.fill();g.restore()}}
   g.save();g.translate(-camera,-camY);
   // mid scenery
   // the landing: balustrade + return door
-  for(let x=CL_MIN;x<640;x+=60){if(x<camera-80||x>camera+W+80)continue;cut(()=>rr(x+20,G-54,12,54,4),"#e8dcc8",{edge:4,shadow:false})}
-  if(camera<700)cut(()=>rr(CL_MIN,G-64,1540,12,4),"#f3ead8",{edge:5});
+  for(let x=CL_MIN;x<640;x+=30){if(x<camera-80||x>camera+W+80)continue;const bx=x+15;cut(()=>{g.beginPath();g.moveTo(bx-6,G);g.lineTo(bx-6,G-6);g.quadraticCurveTo(bx-9,G-18,bx-4,G-26);g.quadraticCurveTo(bx-8,G-40,bx-4,G-50);g.lineTo(bx+4,G-50);g.quadraticCurveTo(bx+8,G-40,bx+4,G-26);g.quadraticCurveTo(bx+9,G-18,bx+6,G-6);g.lineTo(bx+6,G);g.closePath()},"#efe4d2",{edge:3,shadow:false})}
+  if(camera<700){cut(()=>rr(CL_MIN,G-62,1540,12,6),"#f6eddc",{edge:5});g.fillStyle="rgba(255,255,255,.6)";g.fillRect(Math.max(CL_MIN,camera-20),G-59,Math.min(1540,W+40),2.5);cut(()=>rr(CL_MIN,G-8,1540,8,3),"#e6d8c2",{edge:3,shadow:false})}
   if(!l4.doorGone){const x=CL_DOOR;cut(()=>rr(x-38,G-150,76,150,8),"#2f2a4a",{edge:9});g.fillStyle="#0f0c1d";rr(x-28,G-140,56,140,5);g.fill();g.fillStyle="#f4c84f";for(let i=0;i<5;i++){g.globalAlpha=.5+Math.sin(time*3+i)*.4;star(x-18+(i*17)%40,G-120+i*22,3,1.2);g.fill()}g.globalAlpha=1;doorLabel(x,G-180,"TO TOWN","#3bb6c4")}
   else{const x=CL_DOOR;g.save();g.strokeStyle="rgba(110,104,112,.7)";g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(x-38,G-150,76,150);g.restore();
     g.fillStyle="rgba(43,37,64,.12)";rr(x-36,G-150,72,150,6);g.fill()}
   // secret chest past the left edge of the landing
   drawChest(CL_LCHEST-29,G-38,l4.lchest,"#b9693c");if(!l4.lchest){g.fillStyle="#fff6a8";star(CL_LCHEST+22,G-50,5+Math.sin(time*6)*2,2);g.fill()}
   // the villager's drying rack
-  g.strokeStyle="#8d5a36";g.lineWidth=3;g.beginPath();g.moveTo(540,G);g.lineTo(540,G-90);g.moveTo(640,G);g.lineTo(640,G-90);g.moveTo(534,G-86);g.lineTo(646,G-86);g.moveTo(534,G-50);g.lineTo(646,G-50);g.stroke();
-  for(const px of[556,588,620])drawStack(px,G-52,1,.7);
+  for(const px of[537,637])cut(()=>rr(px,G-92,7,92,3),"#9a6a44",{edge:3});cut(()=>rr(530,G-96,120,9,4),"#b07a4e",{edge:4});woodGrain(530,G-96,120,9,"rgba(70,35,15,.2)",3);cut(()=>rr(532,G-56,116,7,3),"#b07a4e",{edge:3,shadow:false});
+  for(const [px,k] of[[556,0],[588,2],[620,1]])vase(px,G-56,k,["#d9a27a","#e8b38a","#c98f68"][k],.72);g.strokeStyle="rgba(255,255,255,.6)";g.lineWidth=1.2;for(const px of[548,578,610,640]){g.beginPath();g.moveTo(px,G-87);g.quadraticCurveTo(px+4,G-80,px,G-72);g.stroke()}
   // the fork sign
-  {const x=CL_SIGN;cut(()=>rr(x-4,G-90,8,90,2),"#a8714a");cut(()=>rr(x-62,G-132,124,48,6),l4.sign?"#fff3d6":"#d8d4cc",{edge:5});
+  {const x=CL_SIGN;cut(()=>rr(x-5,G-92,10,92,3),"#a8714a");woodGrain(x-5,G-92,10,92,"rgba(70,35,15,.2)",5,true);cut(()=>{g.beginPath();g.moveTo(x-62,G-126);g.quadraticCurveTo(x-64,G-132,x-56,G-132);g.lineTo(x+50,G-132);g.lineTo(x+70,G-108);g.lineTo(x+50,G-84);g.lineTo(x-56,G-84);g.quadraticCurveTo(x-64,G-84,x-62,G-90);g.closePath()},l4.sign?"#fff3d6":"#d8d4cc",{edge:5});
     if(l4.sign){g.fillStyle="#c8643c";g.textAlign="center";fitText("CLAY STORE →",x,G-102,104,17);g.textAlign="left"}
     else{g.fillStyle="rgba(140,130,120,.35)";g.fillRect(x-44,G-116,88,6);g.fillRect(x-36,G-102,72,4)}}
   // the side path: a glimpse of a chest through a gap in a brick wall
   {const x=960;g.fillStyle="#7a4a3a";rr(x+52,G-112,56,44,4);g.fill();drawChest(CL_PEEK-22,G-98,false,"#b9693c");
-    g.save();g.beginPath();g.rect(x,G-150,160,150);g.rect(x+56,G-108,48,36);g.clip("evenodd");cut(()=>rr(x,G-150,160,150,4),"#c8643c",{edge:6});g.strokeStyle="#8d4a2a";g.lineWidth=1.5;for(let y=G-138;y<G;y+=13){g.beginPath();g.moveTo(x+2,y);g.lineTo(x+158,y);g.stroke()}g.restore();
+    g.save();g.beginPath();g.rect(x-10,G-160,180,160);g.rect(x+56,G-108,48,36);g.clip("evenodd");cut(()=>rr(x,G-150,160,150,8),"#a9553a",{edge:6});bricks(x,G-150,160,150,"#c8643c");g.restore();cut(()=>rr(x-6,G-158,172,12,6),"#d9cbb8",{edge:4,shadow:false});
     g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(x+56,G-108,48,36)}
   // pottery yard props: kiln, stacks, the fallen rack
-  cut(()=>{g.beginPath();g.moveTo(1150,G);g.lineTo(1150,G-110);g.quadraticCurveTo(1200,G-170,1250,G-110);g.lineTo(1250,G);g.closePath()},"#b5523a",{edge:7});g.fillStyle="#2b2540";rr(1180,G-60,40,60,14);g.fill();g.fillStyle="#f08a3c";g.globalAlpha=.6+Math.sin(time*5)*.2;rr(1186,G-30,28,26,8);g.fill();g.globalAlpha=1;
+  cut(()=>rr(1192,G-196,16,50,3),"#a9604a",{edge:4});cut(()=>rr(1188,G-200,24,8,3),"#8d4a3a",{edge:3,shadow:false});
+  {const kp=()=>{g.beginPath();g.moveTo(1144,G);g.bezierCurveTo(1138,G-80,1160,G-158,1200,G-158);g.bezierCurveTo(1240,G-158,1262,G-80,1256,G);g.closePath()};cut(kp,"#b5523a",{edge:7});g.save();kp();g.clip();bricks(1136,G-160,128,160,"#c8643c",11,20);g.restore();}
+  cut(()=>{g.beginPath();g.moveTo(1174,G);g.lineTo(1174,G-46);g.arc(1200,G-46,26,Math.PI,0);g.lineTo(1226,G);g.closePath()},"#d9cbb8",{edge:4,shadow:false});g.fillStyle="#2b2540";rr(1180,G-60,40,60,14);g.fill();g.fillStyle="#f08a3c";g.globalAlpha=.6+Math.sin(time*5)*.2;rr(1186,G-30,28,26,8);g.fill();g.globalAlpha=1;
   for(const [x,n] of[[1610,3],[1760,4],[1930,2],[2210,5],[2540,6]])drawStack(x,G,n);
-  cut(()=>{g.beginPath();g.moveTo(2560,G);g.lineTo(2600,G);g.lineTo(2520,G-260);g.lineTo(2490,G-250);g.closePath()},"#8d5a36",{edge:5});
+  cut(()=>{g.beginPath();g.moveTo(2560,G);g.lineTo(2600,G);g.lineTo(2520,G-260);g.lineTo(2490,G-250);g.closePath()},"#9a6a44",{edge:5});g.strokeStyle="rgba(60,30,15,.25)";g.lineWidth=1.2;for(const o of[8,18,28]){g.beginPath();g.moveTo(2560+o*.4+4,G-4);g.lineTo(2500+o*.6,G-250);g.stroke()}
   // narrow passage: tall pottery stacks on both sides and a beam overhead
   for(let x=2620;x<3300;x+=120){drawStack(x,G-8,8,.95);drawStack(x+60,G-8,6,.8)}
-  cut(()=>rr(2600,G-300,720,24,4),"#8d5a36",{edge:6});
+  cut(()=>rr(2600,G-300,720,24,6),"#9a6a44",{edge:6});woodGrain(2600,G-300,720,24,"rgba(60,30,15,.22)",9);for(let bx=2630;bx<3320;bx+=120){g.fillStyle="#6b6470";circle(bx,G-288,3);g.fill()}
   // the delivery road: chutes, sign, footprints + low passage to the nook
   CL_SPAWN.forEach(drawChute);
   {const fy=floorAt(CL_NOOK);g.fillStyle="#2b2540";g.beginPath();g.moveTo(CL_NOOK-26,fy);g.lineTo(CL_NOOK-26,fy-28);g.quadraticCurveTo(CL_NOOK,fy-48,CL_NOOK+26,fy-28);g.lineTo(CL_NOOK+26,fy);g.closePath();g.fill();
@@ -4488,12 +4529,24 @@ function drawClay(){
   // courtyard: displays, the Clay Store, the kilns and the path onward
   for(const [x,n] of[[9690,2],[9880,3],[9940,2]])drawStack(x,G-620,n);
   {const x=CL_STORE,fy=G-620;g.save();g.translate(0,fy-G);
-    cut(()=>rr(x-110,G-190,220,190,8),"#f0c9a0",{edge:8});cut(()=>{g.beginPath();g.moveTo(x-130,G-182);g.lineTo(x,G-250);g.lineTo(x+130,G-182);g.closePath()},"#c8643c",{edge:8});
-    cut(()=>rr(x+44,G-262,20,50,2),"#a8483a",{edge:4});for(let i=0;i<3;i++){g.save();g.globalAlpha=.4;g.fillStyle="#fff";circle(x+54+Math.sin(time+i)*6,G-280-i*18-((time*20)%18),8+i*2);g.fill();g.restore()}
-    cut(()=>rr(x-96,G-176,192,26,6),"#fff3d6",{edge:5});g.fillStyle="#c8643c";g.textAlign="center";fitText("THE CLAY STORE",x,G-157,176,16);g.textAlign="left";
-    cut(()=>rr(x-90,G-130,60,46,6),"#a6def5",{edge:5,shadow:false});cut(()=>rr(x+30,G-130,60,46,6),"#a6def5",{edge:5,shadow:false});
-    cut(()=>{g.beginPath();g.moveTo(x-22,G);g.lineTo(x-22,G-64);g.arc(x,G-64,22,Math.PI,0);g.lineTo(x+22,G);g.closePath()},"#8d5a36",{edge:5,shadow:false});g.fillStyle="#f4c84f";circle(x+12,G-34,3);g.fill();
-    for(const px of[x-80,x+80])drawStack(px,G,2,.8);
+    cut(()=>rr(x+44,G-266,20,54,3),"#a9604a",{edge:4});cut(()=>rr(x+40,G-270,28,9,3),"#8d4a3a",{edge:3,shadow:false});for(let i=0;i<3;i++){g.save();g.globalAlpha=.4;g.fillStyle="#fff";circle(x+54+Math.sin(time+i)*6,G-284-i*18-((time*20)%18),8+i*2);g.fill();g.restore()}
+    cut(()=>rr(x-110,G-196,220,196,12),"#f3d3ad",{edge:8});g.save();rr(x-110,G-196,220,196,12);g.clip();
+    g.fillStyle="rgba(255,255,255,.22)";for(let k=0;k<7;k++){g.beginPath();g.ellipse(x-90+hash(k+3)*180,G-180+hash(k*7)*150,12+hash(k)*12,6,0,0,7);g.fill()}
+    bricks(x-110,G-30,220,30,"#c8643c",15,30);g.fillStyle="rgba(255,255,255,.5)";g.fillRect(x-108,G-196,7,166);g.fillRect(x+101,G-196,7,166);g.restore();
+    tileRoof(x-110,x+110,G-250,G-188,"#c8643c");
+    {const vx=x,vy=G-252;g.save();g.translate(vx,vy);g.scale(1.25,1.25);potPath(2);g.restore();vase(vx,vy,2,"#2fb3a7",1.25,"#fff3d6")}
+    cut(()=>{g.beginPath();g.moveTo(x-98,G-170);g.quadraticCurveTo(x-104,G-158,x-96,G-146);g.lineTo(x+96,G-146);g.quadraticCurveTo(x+104,G-158,x+98,G-170);g.closePath()},"#fff3d6",{edge:5});
+    g.fillStyle="#c8643c";g.textAlign="center";fitText("THE CLAY STORE",x,G-152,176,16);g.textAlign="left";
+    awning(x-104,x-16,G-140,"#2fb3a7","#fff3d6",16);awning(x+16,x+104,G-140,"#2fb3a7","#fff3d6",16);
+    for(const wx of[x-92,x+28]){const wp=()=>{g.beginPath();g.moveTo(wx,G-70);g.lineTo(wx,G-110);g.quadraticCurveTo(wx,G-120,wx+10,G-120);g.lineTo(wx+54,G-120);g.quadraticCurveTo(wx+64,G-120,wx+64,G-110);g.lineTo(wx+64,G-70);g.closePath()};
+      cut(wp,"#fffaf2",{edge:5,shadow:false});const gl=g.createLinearGradient(0,G-120,0,G-70);gl.addColorStop(0,"#ffe9b8");gl.addColorStop(1,"#f2bd7c");g.fillStyle=gl;g.beginPath();g.roundRect(wx+4,G-116,56,42,6);g.fill();
+      cut(()=>rr(wx+4,G-86,56,5,2),"#8d5a36",{edge:0,line:1,shadow:false});for(const [k,c,dx] of[[0,"#c8643c",14],[2,"#7cc6f2",32],[1,"#e8b38a",50]])vase(wx+dx,G-86,k,c,.5);
+      cut(()=>rr(wx-4,G-72,72,8,3),"#b5713f",{edge:3,shadow:false})}
+    const dp=()=>{g.beginPath();g.moveTo(x-22,G);g.lineTo(x-22,G-64);g.arc(x,G-64,22,Math.PI,0);g.lineTo(x+22,G);g.closePath()};
+    cut(()=>{g.beginPath();g.moveTo(x-30,G);g.lineTo(x-30,G-64);g.arc(x,G-64,30,Math.PI,0);g.lineTo(x+30,G);g.closePath()},"#d9cbb8",{edge:4,shadow:false});
+    cut(dp,"#8d5a36",{edge:5,shadow:false});g.save();dp();g.clip();for(let px=x-11;px<x+22;px+=11){g.fillStyle="rgba(40,20,10,.3)";g.fillRect(px,G-90,2,90)}woodGrain(x-22,G-90,44,90,"rgba(40,20,10,.15)",4,true);g.restore();g.fillStyle="#f4c84f";circle(x+12,G-34,3);g.fill();
+    cut(()=>{g.beginPath();g.arc(x,G-66,8,0,7)},"#ffe9b8",{edge:3,shadow:false,line:1.2});
+    vase(x-62,G,2,"#c8643c",.9);vase(x+62,G,0,"#e8b38a",.95);vase(x-82,G,1,"#b9734a",.8);vase(x+86,G,2,"#2fb3a7",.7);
     cut(()=>{g.beginPath();g.moveTo(CL_KILNS+40,G);g.lineTo(CL_KILNS+40,G-80);g.quadraticCurveTo(CL_KILNS+80,G-130,CL_KILNS+120,G-80);g.lineTo(CL_KILNS+120,G);g.closePath()},"#b5523a",{edge:6});
     g.restore()}
   // floor and platforms
@@ -5263,8 +5316,7 @@ start([
   ["Narrator","Once upon a Tuesday, in a town made mostly of paper and optimism, there lived an artist named Sarah."],
   ["Narrator","Today was the Town Art Festival. Sarah had painted a painting for it. Herself. By hand."],
   ["Sarah","The paint's almost dry. It only smudged three times. Four, if you count my face."],
-  ["Sarah","Festival day! What could possibly be weird today?"],
-  ["Narrator","(So many things.)"]
+  ["Sarah","Festival day! What could possibly be weird today?"]
 ],null);
 requestAnimationFrame(frame);
 window.__game={get l5(){return l5},crumple:()=>crumple(),get deadT(){return deadT},get titleMenu(){return titleMenu},saveGame,readSave,applySave,rollFish,tally,polly,get coins(){return coins},get items(){return items},count:n=>count(n),get scene(){return scene},get fish(){return fish},giveNib:()=>{hasNib=true;l2.nibMet=true},get fsm(){return fsm},teleY:(x,y)=>{s.x=x-s.w/2;s.y=y-s.h;s.vy=0},get l2(){return l2},get dlg(){return dlg},cheat:k=>CHEATS[k](),get s(){return s},get state(){return{scene,level,items,counts,coins,health,hasDab,hasNib,equipped,gateKey,complete,stormDone,flowerRestored,showEndScreen,dlg:dlg.on}},interact:()=>{const it=getInteract();if(it)it[1]();return it&&it[0]},advanceAll:()=>{let n=0;while(dlg.on&&n++<60){dlg.chars=1e9;advance()}},tele:(x,sc)=>{if(sc)scene=sc;s.x=x-s.w/2;s.y=G-s.h;s.vy=0},openInv:(t)=>{invOpen=true;inv.tab=t||0},get xp(){return{xp,plv,journal,lvlUp:!!lvlUp,maxHealth,health}},get l3(){return l3},get mini(){return mini},get book(){return book},returnHome:()=>returnHome(),endL2:()=>{level=2;l2.done=true;complete=true;showEndScreen=true;endT=2},get LH(){return LH_STATIC},spawnInklet:x=>spawnInklet(x),get shield(){return shield},get camY(){return camY},get l4(){return l4},enterNook:()=>enterNook(),floorAt:x=>floorAt(x),gainXP:(n)=>gainXP(n,center(),s.y)};

@@ -250,3 +250,5 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - Trees drop exactly 2 apples on the first shake.
 - The little flowers in the festival grass are gone (they flickered as the screen scrolled), and no other ground details flicker.
 - The town is never grayed out after Level 1. Only the brief gray flash after judging remains, and the color comes fully back.
+- No bottom-of-screen text when Sarah gets hurt; the shake shows it.
+- Every seller uses the same pop-up shop window as Odds & Ends: Polly at Paws & Claws (Dog Food, Bait ×3), Inka (Balloons), the 2-1 villager and the Clay Store (Ball of Clay, Pot).
