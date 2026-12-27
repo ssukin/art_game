@@ -256,3 +256,7 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - The bedroom and the first road have calmer backgrounds.
 - Words appear only on signs and shop signs, not on crates, props or backgrounds.
 - Story lines no longer describe what's on screen or explain things you can already see how to do.
+- Sarah's face no longer has a teal dot.
+- Level 2 backgrounds are calmer: small pot stacks, a faded far village, softer brick walls. 2-2 room names fade after a moment.
+- **New in 2-1: the shelf drop.** Just before the delivery road, a pit is crossed only on shelves that swing down if you stand too long, ending on a cracked plank. A hanging pot with a coin sits above the third shelf.
+- Houses are redrawn with rounder shapes and less decoration (no flat shutters). The lighthouse, its doors and the shipwreck in Level 1 are redrawn, and the floating coral in the water is gone.

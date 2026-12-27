@@ -239,7 +239,18 @@ Paper craft, in the spirit of Super Paper Mario:
 
 ### Buildings
 - Every store has its **own shape** that says what it sells: Pet Store doghouse, Hatter's giant hat, Toy Shop blocks, Bakery cupcake, Library book band, Weather observatory, leaning Lost & Found, cabinet-shaped Arcade.
-- Every store has a hanging picture sign. Houses have swept roofs, shutters and flower boxes.
+- Every store has a hanging picture sign.
+- **Houses (Sarah, 2026-12-27):** good shape, little decoration.
+  - The walls are one rounded card that flares slightly at the base, with a smooth swept roof that has one soft highlight.
+  - Windows are round-topped panes. No rectangle shutters or shades, no siding stripes, no corner trims, no stone bands.
+  - Doors are arched, with a knob and a small lamp.
+  - The 2-1 cottages follow the same rules (`drawHouse`, `drawCottage`).
+- **Doors in levels** use `archDoor()`: an arched wooden door in a soft stone frame. Never a plain rounded rectangle.
+- **Level 1 (2026-12-27):**
+  - The lighthouse has curved sides, curved stripes, a gallery rail, a glass lantern room and a dome.
+  - The wreck has a curved hull.
+  - There's no floating coral in open water. Coral only grows on rocks.
+  - Nothing floats without a reason: everything sits on the ground, on the sea floor or on a rock.
 
 ### Trees (Sarah, 2026-12-27)
 - Every tree in every scene uses `tree(x, y, scale, color, apples)`: a woody trunk and **one crisp canopy outline** with solid light highlights.
