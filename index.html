@@ -47,7 +47,8 @@
     <button class="button" id="ulSave" title="Load progress from a save file">Load save file</button>
     <input type="file" id="ulFile" accept=".json,application/json" hidden>
   </div>
-  <details class="cheats" aria-label="Admin cheats only">
+  <div class="cheats cheat-lock" id="cheatLock"><h2>Admin Cheats Only</h2> <input type="password" id="cheatPw" placeholder="Password" autocomplete="off" style="font:inherit;padding:3px 6px;border:2px solid #c0392b;border-radius:8px;margin-left:8px"> <button class="button" id="cheatGo" type="button">Unlock</button> <span id="cheatMsg" style="color:#c0392b;font-size:13px"></span></div>
+  <details class="cheats" id="cheatPanel" aria-label="Admin cheats only" style="display:none">
     <summary><h2>Admin Cheats Only</h2></summary>
     <p>Testing shortcuts, grouped by level and ordered by progression. Level 0 — Part 2 shortcuts include the Turnip, Festival Pin and Dab.</p>
     <section class="cheat-group" aria-labelledby="cheats-level-0">
@@ -74,7 +75,9 @@
     <button class="button" data-cheat="l3dock">L1: hidden dock</button>
     <button class="button" data-cheat="l3wreck">L1: shipwreck chest (Reel)</button>
     <button class="button" data-cheat="l3fish">L1: fishing spot (with Reel)</button>
-    <button class="button" data-cheat="l3hoops">L1: hoops before the lighthouse</button>
+    <button class="button" data-cheat="l3hoops">L1: swing hoops</button>
+    <button class="button" data-cheat="l3rock">L1: rock pull, crates and gulls</button>
+    <button class="button" data-cheat="l3bridge">L1: drawbridge before the lighthouse</button>
     <h4>1-2: The lighthouse</h4>
     <button class="button" data-cheat="l3lh">L1: lighthouse 1-2 (bottom)</button>
     <button class="button" data-cheat="l3land">L1: lighthouse landing (Green Gem detour)</button>
@@ -338,7 +341,7 @@ function objective(){
   if(ladderGiven)return grandChestOpen?"":(has("Grandma's Chest Key")?"Climb the ladder in Mrs. Maple's house and open Grandma's chest.":"Grandma's chest needs a key. Rumor has it the fountain's upside-down stream coughs things up. Jump in!");
   if(ladderCollected)return"Bring the ladder back to Mrs. Maple. It's folded flat in your pocket, as one does.";
   if(residentTalked)return"Find a ladder for Mrs. Maple. Trees are notorious ladder borrowers — check the far end of the road.";
-  if(flowerTalked)return"Find Dab, the legendary little buddy. Old things hide in old chests — maybe ask a neighbor?";
+  if(flowerTalked)return"Find Dab, the little buddy from the old stories. Old things hide in old chests — maybe ask a neighbor?";
   if(stormDone)return"Something drained the color from a flower down the road. Investigate — and maybe pop into Mrs. Maple's blue house.";
   if(scene==="bedroom"&&!homeIntroSeen)return(potionCollected&&roadChestKeyCollected)?"Head out the front door. Space opens it; Space again steps outside.":"Grab your things from the wardrobe (walk into them), then head out the front door.";
   return"A gate appeared overnight to the left. Explore the road to the right to find out why.";
@@ -440,7 +443,7 @@ function sadFlower(){
     ["Sarah","Oh no. What happened?"],
     ["Flower","The lightning! The sky ripped and all my yellow just… drained out. Only mine! Why only mine?! I'm very likable!"],
     ["Sarah","Could Dab help? The little buddy from the old stories?"],
-    ["Flower","Dab brings color back to things! Dab lived around here ages ago, traveling with a legendary hero. But nobody's seen Dab in forever."],
+    ["Flower","Dab brings color back to things! Dab helped paint this whole town, ages ago. But nobody's seen Dab in forever."],
     ["Flower","Please find Dab. And hurry — I'm crying so much I'm basically watering myself."]
   ];p.push(["Sarah","I'll find Dab. Hang in there, little guy."]);start(p);return}
   sayToast("The flower sniffles. It needs Dab's color-restoring touch.");
@@ -472,7 +475,7 @@ function mrsMaple(){
     ["Mrs. Maple","If you find a ladder, bring it here and I'll set it up. I'm wonderful with ladders. I've leaned on several."]
   ]);
 }
-function cat(){const l=["Mr. Biscuits opens one eye. Closes it. You have been judged.","Mr. Biscuits is asleep. Professionally.","Mrrp. (Translation: \"Your banner is a 3/10.\")","Mr. Biscuits rolls over. This is the highest honor he can give."];sayToast(l[catTalk++%4])}
+function cat(){const l=["Mr. Biscuits opens one eye. Closes it. You have been judged.","Mr. Biscuits is asleep. Professionally.","Mrrp. (Translation: \"Your painting is a 3/10.\")","Mr. Biscuits rolls over. This is the highest honor he can give."];sayToast(l[catTalk++%4])}
 function grandmaChest(){
   if(!has("Grandma's Chest Key")){sayToast("Locked. Grandma did not mess around. The key must be somewhere odd — somewhere upside-down?");return}
   grandChestOpen=true;removeItem("Grandma's Chest Key");hasDab=true;dab.x=719;dab.y=230;burst(719,250,30);
@@ -482,6 +485,9 @@ function grandmaChest(){
     ["Dab","I'm Dab! Little buddy, color expert, part-time bristle. I put color back into things."],
     ["Sarah","I'm Sarah. There's a flower down the road that lost all of its color."],
     ["Dab","A colorless flower?! That's an emergency! A tiny, petal-shaped emergency!"],
+    ["Mrs. Maple","Oh my. Grandmother always said that chest would open on the day the town needed it."],
+    ["Sarah","Needed it for what?"],
+    ["Mrs. Maple","After the festival, dear. Go on, or you'll be late."],
     ["Dab","Oh — and press Q and I'll sniff out hidden doodles. Bristles are very sensitive. Try it! I smell one in here."]
   ],()=>sayToast("Dab joined you! Press Q to sniff out hidden doodles."));
 }
@@ -509,7 +515,6 @@ function triggerStorm(){
     ["Narrator","A bolt of lightning tears across the sky like a page ripped out of a sketchbook."],
     ["Sarah","Whoa! Did the sky just… RIP?"],
     ["Narrator","The tremor races down the road. Far ahead, one little flower's color drains right out of it."],
-    ["Narrator","On a far hill, a tall gray figure in a gray top hat watches the color drain away… then he's gone."],
     ["Narrator","Also, some Smudges fell out of the tear. Stomp them. They're mostly ink and bad attitude."]
   ],()=>{stormDone=true;smudges=[[1900,2080],[2230,2450],[2520,2690]].map(([a,b],i)=>({x:(a+b)/2,min:a,max:b,dir:i%2?1:-1,alive:true,flat:0}))});
 }
@@ -533,7 +538,7 @@ const INFO={
   "Reel":["A fishing-pole little buddy and amateur poet, found hiding in a shipwreck's treasure chest. At a fishing spot, press Space or Q to cast; press Space or Q again when the bobber gets yanked under.","Equip"],
   "Dog Food":["A crunchy bag of dog food from Paws & Claws. Smells like happiness, if happiness were mostly crunchy.",null],
   "Fresh Eggs":["Three fresh eggs from the lake coop, a thank-you from Waffles and the chickens. Still warm.","Admire"],
-  "Old Sketch":["A faded drawing of a young woman with paint on her nose, a lanky young man in a beret, and a tiny paintbrush with a face. On the back: \"The Three of Us.\"","Look"],
+  "Old Sketch":["A faded first sketch of the town: a fountain, a few curly roofs, and a tiny paintbrush with a face doodled in the corner. On the back: \"Plan No. 1.\"","Look"],
   "Heart Necklace":["A glittering necklace with a big heart-shaped gem, red as a cherry. It glows. This is the lighthouse's Red gem!",null],
   "Blue Gem":["Fished out of the sea beside the shipwreck. Cool and glowing, like a tiny piece of sky. The lighthouse's Blue gem.",null],
   "Green Gem":["Found hidden high in the lighthouse. Glows green as a fresh leaf. The lighthouse's Green gem.",null],
@@ -551,8 +556,8 @@ const INFO={
   "Road Chest Key":["Small, brassy and ambitious. Opens the chest by the road.",null],
   "Grandma's Chest Key":["Coughed up by a fountain that's doing water wrong. Smells of mothballs and destiny.",null],
   "Town Gate Key":["Shaped like a flower. Fits a flower-shaped keyhole. Coincidence? No.",null],
-  "Dab":["Paintbrush and color expert. With Dab equipped, Q sniffs out hidden doodles. She once traveled with the legendary adventurer.","Equip"],
-  "Smudgy Key":["Dropped by a Smudge. Cold, inky, and shaped suspiciously like the keyhole on the door that fell out of the sky.",null],
+  "Dab":["Paintbrush and color expert. With Dab equipped, Q sniffs out hidden doodles. She helped paint the town, long ago.","Equip"],
+  "Smudgy Key":["An old inky key. It doesn't seem to fit anything anymore.",null],
   "Balloon":["Makes your NEXT JUMP TWICE AS HIGH! Use it here, then jump. One balloon = one super jump. Great for reaching rooftops.","Use"],
   "Nib":["A sharp little buddy. With Nib equipped, Q jabs enemies. Very pointy, very brave, slightly dramatic.","Equip"],
   "Butter Pat":["A small, guilty curl of festival butter. Slippery. Useful. Do not mention it to Brie.","Ponder"],
@@ -584,7 +589,7 @@ function useSelected(){
   if(n==="Town Map"){sayToast("You unfold the map. And unfold. And unfold. You'll figure out how to read it later.");return}
   if(n==="Lake Perch"){sayToast("The Lake Perch stares at you. You stare back. Nobody wins.");return}
   if(n==="Fresh Eggs"){sayToast("You admire the eggs. They admire you back. Probably. Eggs are hard to read.");return}
-  if(n==="Old Sketch"){sayToast("Grandma looks so young. She has paint on her nose. Some things never change.");return}
+  if(n==="Old Sketch"){sayToast("The fountain was always in the middle. Some things never change.");return}
   if(FISH_NAMES.includes(n)&&n!=="Lake Perch"&&n!=="Sea Perch"){sayToast("You admire your "+n+". Mr. Tally at Odds & Ends would pay "+SELL[n]+" coins for it.");return}
   if(n==="Sea Perch"){sayToast("The Sea Perch has the confidence of a fish that has seen a shipwreck.");return}
   if(n==="Seashell"){sayToast("You hold the shell to your ear. It's the ocean. Also faintly, Marina saying \"bring me three.\"");return}
@@ -592,6 +597,53 @@ function useSelected(){
 }
 const SLOT={cols:4,x0:180,y0:190,dx:96,dy:96,r:38};
 function slotPos(i){return[SLOT.x0+(i%SLOT.cols)*SLOT.dx,SLOT.y0+Math.floor(i/SLOT.cols)*SLOT.dy]}
+const FISH_ART={
+  "Lake Perch":{body:"#7cc488",belly:"#d8f0c4",stripes:"#4f9a5a",dorsal:"spiky",tail:"fork",fin:"#e5946a"},
+  "Sunfish":{body:"#5fa6c9",belly:"#ffb36b",len:.8,tall:1.45,dorsal:"soft",tail:"fan",spots:"#ffe08a",cheek:"#2b5a8f",fin:"#4f8fb4"},
+  "Catfish":{body:"#8a7a66",belly:"#d8ccb4",len:1.2,tall:.8,dorsal:"soft",tail:"round",whiskers:true,spots:"#6b5d4c",fin:"#76685a"},
+  "Golden Koi":{body:"#ffb02e",belly:"#fff1c4",dorsal:"soft",tail:"flow",patches:["#fffdf6","#e5463f"],fin:"#ffd27a",whiskers:true},
+  "Sea Perch":{body:"#ff8f7a",belly:"#ffe1d2",tall:1.1,stripes:"#e0604f",dorsal:"spiky",tail:"fork",fin:"#ffb36b"},
+  "Sea Bass":{body:"#6f8fae",belly:"#e2ecf2",back:"#3f5f80",len:1.15,dorsal:"spiky",tail:"fork",bigmouth:true,fin:"#55708e",line:true},
+  "Canal Minnow":{body:"#b9cfd8",belly:"#f2f7f8",len:.7,tall:.75,dorsal:"soft",tail:"fork",line:"#3b8fd6",fin:"#9ab4c0"},
+  "Reed Pike":{body:"#8fb85a",belly:"#e6f0c8",len:1.5,tall:.7,dorsal:"back",tail:"fork",spots:"#e7f2b0",snout:true,fin:"#6f9a44"},
+  "Clay Carp":{body:"#c8643c",belly:"#f3c8a4",tall:1.15,dorsal:"soft",tail:"fan",scales:true,whiskers:true,fin:"#a84f2e"},
+  "Rainbow Trout":{body:"#9db8a0",belly:"#f4f1e8",len:1.15,dorsal:"soft",tail:"fork",band:"#f2789a",spots:"#4a5a4c",fin:"#86a28a"}};
+function fishArt(o){const L=19*(o.len||1),Hh=11*(o.tall||1),body=()=>{g.beginPath();g.moveTo(L+(o.snout?6:0),o.snout?1:0);g.quadraticCurveTo(L*.25,-Hh*1.25,-L,-Hh*.3);g.lineTo(-L,Hh*.3);g.quadraticCurveTo(L*.25,Hh*1.25,L+(o.snout?6:0),o.snout?1:0);g.closePath()};
+  g.save();g.lineJoin="round";g.strokeStyle=INK;g.lineWidth=2;
+  // tail
+  g.fillStyle=o.fin;g.beginPath();const tx=-L+3;
+  if(o.tail==="fork"){g.moveTo(tx,0);g.lineTo(tx-11,-Hh*.95);g.lineTo(tx-6,0);g.lineTo(tx-11,Hh*.95)}
+  else if(o.tail==="fan"){g.moveTo(tx,0);g.quadraticCurveTo(tx-14,-Hh*1.3,tx-12,0);g.quadraticCurveTo(tx-14,Hh*1.3,tx,0)}
+  else if(o.tail==="flow"){const w=Math.sin(time*4)*3;g.moveTo(tx,0);g.bezierCurveTo(tx-10,-Hh*1.4,tx-22,-Hh+w,tx-16,w);g.bezierCurveTo(tx-22,Hh+w,tx-10,Hh*1.4,tx,0)}
+  else g.ellipse(tx-6,0,8,Hh*.7,0,0,7);
+  g.closePath();g.fill();g.stroke();
+  // dorsal fin
+  g.fillStyle=o.fin;g.beginPath();
+  if(o.dorsal==="spiky"){g.moveTo(-L*.45,-Hh*.85);for(let i=0;i<4;i++){g.lineTo(-L*.4+i*L*.22,-Hh*1.45);g.lineTo(-L*.3+i*L*.22,-Hh*.95)}g.closePath()}
+  else if(o.dorsal==="back"){g.moveTo(-L*.75,-Hh*.5);g.quadraticCurveTo(-L*.6,-Hh*1.3,-L*.35,-Hh*.8);g.closePath()}
+  else{g.moveTo(-L*.4,-Hh*.9);g.quadraticCurveTo(0,-Hh*1.6,L*.3,-Hh*.95);g.closePath()}
+  g.fill();g.stroke();
+  // body + belly + markings
+  g.fillStyle=o.body;body();g.fill();
+  g.save();body();g.clip();
+  if(o.back){g.fillStyle=o.back;g.fillRect(-L-4,-Hh*1.4,L*2+12,Hh*.75)}
+  g.fillStyle=o.belly;g.beginPath();g.ellipse(L*.1,Hh*.75,L*1.05,Hh*.6,0,0,7);g.fill();
+  if(o.stripes){g.strokeStyle=o.stripes;g.lineWidth=2.4;for(let i=0;i<4;i++){const sx=-L*.5+i*L*.32;g.beginPath();g.moveTo(sx,-Hh*1.2);g.lineTo(sx-2,Hh*.4);g.stroke()}}
+  if(o.band){g.fillStyle=o.band;g.globalAlpha=.85;g.fillRect(-L,-Hh*.15,L*2,Hh*.42);g.globalAlpha=1}
+  if(o.line){g.strokeStyle=o.line===true?"rgba(255,255,255,.8)":o.line;g.lineWidth=1.6;g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-Hh*.25,L*.8,-Hh*.1);g.stroke()}
+  if(o.scales){g.strokeStyle="rgba(0,0,0,.22)";g.lineWidth=1.2;for(let sx=-L*.6;sx<L*.5;sx+=6)for(let sy=-Hh*.6;sy<Hh*.7;sy+=6){g.beginPath();g.arc(sx,sy,3,-1.2,1.2);g.stroke()}}
+  if(o.spots){g.fillStyle=o.spots;for(let i=0;i<7;i++){circle(-L*.6+((i*13)%(L*1.4)),-Hh*.55+((i*7)%(Hh*1.1)),1.7);g.fill()}}
+  if(o.patches){o.patches.forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.ellipse(-L*.35+i*L*.55,-Hh*.35+i*Hh*.3,L*.32,Hh*.42,.4,0,7);g.fill()})}
+  g.restore();
+  g.strokeStyle=INK;g.lineWidth=2;body();g.stroke();
+  // pectoral fin, gill, eye, mouth
+  g.fillStyle=o.fin;g.beginPath();g.ellipse(L*.05,Hh*.35,5,2.6,.5,0,7);g.fill();g.lineWidth=1.3;g.stroke();
+  g.strokeStyle="rgba(43,37,64,.55)";g.lineWidth=1.3;g.beginPath();g.arc(L*.45,0,Hh*.65,-1.1,1.1);g.stroke();
+  if(o.cheek){g.fillStyle=o.cheek;circle(L*.48,Hh*.05,2.6);g.fill()}
+  g.fillStyle="#fff";circle(L*.62,-Hh*.25,3.1);g.fill();g.strokeStyle=INK;g.lineWidth=1;g.stroke();g.fillStyle=INK;circle(L*.66,-Hh*.25,1.5);g.fill();
+  g.strokeStyle=INK;g.lineWidth=1.4;g.beginPath();if(o.bigmouth){g.moveTo(L+1,-1);g.lineTo(L*.7,Hh*.2)}else{g.moveTo(L-1,Hh*.12);g.lineTo(L-5,Hh*.2)}g.stroke();
+  if(o.whiskers){g.beginPath();g.moveTo(L-2,Hh*.15);g.quadraticCurveTo(L+6,Hh*.6,L+2,Hh*1.1);g.moveTo(L-3,Hh*.1);g.quadraticCurveTo(L+9,Hh*.2,L+10,Hh*.7);g.stroke()}
+  g.restore()}
 function drawIcon(n,x,y,scale=1){
   const box=56*scale;
   if(n==="Scoop"){sprite(x,y+30*scale,28,68,drawScoopBody,{sx:scale*.85,sy:scale*.85,shadow:false});return}
@@ -611,22 +663,15 @@ function iconArt(n){
   if(n==="Soup Recipe"){g.fillStyle="#fffdf6";rr(-18,-23,36,46,4);g.fill();g.stroke();g.fillStyle="#75a95a";g.fillRect(-17,-22,34,9);g.save();g.scale(.6,.6);g.translate(0,8);iconArt("Soup");g.restore();return}
   if(n==="Apple"){g.fillStyle="#e5463f";g.beginPath();g.moveTo(0,-12);g.bezierCurveTo(-24,-23,-23,19,-5,21);g.quadraticCurveTo(0,18,5,21);g.bezierCurveTo(23,19,24,-23,0,-12);g.fill();g.stroke();g.strokeStyle="#8a6a4d";g.lineWidth=4;g.beginPath();g.moveTo(0,-10);g.lineTo(3,-23);g.stroke();g.fillStyle="#5fb35a";g.beginPath();g.ellipse(10,-20,8,4,-.4,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();return}
   if(n==="Branch"){g.strokeStyle=INK;g.lineWidth=8;g.lineCap="round";g.beginPath();g.moveTo(-18,18);g.lineTo(15,-15);g.moveTo(0,0);g.lineTo(-4,-17);g.stroke();g.strokeStyle="#b9825a";g.lineWidth=5;g.stroke();g.lineCap="butt";return}
-  if(n==="Canal Minnow"){g.filter="hue-rotate(160deg) saturate(.7) brightness(1.1)";g.scale(.75,.8);iconArt("Lake Perch");g.filter="none";return}
-  if(n==="Reed Pike"){g.filter="hue-rotate(40deg) saturate(1.2)";g.scale(1.25,.75);iconArt("Lake Perch");g.filter="none";return}
-  if(n==="Clay Carp"){g.filter="hue-rotate(-120deg) saturate(1.5) brightness(.95)";iconArt("Lake Perch");g.filter="none";return}
-  if(n==="Rainbow Trout"){iconArt("Lake Perch");g.save();g.globalAlpha=.6;["#e5577b","#f4c84f","#7cc6f2","#b98ad8"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(-12+i*6,-6,5,12)});g.restore();return}
+  if(FISH_ART[n]){fishArt(FISH_ART[n]);return}
   if(n==="Clay Order"){g.fillStyle="#b9734a";rr(-18,-12,36,28,4);g.fill();g.stroke();g.strokeStyle="#fff3d6";g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(0,16);g.moveTo(-18,2);g.lineTo(18,2);g.stroke();g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(-5,-16,6,4,-.4,0,7);g.moveTo(11,-16);g.ellipse(5,-16,6,4,.4,0,7);g.stroke();return}
-  if(n==="Sunfish"){g.filter="hue-rotate(-70deg) saturate(1.8) brightness(1.15)";g.scale(.85,1.15);iconArt("Lake Perch");g.filter="none";return}
-  if(n==="Catfish"){g.filter="hue-rotate(-100deg) saturate(.5) brightness(.8)";iconArt("Lake Perch");g.filter="none";g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(16,2);g.quadraticCurveTo(24,6,26,14);g.moveTo(16,2);g.quadraticCurveTo(26,0,28,6);g.stroke();return}
-  if(n==="Golden Koi"){g.filter="hue-rotate(-80deg) saturate(2.4) brightness(1.3)";iconArt("Lake Perch");g.filter="none";g.fillStyle="#fff";for(const [x,y] of[[-18,-14],[14,-14],[0,15]]){g.beginPath();g.moveTo(x,y-5);g.lineTo(x+2,y);g.lineTo(x,y+5);g.lineTo(x-2,y);g.closePath();g.fill()}return}
-  if(n==="Sea Bass"){g.filter="hue-rotate(190deg) saturate(.9)";iconArt("Lake Perch");g.filter="none";return}
   if(n==="Pufferfish"){g.fillStyle="#f2d16b";circle(0,0,14);g.fill();g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;g.beginPath();g.moveTo(Math.cos(a)*14,Math.sin(a)*14);g.lineTo(Math.cos(a)*19,Math.sin(a)*19);g.stroke()}g.fillStyle="#fff";circle(6,-4,4);g.fill();g.stroke();g.fillStyle=INK;circle(7,-4,1.6);g.fill();g.fillStyle="#e09a3a";g.beginPath();g.moveTo(-14,0);g.lineTo(-22,-7);g.lineTo(-22,7);g.closePath();g.fill();g.stroke();return}
   if(n==="Swordfish"){g.fillStyle="#5b8fd6";g.beginPath();g.moveTo(10,0);g.quadraticCurveTo(0,-11,-14,-2);g.lineTo(-22,-12);g.lineTo(-19,0);g.lineTo(-22,12);g.lineTo(-14,2);g.quadraticCurveTo(0,11,10,0);g.closePath();g.fill();g.stroke();g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.moveTo(10,-1);g.lineTo(26,-3);g.stroke();g.fillStyle="#3b6fb0";g.beginPath();g.moveTo(-4,-7);g.lineTo(2,-18);g.lineTo(4,-6);g.closePath();g.fill();g.stroke();g.fillStyle="#fff";circle(5,-2,2.5);g.fill();g.fillStyle=INK;circle(5.5,-2,1.1);g.fill();return}
   if(n==="Bait"){cut(()=>rr(-15,-8,30,18,5),"#c98a5a",{edge:3,shadow:false});g.fillStyle="#8a5a3a";g.fillRect(-15,-8,30,5);g.strokeStyle="#e5577b";g.lineWidth=3;g.beginPath();g.moveTo(-6,-8);g.quadraticCurveTo(-2,-18,4,-12);g.quadraticCurveTo(8,-6,12,-16);g.stroke();g.fillStyle="#fff";g.font="bold 8px "+FONT;g.textAlign="center";g.fillText("BAIT",0,7);g.textAlign="left";return}
-  if(n==="Sea Perch"){g.filter="hue-rotate(150deg) saturate(1.3)";iconArt("Lake Perch");g.filter="none";return}
   if(n==="Dog Food"){g.fillStyle="#c98a5a";g.beginPath();g.moveTo(-14,20);g.lineTo(-16,-12);g.lineTo(-10,-20);g.lineTo(10,-20);g.lineTo(16,-12);g.lineTo(14,20);g.closePath();g.fill();g.stroke();g.fillStyle="#fff3d6";g.beginPath();g.ellipse(0,2,9,8,0,0,7);g.fill();g.stroke();g.fillStyle="#c98a5a";for(const [px,py] of[[-3,0],[3,0],[0,5],[-4,-5],[4,-5]]){circle(px,py,2);g.fill()}return}
   if(n==="Fresh Eggs"){g.fillStyle="#c58a52";g.beginPath();g.moveTo(-18,2);g.lineTo(18,2);g.lineTo(12,20);g.lineTo(-12,20);g.closePath();g.fill();g.stroke();g.fillStyle="#fffdf6";for(const ex of[-9,0,9]){g.beginPath();g.ellipse(ex,-4,6,9,0,0,7);g.fill();g.stroke()}g.strokeStyle="#8d5a36";g.beginPath();g.moveTo(-18,2);g.quadraticCurveTo(0,-30,18,2);g.stroke();return}
-  if(n==="Old Sketch"){g.save();g.rotate(-.12);g.fillStyle="#f3e6c8";rr(-16,-20,32,40,2);g.fill();g.stroke();g.strokeStyle="#8a7a5a";g.lineWidth=1.5;for(const sx of[-8,2]){g.beginPath();g.arc(sx,-6,4,0,7);g.moveTo(sx,-2);g.lineTo(sx,10);g.stroke()}g.beginPath();g.moveTo(10,-4);g.lineTo(10,8);g.stroke();g.restore();return}
+  if(n==="Fishing License"){g.save();g.rotate(-.08);cut(()=>rr(-20,-14,40,28,4),"#fff3d6",{edge:3,shadow:false});g.fillStyle="#7cc6f2";g.fillRect(-16,-10,16,14);g.fillStyle="#a8714a";g.fillRect(-16,0,12,3);g.fillStyle="#5fb35a";circle(-6,-4,2.5);g.fill();g.strokeStyle=INK;g.lineWidth=1.2;for(const yy of[-7,-2,3])g.beginPath(),g.moveTo(3,yy),g.lineTo(16,yy),g.stroke();g.strokeStyle="#e5577b";g.lineWidth=1.5;g.beginPath();g.moveTo(-14,9);g.quadraticCurveTo(-6,5,2,9);g.quadraticCurveTo(8,12,14,8);g.stroke();g.restore();return}
+  if(n==="Old Sketch"){g.save();g.rotate(-.12);g.fillStyle="#f3e6c8";rr(-16,-20,32,40,2);g.fill();g.stroke();g.strokeStyle="#8a7a5a";g.lineWidth=1.3;for(const [hx,hy] of[[-8,-8],[6,-10],[-6,8]]){g.strokeRect(hx-4,hy,8,7);g.beginPath();g.moveTo(hx-5,hy);g.lineTo(hx,hy-5);g.lineTo(hx+5,hy);g.stroke()}g.beginPath();g.ellipse(6,9,5,2.5,0,0,7);g.stroke();g.beginPath();g.moveTo(6,6);g.lineTo(6,9);g.stroke();g.strokeStyle="#3bb6c4";g.beginPath();g.moveTo(10,14);g.lineTo(14,10);g.stroke();g.restore();return}
   if(n==="Blue Gem"||n==="Green Gem"){const c=n==="Blue Gem"?["#3b8fd6","#9fd2f7"]:["#4fae5a","#b6ec9f"];g.fillStyle=c[0];g.beginPath();g.moveTo(-14,-8);g.lineTo(-6,-18);g.lineTo(6,-18);g.lineTo(14,-8);g.lineTo(0,20);g.closePath();g.fill();g.stroke();
     g.fillStyle=c[1];g.beginPath();g.moveTo(-6,-18);g.lineTo(-2,-8);g.lineTo(-14,-8);g.closePath();g.fill();g.beginPath();g.moveTo(-14,-8);g.lineTo(14,-8);g.stroke();g.beginPath();g.moveTo(-2,-8);g.lineTo(0,20);g.moveTo(-6,-18);g.lineTo(-2,-8);g.lineTo(6,-18);g.stroke();return}
   if(n==="Heart Necklace"){g.strokeStyle="#c9a23a";g.lineWidth=2.5;g.beginPath();g.arc(0,-6,18,Math.PI*1.05,Math.PI*1.95,true);g.stroke();g.fillStyle="#c9a23a";for(let a=.1;a<3.1;a+=.4){circle(Math.cos(a+Math.PI)*-18*-1,-6-Math.sin(a)*-18*-1,0);}
@@ -644,7 +689,6 @@ function iconArt(n){
   if(n==="Festival Pin"){g.fillStyle="#e5577b";g.beginPath();g.moveTo(-8,6);g.lineTo(-14,24);g.lineTo(-6,20);g.lineTo(-2,26);g.lineTo(0,8);g.fill();g.stroke();g.fillStyle="#17a398";g.beginPath();g.moveTo(8,6);g.lineTo(14,24);g.lineTo(6,20);g.lineTo(2,26);g.lineTo(0,8);g.fill();g.stroke();g.fillStyle="#f4c84f";circle(0,-3,15);g.fill();g.stroke();g.fillStyle="#fff6c2";g.beginPath();for(let i=0;i<10;i++){const r=i%2?4:9,a=i/10*Math.PI*2-Math.PI/2;g.lineTo(Math.cos(a)*r,-3+Math.sin(a)*r)}g.closePath();g.fill();g.stroke();return}
   if(n==="Butter Pat"){g.fillStyle="#ffe48a";g.beginPath();g.moveTo(-18,4);g.lineTo(0,-8);g.lineTo(18,0);g.lineTo(18,10);g.lineTo(0,20);g.lineTo(-18,12);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-18,4);g.lineTo(0,12);g.lineTo(18,0);g.moveTo(0,12);g.lineTo(0,20);g.stroke();g.fillStyle="#fff7d0";g.beginPath();g.ellipse(-2,0,6,2.5,-.3,0,7);g.fill();return}
   if(n==="Town Map"){g.save();g.rotate(-.1);g.fillStyle="#fff3d6";g.beginPath();g.moveTo(-20,-16);g.lineTo(-7,-20);g.lineTo(7,-16);g.lineTo(20,-20);g.lineTo(20,16);g.lineTo(7,20);g.lineTo(-7,16);g.lineTo(-20,20);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-7,-20);g.lineTo(-7,16);g.moveTo(7,-16);g.lineTo(7,20);g.stroke();g.strokeStyle="#e5577b";g.setLineDash([3,3]);g.beginPath();g.moveTo(-14,10);g.quadraticCurveTo(0,-10,14,0);g.stroke();g.setLineDash([]);g.fillStyle="#e5577b";g.font="bold 10px "+FONT;g.textAlign="center";g.fillText("✕",14,4);g.textAlign="left";g.restore();return}
-  if(n==="Lake Perch"){g.fillStyle="#7cc488";g.beginPath();g.moveTo(18,0);g.quadraticCurveTo(4,-14,-14,-2);g.lineTo(-22,-10);g.lineTo(-20,0);g.lineTo(-22,10);g.lineTo(-14,2);g.quadraticCurveTo(4,14,18,0);g.closePath();g.fill();g.stroke();g.strokeStyle="#4f9a5a";g.lineWidth=2;for(const x of[-4,2,8]){g.beginPath();g.moveTo(x,-7);g.lineTo(x,7);g.stroke()}g.fillStyle="#fff";circle(11,-2,3);g.fill();g.fillStyle=INK;circle(11.5,-2,1.5);g.fill();return}
   if(n==="Balloon"){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(0,8);g.quadraticCurveTo(6,16,0,24);g.stroke();g.lineWidth=2.5;g.fillStyle="#7cc6f2";g.beginPath();g.ellipse(0,-6,14,17,0,0,7);g.fill();g.stroke();g.fillStyle="rgba(255,255,255,.7)";circle(-5,-12,4);g.fill();g.fillStyle="#7cc6f2";g.beginPath();g.moveTo(-3,12);g.lineTo(3,12);g.lineTo(0,9);g.fill();return}
   if(n==="Lopsided Teapot"){g.save();g.rotate(.28);g.fillStyle="#b9825a";g.beginPath();g.ellipse(0,4,16,13,0,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(14,2);g.quadraticCurveTo(26,-2,24,-12);g.lineTo(20,-10);g.quadraticCurveTo(20,0,12,-2);g.fill();g.stroke();g.lineWidth=3;g.beginPath();g.arc(-17,4,7,1.7,4.6);g.stroke();g.lineWidth=2.5;g.fillStyle="#d6a27a";g.beginPath();g.ellipse(0,-9,10,4,0,0,7);g.fill();g.stroke();circle(0,-14,3);g.fill();g.stroke();g.restore();return}
   if(n==="Ball of Clay"){g.fillStyle="#b9825a";circle(0,2,17);g.fill();g.stroke();g.fillStyle="#d6a27a";circle(-6,-4,5);g.fill();g.strokeStyle="#8d5a36";g.lineWidth=1.5;g.beginPath();g.arc(3,6,6,.3,2.2);g.stroke();return}
@@ -775,7 +819,7 @@ window.addEventListener("keydown",e=>{
   keys.add(k);
 });
 window.addEventListener("keyup",e=>keys.delete(key(e.key)));window.addEventListener("blur",()=>keys.clear());
-const buddyBlurb=n=>n==="Scoop"?"Q digs soft ground or swings the shovel. F is a shortcut.":n==="Dab"?"Q sniffs out hidden doodles and buried treasure.":n==="Nib"?"Q jabs enemies.":"Stand at a fishing spot and press Space or Q to cast.";
+const buddyBlurb=n=>n==="Scoop"?"Q digs soft ground or swings the shovel. F is a shortcut.":n==="Dab"?"Q brings hidden things back into view.":n==="Nib"?"Q jabs enemies.":"Stand at a fishing spot and press Space or Q to cast.";
 const worldW=()=>scene==="kiln"?KROOMS[l5.room].w:scene==="clay"?CL_W:scene==="beach"?BEACH_W:scene==="lighthouse"?W:scene==="outside"?WORLD:scene==="festival"?FEST_W:scene==="orchard"?ORCH_W:scene==="lake"?LAKE_W:scene==="under"?UNDER_W:W;
 const onLadder=()=>scene==="resident"&&ladderGiven&&Math.abs(center()-478)<34;
 
@@ -1044,7 +1088,6 @@ function drawOutsideBackground(tear=tearT>0?{x:1260,t:tearT}:null){
   const far=camera*.25;g.save();g.translate(-(far%480),0);
   for(let k=-1;k<4;k++){const ox=k*480;cut(()=>{g.beginPath();g.moveTo(ox,G);const steps=[[0,330],[60,300],[120,270],[200,250],[280,280],[340,310],[420,340],[480,G]];for(const [sx,sy] of steps){g.lineTo(ox+sx,sy);g.lineTo(ox+sx+60,sy)}g.lineTo(ox+480,G);g.closePath()},"#a7dcc0",{edge:5,line:2,shadow:false})}
   g.restore();
-  if(/^On a far hill/.test(curPage()))drawProf(tear?tear.x-camera*.55+150:620,300,.9);
   g.save();g.globalAlpha=.35;g.fillStyle="#fff";for(let x=-(far%40);x<W;x+=40)for(let y=290;y<G;y+=40){g.fillRect(x+10,y+10,6,6)}g.restore();
   // near rounded hills
   const nearX=camera*.5;g.save();g.translate(-(nearX%360),0);
@@ -1129,9 +1172,17 @@ function drawFountain(){
   if(!fountainKeyCollected)drawIcon("Grandma's Chest Key",x,topY-38+Math.sin(time*3)*5,.75);
 }
 function drawChest(x,y,open,col="#b9693c"){
-  cut(()=>rr(x,y+12,58,26,5),col,{edge:6});g.fillStyle="rgba(255,255,255,.2)";g.fillRect(x+4,y+20,50,5);
-  if(open){cut(()=>{g.beginPath();g.moveTo(x+2,y+12);g.lineTo(x-2,y-14);g.lineTo(x+56,y-14);g.lineTo(x+56,y+12);g.closePath()},"#d08a52",{edge:5});g.fillStyle="#3a3352";g.fillRect(x+5,y+12,48,6)}
-  else{cut(()=>{g.beginPath();g.moveTo(x,y+14);g.quadraticCurveTo(x+29,y-6,x+58,y+14);g.closePath()},"#d08a52",{edge:6});cut(()=>rr(x+22,y+12,14,15,4),"#f4c84f",{edge:4,shadow:false});g.fillStyle=INK;circle(x+29,y+18,2);g.fill()}
+  const lid=mixHex(col,"#ffffff",.18),band="#e0b34a";
+  if(open){g.save();g.globalAlpha=.35+.15*Math.sin(time*3);g.fillStyle="#fff2a8";g.beginPath();g.ellipse(x+29,y+6,34,16,0,0,7);g.fill();g.restore()}
+  cut(()=>rr(x,y+12,58,27,8),col,{edge:6});g.strokeStyle="rgba(0,0,0,.18)";g.lineWidth=1.5;g.beginPath();g.moveTo(x+4,y+25);g.lineTo(x+54,y+25);g.stroke();
+  for(const bx of[x+9,x+43])cut(()=>rr(bx,y+12,6,27,2),band,{edge:2,shadow:false});
+  g.fillStyle="#fff6cc";for(const [rx,ry] of[[x+12,y+17],[x+12,y+34],[x+46,y+17],[x+46,y+34]]){circle(rx,ry,1.4);g.fill()}
+  if(open){cut(()=>{g.beginPath();g.moveTo(x+3,y+12);g.lineTo(x-3,y-12);g.quadraticCurveTo(x+29,y-30,x+61,y-12);g.lineTo(x+55,y+12);g.closePath()},lid,{edge:5});g.fillStyle="#3a3352";rr(x+5,y+11,48,7,3);g.fill();
+    g.fillStyle="#f4c84f";for(let i=0;i<4;i++){circle(x+14+i*10,y+12-Math.abs(Math.sin(i*1.7))*3,3.2);g.fill()}}
+  else{cut(()=>{g.beginPath();g.moveTo(x-1,y+15);g.lineTo(x-1,y+6);g.quadraticCurveTo(x+29,y-16,x+59,y+6);g.lineTo(x+59,y+15);g.closePath()},lid,{edge:6});
+    for(const bx of[x+9,x+43])cut(()=>{g.beginPath();g.moveTo(bx,y+15);g.lineTo(bx,y+(bx<x+29?0:0)-2+Math.abs(bx-x-29)*.3);g.lineTo(bx+6,y-3+Math.abs(bx+6-x-29)*.3);g.lineTo(bx+6,y+15);g.closePath()},band,{edge:2,shadow:false});
+    g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(x+24,y+2,14,3,-.15,0,7);g.fill();
+    cut(()=>{g.beginPath();g.moveTo(x+21,y+11);g.lineTo(x+37,y+11);g.lineTo(x+37,y+22);g.quadraticCurveTo(x+29,y+29,x+21,y+22);g.closePath()},"#f4c84f",{edge:3,shadow:false});g.fillStyle=INK;circle(x+29,y+16,2);g.fill();g.fillRect(x+28,y+16,2,5)}
 }
 function drawCrates(){for(let i=0;i<4;i++){const y=330+i*27.5;cut(()=>rr(1360,y,72,27,3),i%2?"#e0b06d":"#d39f5b",{edge:5,shadow:i===0})}
   g.fillStyle=INK;g.font="bold 10px "+FONT;g.textAlign="center";g.fillText("ART STUFF",1396,348);g.fillText("FRAGILE",1396,376);g.fillText("NO JUMPING",1396,403);g.fillText("(PLEASE)",1396,431);g.textAlign="left"}
@@ -1316,7 +1367,7 @@ function festInteract(){
   if(!l2.hub&&onF2())for(let i=1;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
   if(!l2.roofChest&&near(2150,40)&&Math.abs(s.y+s.h-LIB_ROOF.y)<3)return["Open the rooftop chest",roofChest];
   if(near(SAVE_DOOR,30)&&s.ground&&s.y+s.h<=FLOOR2.y+2)return["Save at the Save Block",()=>{setTimeout(saveGame,0);checkpoint=SAVE_DOOR-s.w/2;checkpointY=FLOOR2.y-s.h;checkpointScene="festival";burst(SAVE_DOOR,FLOOR2.y-70,12,["#f4c84f","#fff"]);sayToast("Saved! Press R any time to come back here.")}];
-  if(l2.doorY!=null&&l2.doorY>=FLOOR2.y&&!l2.doorOpen&&near(DOOR_X,44)&&s.y+s.h<=FLOOR2.y+2)return[has("Smudgy Key")?"Unlock the sky door":"Inspect the sky door",skyDoor];
+  if(!l2.doorOpen&&near(DOOR_X,44)&&s.y+s.h<=FLOOR2.y+2)return[l2.mapleDone?"Go through the red door":"Try the red door",skyDoor];
   if(!onFloor())return null;
   const T=(label,fn)=>[label,fn,true];
   if(!l2.hub&&near(npcX("Mr. Umber"),26))return T("Talk to Mr. Umber",umber);
@@ -1391,8 +1442,8 @@ function chef(){
 }
 function gus(){
   if(l2.hub&&!l2.talk.gusHub){l2.talk.gusHub=1;start([["Gus","Hey! You're back! Look — the elevator's FIXED. Plaza to the second floor and back. Hop in any time!"]]);return}
-  if(!l2.talk.gus){l2.talk.gus=1;start([["Gus","Watch your step! This elevator goes way, WAY up above the festival. And it's busted something fierce."],["Sarah","What's up there?"],["Gus","Dunno. That's the fun part. Give me some time — I'll let you know when it's running."]]);return}
-  const l=l2.hub?["Fixed it! Turns out it was never broken. It was just shy. And full of socks.","Up AND down! Both directions! I'm very proud of us.","Ride all you like. Just don't ask me where the socks came from."]:["Still busted. I'm on it. Mostly on it. Spiritually on it.","Found a sock in there. Not mine. Probably not mine.","Pretty sure I heard something up there say \"hello.\" Elevators don't say hello."];start([["Gus",l[tcount("gus2")%3]]]);
+  if(!l2.talk.gus){l2.talk.gus=1;start([["Gus","Watch your step! This elevator goes up to the second floor. Which is new. It wasn't there yesterday."],["Sarah","A whole floor just… appeared?"],["Gus","Overnight. Same as that gate of yours, I hear. Elevator came with it, busted something fierce. Give me some time and I'll get it running."]]);return}
+  const l=l2.hub?["Fixed it! Turns out it was never broken. It was just shy. And full of socks.","Up AND down! Both directions! I'm very proud of us.","Ride all you like. Just don't ask me where the socks came from."]:["Still busted. I'm on it. Mostly on it. Spiritually on it.","Found a sock in there. Not mine. Probably not mine.","There are doors up there. Six of them. All different colors. Nobody ordered doors."];start([["Gus",l[tcount("gus2")%3]]]);
 }
 function brie(){
   if(l2.chaseDone){start([["Brie",l2.slapped?"We're even. Stay away from my swan.":"Apology accepted. I'm still watching you. And your fingers."]]);return}
@@ -1436,6 +1487,7 @@ function pickSorry(i){
 function endChase(){l2.chase=2;l2.chaseDone=true;l2.brieX=1385;l2.brieFace=-1;sayToast("Phew. Over by the art-supply stand, someone keeps squinting at the sky…")}
 function lou(){start([["Lou",hasNib?"So THAT was the shiny thing. A pencil! I'll update my notes. With a pencil. Not that one.":"There's something shiny up in the sky above the art-supply stand… but I can't catch a good glimpse. My binoculars are decorative."]].concat(hasNib||!hasDab?[]:[["Dab","Shiny things are my specialty! Well. Finding them is. Get me near that stand and press Q!"]]))}
 function inka(){
+  if(l2.hub&&has("Clay Order")){removeItem("Clay Order");coins+=15;l2.clayDelivered=true;burst(2470,G-90,16,["#b9734a","#f4c84f","#fff"]);start([["Inka","My clay! You're a lifesaver. Here, for your trouble."],["Inka","I'll make something colorful with it. Something VERY colorful. Take that, fading."]],()=>sayToast("Got 15 coins!"));return}
   const hi=l2.talk.inka?"Back for more? Balloons are 5 coins. Brushes are free to look at. Glitter is forever.":"Art supplies! Brushes, paints, glitter — and balloons, 5 coins each! Hold one and your next jump goes twice as high.";l2.talk.inka=1;
   start([["Inka",hasNib&&l2.talk.inkaNib!==1?(l2.talk.inkaNib=1,"Is that pencil talking? Don't tell the other pencils. They'll unionize. Anyway — "+hi):hi,["Buy a balloon (5 coins)","Just browsing"],i=>{
     if(i===1){start([["Inka","Browse away! Don't touch the glitter. It touches back."]]);return}
@@ -1454,12 +1506,12 @@ function announcer(){
   ]);return}
   runResults();
 }
-function juniper(){start([["Juniper",l2.results?"I painted the legend from the old stories. I never thought she was real. Is real. Is… you?":"I'm Juniper. I entered a painting. I'm not nervous. I've just eaten nine kettle corns in a row for no reason."]])}
+function juniper(){start([["Juniper",l2.results?"I painted it from up on the hill. Every roof, every flowerbox. I just wanted to remember it exactly like this.":"I'm Juniper. I entered a painting. I'm not nervous. I've just eaten nine kettle corns in a row for no reason."]])}
 function meetNib(){
   l2.nibMet=true;start([
     ["Nib","HALT! Who goes there?! State your name and your favorite color!"],
     ["Sarah","Uh… Sarah. Teal?"],
-    ["Nib","Correct answer. I'm Nib! Sharpest little buddy in town. The lightning flung me out of the sky this morning and I've been stuck up here ever since."],
+    ["Nib","Correct answer. I'm Nib! Sharpest little buddy in town. I fell out of the sky this morning, and I've been waiting up here for… somebody. Huh. Maybe you."],
     ["Dab","NIB?! You old stub!"],
     ["Nib","DAB! Look at you! Still bristly! Still dramatic!"],
     ["Dab","You're one to talk."],
@@ -1475,29 +1527,22 @@ function runResults(){
     ["Mr. Biscuits","Mrrp."],
     ["Announcer","This year's finalists: the giant balloon dog from the sculpture garden — it wouldn't fit on the stage, so we pinned up a photo — and a mystery painting under that cloth!"],
     ["Mr. Biscuits","Mrrrrp. (He gives the photo a long, suspicious look. Balloons make him nervous.)"],
-    ["Announcer","And the winner of this year's Art Contest is… Juniper, for her painting \"The Legend Returns\"!"],
-    ["Narrator","The cloth slides away. The painting shows a young artist splashing color across a gray world… and beside her floats a little living paintbrush."],
-    ["Juniper","I painted it from the old stories — the legendary adventurer who brings color back. I've never actually met her. I just… imagined."],
-    ["Mr. Umber","Hold on. Look at the painting. Now look at Sarah."],
-    ["Pippa","Now look at the painting. Now look at DAB!"],
-    ["Townsfolk","IT'S HER!!"],
-    ["Dab","I… I DID travel with the legendary adventurer. But I never thought the prophecy might point to… Sarah, it might be about YOU!"],
-    ["Sarah","Whoa, whoa, whoa. I'm an artist. I paint teapots. I came here for lemonade, not a prophecy."]
+    ["Announcer","And the winner of this year's Art Contest is… Juniper, for her painting \"Our Town, in Color\"!"],
+    ["Juniper","I painted it from up on the hill. Every roof, every flowerbox. I wanted to remember it exactly like this."],
+    ["Dab","Look at those colors. Whoever drew this town knew what they were doing."]
   ];
   if(contestEntered())p.push(["Announcer","Also! A special \"For Trying\" award — and 20 coins — goes to Sarah, "+(l2.paintingEntered?"for her painting"+(l2.clayEntered?" and her "+l2.entry:""):ENTRIES[l2.entry].award)+"!"],["Sarah","I'll take it."]);
   start(p,()=>{if(contestEntered()){coins+=20;burst(center(),s.y,24,["#f4c84f","#fff"])}startFinale()});
 }
 function startFinale(){
-  l2.finale=true;l2.tearT=.01;l2.doorY=-1300;flash=.9;shake=1.2;
+  l2.finale=true;l2.tearT=.01;flash=.9;shake=1.2;l2.drain=.55;
   start([
-    ["Narrator","KRAKA-THOOM! Lightning splits the sky again — right above the stage!"],
-    ["Narrator","Smudges tumble out of the tear and swarm Juniper's painting. The color starts draining right out of it!"],
-    ["Narrator","For a heartbeat, a gray-gloved hand pokes out of the tear… snaps its fingers… and slips back inside."],
-    ["Narrator","Then — THUD. Way, way up, a door falls out of the sky and lands upright on the festival's second floor. Just a door. No house. Very rude."],
-    ["Dab","One of those Smudges is carrying something shiny… a key!"],
+    ["Narrator","KRAKA-THOOM!"],
+    ["Sarah","The colors! Everything's going gray!"],
+    ["Dab","Smudges! They're soaking it all up! Get them before the color's gone for good!"],
     ["Nib","FINALLY. Something to poke! Press Q to jab. Stomping works too!"]
-  ],()=>{equipped="Nib";checkpointY=null;checkpoint=SAVE2-s.w/2;checkpointScene="festival";sayToast("Progress saved! Stop the Smudges before they drain the painting!");
-    fsm=[[3120,3230],[3200,3330],[3300,3460],[3150,3440]].map(([a,b],i)=>({x:i%2?b:a,min:a,max:b,dir:i%2?-1:1,alive:true,flat:0,speed:70+i*12,key:i===2}))});
+  ],()=>{equipped="Nib";checkpointY=null;checkpoint=SAVE2-s.w/2;checkpointScene="festival";
+    fsm=[[2980,3120],[3120,3230],[3200,3330],[3300,3460],[3150,3440],[3040,3300]].map(([a,b],i)=>({x:i%2?b:a,min:a,max:b,dir:i%2?-1:1,alive:true,flat:0,speed:70+i*10}))});
 }
 function roofChest(){
   l2.roofChest=true;coins+=15;addItem("Turnip");addItem("Cheese Recipe");burst(2150,LIB_ROOF.y-30,30,["#f4c84f","#fff","#e5577b"]);
@@ -1520,26 +1565,30 @@ function fairyVisit(){
     sayToast("Max health is now "+maxHealth+"! …Uh-oh. Something nasty drifted in on the wind as the fairy left.")});
 }
 function skyDoor(){
-  if(!has("Smudgy Key")){sayToast(l2.fightDone?"Locked. The keyhole is inky and smudge-shaped. One of those Smudges dropped a key, didn't it?":"Locked tight. One of the Smudges is carrying the key!");return}
-  if(!l2.mapleDone){sayToast("Wait — someone's hurrying over to talk to you first.");return}
-  removeItem("Smudgy Key");l2.doorOpen=true;burst(DOOR_X,FLOOR2.y-80,30,["#b98ad8","#f4c84f","#fff"]);
+  if(!l2.mapleDone){sayToast("Locked.");return}
+  if(has("Smudgy Key"))removeItem("Smudgy Key");l2.doorOpen=true;burst(DOOR_X,FLOOR2.y-80,30,["#e5574b","#f4c84f","#fff"]);
   start([
-    ["Narrator","The Smudgy Key turns with a wet little click. The door swings open."],
-    ["Narrator","Behind it there's no room and no street. Just a deep, inky dark… and the faint smell of fresh paint."],
-    ["Dab","Ooh. That's either very exciting or very bad."],
-    ["Nib","Why not both?"]
+    ["Dab","Red first. It smells like the seaside in there."],
+    ["Nib","Ready when you are, new designer."],
+    ["Sarah","Let's go bring some color back."]
   ],()=>{l2.done=true;complete=true;showEndScreen=true;endT=0});
 }
 function mapleFinale(){
   start([
-    ["Mrs. Maple","Sarah, dear! I saw the whole thing from the kettle-corn line."],
-    ["Mrs. Maple","The painting. The paintbrush. The pencil. The sky ripping open like cheap wrapping paper. I'm old, dear, but I'm not blind."],
-    ["Mrs. Maple","Sarah. You must save the town."],
-    ["Mrs. Maple","Oh, and dear? That door that fell out of the sky? I suspect it's meant for you. It landed way, way up on the festival's second floor, and Gus still hasn't fixed that elevator."],
-    ["Mrs. Maple","Hold still. I brought a friend. He's been very patient about it."],
-    ["Narrator","Mrs. Maple unties the balloon dog's string from her wrist and ties it firmly to Sarah's backpack."],
-    ["Mrs. Maple","There! One good hop and he'll float you right up, dear. Mind the dog — he's a good boy, but he's mostly air."]
-  ].concat(has("Smudgy Key")?[]:[["Mrs. Maple","Oh! And this fell out of one of those Smudges. Shiny. I believe it's yours."]]),()=>{if(!has("Smudgy Key")){addItem("Smudgy Key");loot=loot.filter(l=>l.name!=="Smudgy Key")}l2.mapleDone=true;l2.dogGone=true;dogOn=true});
+    ["Mrs. Maple","Sarah, dear! Are you all right? I saw it all from the kettle-corn line."],
+    ["Sarah","Mrs. Maple, what WAS that? Everything went gray!"],
+    ["Mrs. Maple","I said I'd tell you after the festival. Well. It's after the festival."],
+    ["Mrs. Maple","Somebody designed this town, dear. Every color, every curly roof. This morning, when the sky tore, our designer passed away."],
+    ["Mrs. Maple","Without a designer, the color fades. Bit by bit. You just saw how quickly."],
+    ["Dab","That's why the flower went gray this morning. And why that new floor showed up."],
+    ["Mrs. Maple","Six doors are waiting up there, one for every color. Whoever makes it through all six becomes the new designer."],
+    ["Nib","And the designer's pencil fell out of the sky and waited for one person. That's me. I'm the pencil."],
+    ["Sarah","You waited for ME?"],
+    ["Nib","You said teal. Nobody else said teal."],
+    ["Mrs. Maple","And Grandmother's paintbrush popped out of a chest for you. I don't think any of that is an accident."],
+    ["Mrs. Maple","Start with the red door. Gus still hasn't fixed that elevator, so I brought a friend."],
+    ["Mrs. Maple","Hold still… there. He's tied to your backpack. One good hop and he'll float you right up. He's a good boy, but he's mostly air."]
+  ],()=>{loot=loot.filter(l=>l.name!=="Smudgy Key");l2.mapleDone=true;l2.dogGone=true;dogOn=true});
 }
 function dropDoorKey(m){spill(m.x,G-60,"item","Smudgy Key",-s.face*60);burst(m.x,G-50,18,["#b98ad8","#fff","#f4c84f"]);sayToast("The Smudge drops a key! Grab it!")}
 function spikeChat(){
@@ -1611,8 +1660,8 @@ function updateFestival(dt,oldFeet){
         if(s.vy>0&&oldFeet<=top+14){m.alive=false;s.vy=-430;burst(m.x,top,14,[INK,"#5b5277","#fff"]);spill(m.x,top-6,"coin",null,m.dir*70);gainXP("Smudge",m.x,top-40);if(m.key)dropDoorKey(m)}
         else if(s.inv<=0){health--;s.inv=1.3;s.vy=-320;s.x+=center()<m.x?-50:50;shake=.3;
           if(health<=0){crumple()}else sayToast("Ouch! Smudged! (-1 health)")}}}
-    l2.drain=Math.min(.9,l2.drain+alive*.03*dt);
-    if(!alive){l2.fightDone=true;start([["Nib","Pointy justice!"]],()=>{l2.maple=camera-60;l2.dogGone=true;l2.dogXfer=0})}
+    l2.drain=Math.min(1,l2.drain+alive*.025*dt);
+    if(!alive){l2.fightDone=true;start([["Nib","Pointy justice!"],["Dab","The color's coming back. Phew."]],()=>{l2.maple=camera-60;l2.dogGone=true;l2.dogXfer=0})}
   }
   if(l2.fightDone){l2.drain=Math.max(0,l2.drain-dt*.5);for(const m of fsm)if(!m.alive)m.flat=Math.min(1,m.flat+dt*3)}
   if(l2.maple!=null&&!l2.mapleTalked){const target=center()-90;l2.maple+=Math.sign(target-l2.maple)*Math.min(Math.abs(target-l2.maple),150*dt);if(Math.abs(l2.maple-target)<4){l2.mapleTalked=true;mapleFinale()}}
@@ -1713,6 +1762,7 @@ function shopFront(x,w,name,wall,trim,kind){
   else if(kind==="pet"||kind==="bakery"){cut(()=>{g.beginPath();g.moveTo(x+14,wy+46);g.lineTo(x+14,wy+14);g.quadraticCurveTo(x+14,wy,x+30,wy);g.lineTo(x+w-30,wy);g.quadraticCurveTo(x+w-14,wy,x+w-14,wy+14);g.lineTo(x+w-14,wy+46);g.closePath()},"#a6def5",{edge:5,shadow:false})}
   else cut(()=>rr(x+14,wy,ww,46,6),kind==="library"?"#f7e6c4":"#a6def5",{edge:5,shadow:false});
   shopWindow(kind,x,w,wy,ww);
+  if(kind!=="arcade"){cut(()=>rr(x+10,wy+46,ww+8,10,3),mixHex(trim,"#3a2a24",.25),{edge:3,shadow:false});const fc=["#e5577b","#f4c84f","#fffdf6","#b98ad8"];for(let i=0;i<Math.floor(ww/12);i++){g.fillStyle="#5fb35a";circle(x+18+i*12,wy+45,4);g.fill();g.fillStyle=fc[(i+x)%4];circle(x+18+i*12,wy+41,2.6);g.fill()}}
   g.strokeStyle=INK;g.lineWidth=2;if(kind!=="arcade"&&kind!=="library"){g.beginPath();g.moveTo(cx,wy);g.lineTo(cx,wy+46);g.stroke()}
   const doorCol={pet:"#3bb6c4",hat:"#8a2f5a",toy:"#e5463f",bakery:"#c58a52",library:"#3b5a8f",weather:"#4f8a5a",lost:"#7a5c99",arcade:"#5b2a6e"}[kind]||"#b5713f";
   if(kind==="bakery"||kind==="library"||kind==="pet")cut(()=>{g.beginPath();g.moveTo(cx-22,G);g.lineTo(cx-22,G-64);g.arc(cx,G-64,22,Math.PI,0);g.lineTo(cx+22,G);g.closePath()},doorCol,{edge:5,shadow:false});
@@ -1813,6 +1863,14 @@ function drawCrate(b){if(b.hay){cut(()=>rr(b.x,b.y,b.w,b.h,8),"#f2d16b",{edge:6}
   cut(()=>rr(b.x,b.y,b.w,b.h,3),"#d39f5b",{edge:6});g.strokeStyle="#8d5a36";g.lineWidth=2.5;g.beginPath();g.moveTo(b.x+5,b.y+5);g.lineTo(b.x+b.w-5,b.y+b.h-5);g.moveTo(b.x+b.w-5,b.y+5);g.lineTo(b.x+5,b.y+b.h-5);g.stroke()}
 function drawPainting(x,y,w,h){
   g.save();rr(x,y,w,h,3);g.clip();
+  {const sky=g.createLinearGradient(0,y,0,y+h);sky.addColorStop(0,"#8fd3f0");sky.addColorStop(1,"#fde7c4");g.fillStyle=sky;g.fillRect(x,y,w,h);
+   const rb=["#e5574b","#f08a3c","#f4c84f","#5fb35a","#3b8fd6","#9a6bd0"];g.lineWidth=4;rb.forEach((c,i)=>{g.strokeStyle=c;g.beginPath();g.arc(x+w*.62,y+h*.72,w*.42-i*4,Math.PI,0);g.stroke()});
+   g.fillStyle="#f4c84f";circle(x+w*.14,y+h*.18,9);g.fill();
+   g.fillStyle="#7cc488";g.beginPath();g.moveTo(x,y+h*.72);g.quadraticCurveTo(x+w*.5,y+h*.58,x+w,y+h*.7);g.lineTo(x+w,y+h);g.lineTo(x,y+h);g.fill();
+   const houses=[[.08,"#fff1d6","#e5577b"],[.27,"#e9f7ff","#3b8fd6"],[.46,"#fff7d6","#f08a3c"],[.66,"#f7d6e0","#9a6bd0"],[.84,"#e9fbe9","#5fb35a"]];
+   for(const [px,wall,roof] of houses){const hx=x+w*px,hy=y+h*.8;g.fillStyle=wall;g.fillRect(hx-9,hy-14,18,16);g.fillStyle=roof;g.beginPath();g.moveTo(hx-12,hy-13);g.quadraticCurveTo(hx,hy-30,hx+12,hy-13);g.fill();g.fillStyle="#7a5a3a";g.fillRect(hx-2,hy-6,4,8)}
+   g.fillStyle="#bfe6f5";g.beginPath();g.ellipse(x+w*.56,y+h*.93,12,4,0,0,7);g.fill();g.fillStyle="#d7d2c8";g.fillRect(x+w*.56-2,y+h*.84,4,8);
+   g.restore();if(l2.drain>0){g.save();g.globalAlpha=l2.drain;g.globalCompositeOperation="saturation";g.fillStyle="#808080";g.fillRect(x,y,w,h);g.restore()}return}
   g.fillStyle="#a7a7a7";g.fillRect(x,y,w,h);
   g.fillStyle="#8fd3f0";g.beginPath();g.moveTo(x+w*.4,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h);g.lineTo(x+w*.15,y+h);g.closePath();g.fill();
   g.fillStyle="#7cc488";g.fillRect(x+w*.2,y+h*.78,w,h*.22);g.fillStyle="#8b8b8b";g.fillRect(x,y+h*.78,w*.2,h*.22);
@@ -1847,22 +1905,27 @@ function drawStage(){
     cut(()=>{g.beginPath();g.moveTo(3176,G-226);g.lineTo(3348,G-226);g.quadraticCurveTo(3340,G-160,3350,G-92);g.lineTo(3174,G-92);g.quadraticCurveTo(3184,G-160,3176,G-226);g.closePath()},"#8a5a8f",{edge:6});
     g.strokeStyle="rgba(0,0,0,.18)";g.lineWidth=2;for(const fx of[3210,3240,3285,3315]){g.beginPath();g.moveTo(fx,G-224);g.quadraticCurveTo(fx+6,G-160,fx-2,G-94);g.stroke()}
     g.fillStyle="#fff";g.font="bold 34px "+FONT;g.textAlign="center";g.fillText("?",3262,G-150);g.restore()}
-  g.textAlign="center";if(cu>=1){g.font="italic bold 11px "+FONT;g.fillStyle="#fff";g.fillText("\"The Legend Returns\" — Juniper",3262,G-80)}
+  g.textAlign="center";if(cu>=1){g.font="italic bold 11px "+FONT;g.fillStyle="#fff";g.fillText("\"Our Town, in Color\" — Juniper",3262,G-80)}
   cut(()=>rr(x0-10,G-16,x1-x0+20,16,3),"#b5713f",{edge:6});
   if(l2.clayEntered){cut(()=>rr(3346,G-46,36,46,3),"#fffdf6",{edge:5});drawIcon(l2.entry,3364,G-62,.6)}
   cut(()=>rr(3398,G-58,48,58,4),"#fffdf6",{edge:7});g.fillStyle=INK;g.font="bold 12px "+FONT;g.fillText("JUDGE",3422,G-30);
   if(l2.catState!=="judge"){g.font="italic 10px "+FONT;g.fillText("(missing)",3422,G-14)}
   g.textAlign="left";
 }
+const RAINBOW=["#e5574b","#f08a3c","#f4c84f","#5fb35a","#3b8fd6","#9a6bd0"];
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+// state: 0 = locked (faded), 1 = waiting (bright, closed), 2 = open
+function drawRainbowDoor(x,fy,i,state){const col=RAINBOW[i],c=state?col:mixHex(col,"#a49d92",.55),dark=mixHex(c,"#2b2540",.35);
+  const arch=(hw,top)=>()=>{g.beginPath();g.moveTo(x-hw,fy);g.lineTo(x-hw,top+hw);g.arc(x,top+hw,hw,Math.PI,0);g.lineTo(x+hw,fy);g.closePath()};
+  if(state)for(let k=0;k<6;k++){g.save();g.globalAlpha=.25+.2*Math.sin(time*2+k);g.fillStyle=mixHex(col,"#ffffff",.4);star(x-40+((k*37)%80),fy-160+((k*53)%120),3,1.2);g.fill();g.restore()}
+  cut(arch(42,fy-158),c,{edge:9});
+  if(state===2){cut(arch(30,fy-146),"#120e22",{edge:0,line:2,shadow:false});g.fillStyle=mixHex(col,"#ffffff",.3);for(let k=0;k<6;k++){g.globalAlpha=.65;circle(x-15+k*6,fy-100+Math.sin(time*2+k)*34,2.2);g.fill()}g.globalAlpha=1}
+  else{cut(arch(30,fy-146),dark,{edge:0,line:2,shadow:false});g.strokeStyle="rgba(255,255,255,.25)";g.lineWidth=2;g.strokeRect(x-20,fy-96,40,34);g.strokeRect(x-20,fy-52,40,36);
+    cut(()=>{g.beginPath();g.arc(x+18,fy-72,5.5,0,7)},state?"#f4c84f":"#c9c2b4",{edge:3,shadow:false});
+    if(!state){cut(()=>rr(x-9,fy-128,18,15,3),"#c9c2b4",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(x,fy-128,6,Math.PI,0);g.stroke()}}
+  g.save();g.translate(x,fy-176);g.rotate(Math.sin(time*1.4+i)*.06);cut(()=>{g.beginPath();star(0,0,10,4.5)},c,{edge:4,shadow:false});g.restore()}
 function drawSkyDoor(){
-  if(l2.doorY==null)return;const y=l2.doorY;
-  cut(()=>rr(DOOR_X-38,y-150,76,150,8),"#2f2a4a",{edge:9});
-  g.fillStyle="#f4c84f";for(let i=0;i<7;i++){g.globalAlpha=.5+Math.sin(time*3+i)*.4;star(DOOR_X-26+(i*17)%52,y-136+i*19,3.5,1.4);g.fill()}g.globalAlpha=1;
-  if(l2.doorOpen){g.fillStyle="#0f0c1d";rr(DOOR_X-28,y-140,56,140,5);g.fill();g.fillStyle="#b98ad8";for(let i=0;i<5;i++){g.globalAlpha=.6;circle(DOOR_X-14+i*7,y-110+Math.sin(time*2+i)*30,2);g.fill()}g.globalAlpha=1;
-    cut(()=>{g.beginPath();g.moveTo(DOOR_X+28,y-140);g.lineTo(DOOR_X+46,y-130);g.lineTo(DOOR_X+46,y-6);g.lineTo(DOOR_X+28,y);g.closePath()},"#5b4a8a",{edge:4,shadow:false})}
-  else{cut(()=>rr(DOOR_X-28,y-140,56,140,5),"#5b4a8a",{edge:0,line:2,shadow:false});
-    cut(()=>{g.beginPath();g.arc(DOOR_X+16,y-70,6,0,7)},"#b98ad8",{edge:3,shadow:false});g.fillStyle=INK;circle(DOOR_X+16,y-71,2);g.fill();g.fillRect(DOOR_X+15,y-70,2,6)}
-}
+  drawRainbowDoor(DOOR_X,l2.doorY??FLOOR2.y,0,(l2.doorOpen||l2.hub)?2:1);}
 function drawSkyClouds(){
   CLOUDS.forEach((c,i)=>{const x=c.x,y=c.y,w=c.w;cut(()=>{g.beginPath();g.moveTo(x,y+16);g.arc(x+w*.22,y+6,w*.2,Math.PI*.8,Math.PI*1.9);g.arc(x+w*.52,y,w*.26,Math.PI*1.05,Math.PI*1.95);g.arc(x+w*.8,y+6,w*.2,Math.PI*1.2,Math.PI*2.2);g.lineTo(x+w,y+16);g.closePath()},"#fffdf8",{edge:6,line:2});
     g.strokeStyle="#c8dff0";g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(x+8,y+12);g.lineTo(x+w-8,y+12);g.stroke();g.setLineDash([]);
@@ -1931,9 +1994,9 @@ function drawFestival(){
 function objectiveL2(){
   if(l2.done)return"Level 0 complete! On to Level 1.";
   if(scene==="orchard"&&!l2.festReg)return"Walk through the orchard to the Registration table. Entry is 5 coins — or wear your Festival Pin to get in free. (Short on coins? Try the tree by the lake. Missed the pin? It's still on Mrs. Maple's roof, back home.)";
-  if(l2.mapleDone)return l2.on2F?"Unlock the door on the second floor.":"Float up to the second floor with the balloon dog and unlock the door.";
+  if(l2.mapleDone)return l2.on2F?"Go through the red door on the second floor.":"Float up to the second floor with the balloon dog and go through the red door.";
   if(l2.fightDone)return"The Smudges are gone! Someone familiar is hurrying over…";
-  if(l2.finale)return"Defeat the Smudges before they drain Juniper's painting! With Nib equipped, press Q to jab — or stomp them.";
+  if(l2.finale)return"Stop the Smudges before they soak up all the color! With Nib equipped, press Q to jab, or stomp them.";
   if(hasNib&&!l2.spikeDown)return"A spiky guy (Prickles) is blocking the stage. Don't jump on him — stand close with Nib equipped (E) and press Q to jab!";
   if(hasNib)return"Head to the judging stage at the far right to hear the contest results.";
   if(l2.trail)return"Climb the doodle trail above the art-supply stand and reach the shiny thing.";
@@ -2087,12 +2150,12 @@ function drawOrchard(){
 // ---- festival additions ----
 function festIntroCheck(){if(!l2.intro&&center()>130){start([
     ["Mr. Umber","Great galloping gouache… is that a living paintbrush?"],
-    ["Pippa","It's DAB! From the old stories! Dab went everywhere with the legendary adventurer!"],
+    ["Pippa","It's DAB! From the old stories! Dab helped paint the whole town!"],
     ["Dab","Hi! Yes! That's me! I'm famous! Somebody write that down!"],
-    ["Mr. Umber","And if Dab is back… then you, young lady, might be—"],
-    ["Sarah","—here for the festival! I'm just here for the festival. One lemonade and zero prophecies, please."],
-    ["Narrator","The townsfolk exchange meaningful looks. Several of them are very bad at it."]
-  ],()=>{l2.intro=true;sayToast("Explore the festival! The Clay Corner is the first booth.")});return true}return false}
+    ["Mr. Umber","Dab, back on festival day. Today of all days. Huh."],
+    ["Sarah","Today of all days? What does that mean?"],
+    ["Mr. Umber","Oh, nothing, nothing. Enjoy the festival!"]
+  ],()=>{l2.intro=true});return true}return false}
 function drawFestEntrance(){
   shopFront(-720,140,"PET STORE","#e9f7ff","#3bb6c4","pet");shopFront(-300,140,"HATTER'S","#f7d6e0","#d0648f","hat");shopFront(-150,130,l2.hub?"ODDS & ENDS":"TOY SHOP","#fff1d6","#f08a3c","toy");
   // the hole
@@ -2157,6 +2220,7 @@ function lakeInteract(){
   if(near(700,45)&&onFloor())return["Shake the tree",()=>shakeTree(700)];
   if(near(395,50))return["Peek into the coop",()=>sayToast("Bawk. Three chickens eye you suspiciously. A very serious dog stands between you and the eggs.")];
   if(near(530,30))return T("Talk to the dog",waffles);
+  if(l2.hub&&near(LICENSE_X,34)&&!(l2.town&&l2.town.license))return has("Fishing License")?["Hang up your Fishing License",placeLicense]:["Look at the empty frame",()=>sayToast("An empty frame on a post. Something card-shaped goes here.")];
   if(near(DOCK.x+60,40))return["Read the sign",()=>start([["Sign","FISHING AREA. Bring your own pole. (The fish bring their own fish.)"]])];
   if(near(DOCK.x+DOCK.w-40,50))return[hasReel?"Cast your line":"Fish (you need a fishing pole)",()=>{if(!hasReel){sayToast("You'd need a fishing pole. Nobody around here seems to have one to spare.");return}castLine()}];
   return null;
@@ -2343,12 +2407,17 @@ resetL2Extra();
 // ===========================================================================
 // LEVEL 3 — The Watercolor Coast (3-1 beach & shipwreck, 3-2 the Gray Lighthouse)
 // ===========================================================================
-const TIDE={x0:2150,x1:3950},DOCK3={x:4070,w:490,y:G-26},BEACH_W=7120,WATER={x0:4050,x1:5850},LH_DOOR=7000,WRECK={x:4800,w:360,y:G-86},STERN=5130,GEM_SPOT=5230,CHEST_X=5000,DY=-2030;
-const BEACH_SOLID=[{x:-50,y:G,w:4100,h:100},{x:5850,y:G,w:190,h:100},{x:6310,y:G,w:900,h:100},{x:2540,y:G-64,w:70,h:22,rock:1,tide:1},{x:2890,y:G-64,w:70,h:22,rock:1,tide:1},{x:3240,y:G-64,w:70,h:22,rock:1,tide:1},{x:3590,y:G-64,w:70,h:22,rock:1,tide:1},{x:DOCK3.x,y:DOCK3.y,w:DOCK3.w,h:14,hidden:1},{x:4645,y:G-22,w:64,h:22,rock:1},{x:4730,y:G-46,w:60,h:22,rock:1},{x:WRECK.x,y:WRECK.y,w:WRECK.w,h:16,deck:1},{x:5280,y:G-40,w:62,h:22,rock:1},{x:5370,y:G-22,w:90,h:22,rock:1}];
+const TIDE={x0:2150,x1:3950},DOCK3={x:4070,w:490,y:G-26},BEACH_W=9420,WATER={x0:4050,x1:5850},LH_DOOR=9300,WRECK={x:4800,w:360,y:G-86},STERN=5130,GEM_SPOT=5230,CHEST_X=5000,DY=-2030;
+const BEACH_SOLID=[{x:-50,y:G,w:4100,h:100},{x:5850,y:G,w:190,h:100},{x:6310,y:G,w:450,h:100},{x:8060,y:G,w:340,h:100},{x:8700,y:G,w:820,h:100},{x:7260,y:G-60,w:160,h:22,rock:1,big:1},{x:7470,y:G-30,w:64,h:16,crate:1},{x:7600,y:G-80,w:64,h:16,crate:1},{x:7740,y:G-122,w:64,h:16,crate:1},{x:7880,y:G-72,w:64,h:16,crate:1},{x:7990,y:G-30,w:56,h:16,crate:1},{x:8400,y:G,w:300,h:16,bridge:1},{x:2540,y:G-64,w:70,h:22,rock:1,tide:1},{x:2890,y:G-64,w:70,h:22,rock:1,tide:1},{x:3240,y:G-64,w:70,h:22,rock:1,tide:1},{x:3590,y:G-64,w:70,h:22,rock:1,tide:1},{x:DOCK3.x,y:DOCK3.y,w:DOCK3.w,h:14,hidden:1},{x:4645,y:G-22,w:64,h:22,rock:1},{x:4730,y:G-46,w:60,h:22,rock:1},{x:WRECK.x,y:WRECK.y,w:WRECK.w,h:16,deck:1},{x:5280,y:G-40,w:62,h:22,rock:1},{x:5370,y:G-22,w:90,h:22,rock:1}];
 // hoops on poles past the wreck (they look like the Chapter 2-1 ferry hoops). Reel (Q) hooks one and pulls Sarah to it.
 const HOOPS3=[{x:5560,y:G-250},{x:5740,y:G-262},{x:5915,y:G-250},{x:6170,y:G-215,air:1}],HOOK_SIGN=5430,HOOK_RANGE=230,PIT3={x0:6040,x1:6310};
 const DIGS=[{x:430,item:"Seashell"},{x:760,coins:4},{x:1060,item:"Seashell"},{x:1330,item:"Heart Necklace"},{x:1620,item:"Seashell"},{x:1900,coins:5},{x:2040,item:"Seashell"},{x:2760,coins:6},{x:3120,item:"Seashell"},{x:3460,coins:6},{x:3800,item:"Seashell"}];
-const BEACH_SAVES=[];
+const BEACH_SAVES=[8170];
+// past the swings: a ring on a far rock pulls Sarah across the sea (and a mooring post pulls her back); then crates and gulls; then a drawbridge whose ring pulls it down
+const PULL_RINGS=[{x:7282,y:G-112,landX:7345,landY:G-60,a:6540,b:7250,dir:1},{x:6742,y:G-112,landX:6700,landY:G,a:7262,b:7420,dir:-1}],BRIDGE3={x0:8400,x1:8700,len:300},SEA3=[[6760,8060],[8400,8700]],PULL_SIGN=6610;
+const CORALS=[[4180,"#ff7f6e"],[4420,"#f46b8a"],[4700,"#ffb36b"],[5230,"#ff9f80"],[5480,"#f46b8a"],[5720,"#ff7f6e"],[6880,"#ffb36b"],[7120,"#f46b8a"],[7560,"#ff7f6e"],[7820,"#ff9f80"],[8480,"#f46b8a"],[8620,"#ffb36b"]];
+// the three gray windows on the lighthouse climb (bottom to top). Dab colors them; their order is the lamp order.
+const WIN3=[150,-650,-1450],GEM_COL={Red:"#e5463f",Green:"#5fb35a",Blue:"#3b8fd6"},GEM_ITEM={Red:"Heart Necklace",Green:"Green Gem",Blue:"Blue Gem"};
 const LH_STATIC=[
   {x:560,y:355,w:150},{x:330,y:275,w:150},{x:700,y:115,w:150},{x:470,y:35,w:150},{x:250,y:-45,w:130},
   {x:270,y:-300,w:150},{x:500,y:-380,w:130},{x:100,y:-460,w:770,landing:1},
@@ -2365,11 +2434,11 @@ const LH_SAVES=[[395,-1940]];
 const GEM_G={x:150,y:-850},SHIELD_CHEST={x:630,y:-1380},POTION_TOP={x:310,y:DY},LAMP_X=540;
 let l3={},shield=0,checkpointY=null,chapterCard=null;
 function resetL3(){
-  l3={t:0,marina:false,marinaTalk:0,traded:false,dig:DIGS.map(()=>0),reel:false,blue:false,fishN:0,gemAt:1+Math.floor(Math.random()*5),lastCatch:"Sea Perch",
+  l3={t:0,winOrder:["Red","Green","Blue"].sort(()=>Math.random()-.5),wins:[false,false,false],bridgeDown:false,bridgeT:0,zip:null,lampTries:0,marina:false,marinaTalk:0,traded:false,dig:DIGS.map(()=>0),reel:false,blue:false,fishN:0,gemAt:1+Math.floor(Math.random()*5),lastCatch:"Sea Perch",
     inLH:false,green:false,shieldChest:false,potion:false,boss:null,bossDone:false,lit:false,litT:0,safe:{x:150,y:G-s.h},tinkTip:false,crabTip:false,necklace:false,
     movers:LH_MOVERS.map(m=>({...m,x:m.x0,y:m.y0,px:m.x0,py:m.y0,h:14,mover:1})),
     foes:[
-      {type:"crab",scene:"beach",x:700,min:560,max:900,base:G},{type:"crab",scene:"beach",x:1250,min:1120,max:1420,base:G},{type:"crab",scene:"beach",x:1800,min:1680,max:1980,base:G},{type:"crab",scene:"beach",x:6600,min:6440,max:6820,base:G},
+      {type:"crab",scene:"beach",x:700,min:560,max:900,base:G},{type:"crab",scene:"beach",x:1250,min:1120,max:1420,base:G},{type:"crab",scene:"beach",x:1800,min:1680,max:1980,base:G},{type:"crab",scene:"beach",x:6600,min:6440,max:6700,base:G},{type:"crab",scene:"beach",x:8250,min:8100,max:8360,base:G},{type:"crab",scene:"beach",x:8950,min:8780,max:9150,base:G},{type:"gull",scene:"beach",x:7620,min:7480,max:7800,base:G-90},{type:"gull",scene:"beach",x:7900,min:7760,max:8020,base:G-80},
       {type:"gull",scene:"beach",x:1000,min:820,max:1200,base:G},{type:"gull",scene:"beach",x:1700,min:1500,max:1950,base:G},
       {type:"hermit",scene:"beach",x:4910,min:4885,max:4945,base:WRECK.y},{type:"gull",scene:"beach",x:4200,min:4090,max:4420,base:DOCK3.y},{type:"gull",scene:"beach",x:4450,min:4300,max:4580,base:DOCK3.y},
       {type:"hermit",scene:"lighthouse",x:775,min:715,max:835,base:115},
@@ -2384,7 +2453,7 @@ function startLevel3(replay){
   level=3;resetL3();l3.pull=null;l3.hang=null;l3.swing=null;l3.flyVx=0;dogOn=false;balloonOn=false;showEndScreen=false;complete=false;invOpen=false;parts=[];loot=[];hasDab=true;health=maxHealth;
   goScene("beach",90);s.face=1;s.flip=1;checkpointScene="beach";checkpoint=170-s.w/2;checkpointY=G-s.h;if(hasNib)equipped="Nib";
   start([
-    ["Narrator","Sarah steps through the door from the sky. For a moment there's nothing but inky dark and the smell of fresh paint…"],
+    ["Narrator","Sarah steps through the red door. For a moment there's nothing but inky dark and the smell of fresh paint…"],
     ["Narrator","…then FWUMP. She lands face-first in warm, wet sand."],
     ["Sarah","Pfft! Sand! Wet sand! Why is the sand wet AND teal?"],
     ["Dab","That's not sand, that's paint! This whole beach was painted so recently it's still dripping."],
@@ -2396,7 +2465,7 @@ function startLevel3(replay){
     ["Dab","The coast is all finished now. It's nice to visit a page that's already fixed!"],
     ["Reel","And when we're ready to go home, the lighthouse beam will take us. Same as last time."]
   ]:[]),()=>{chapterCard={t:0,title:replay?"Level 1 — Replay":"Level 1-1",sub:"The Watercolor Coast"};0});
-  if(replay){Object.assign(l3,{replay:true,lit:true,marina:true,reel:true,blue:true,necklace:true,green:true,gemSeen:true,bossDone:true,inLH:true});
+  if(replay){Object.assign(l3,{replay:true,bridgeDown:true,wins:[true,true,true],lit:true,marina:true,reel:true,blue:true,necklace:true,green:true,gemSeen:true,bossDone:true,inLH:true});
     l3.dig[DIGS.findIndex(d=>d.item==="Heart Necklace")]=2;hasReel=true}
 }
 function saveL3(x,y){setTimeout(saveGame,0);checkpoint=x-s.w/2;checkpointY=y-s.h;checkpointScene=scene;burst(x,y-70,12,["#f4c84f","#fff"]);sayToast("Saved! Press R any time to come back to this Save Block.")}
@@ -2412,7 +2481,7 @@ function respawnL3(){health=maxHealth;if(checkpointScene==="shop")restoreShop(ch
 function hurtHP(n=1){if(shield>0){shield--;burst(center(),s.y+30,16,["#7cc6f2","#fff","#b98ad8"]);sayToast(shield===0?"CRACK! The Shell Shield breaks away. It did its best!":"The Shell Shield blocks the hit! (1 more hit left)");return false}health=Math.max(0,health-n);return true}
 function hurt3(fromX,msg,n=1){if(s.inv>0)return;s.inv=1.3;s.vy=-320;s.x+=center()<fromX?-46:46;shake=.3;const real=hurtHP(n);
   if(health<=0){crumple();return}if(real&&msg)sayToast(msg)}
-function l3Plats(){if(scene==="beach")return l3.dock?BEACH_SOLID:BEACH_SOLID.filter(p=>!p.hidden);return[{x:-50,y:G,w:1100,h:100},...LH_STATIC.filter(p=>!(p.crumble&&crState(p).gone>0)),...l3.movers]}
+function l3Plats(){if(scene==="beach")return BEACH_SOLID.filter(p=>(!p.hidden||l3.dock)&&(!p.bridge||l3.bridgeDown));return[{x:-50,y:G,w:1100,h:100},...LH_STATIC.filter(p=>!(p.crumble&&crState(p).gone>0)),...l3.movers]}
 function onPlat(y){return s.ground&&Math.abs(s.y+s.h-y)<4}
 function fishSpot(){if(scene!=="beach")return null;
   if(onStern())return GEM_SPOT-20+Math.random()*50;
@@ -2433,7 +2502,6 @@ function beachInteract(){
   if(fish.ph>0)return null;const T=(l,f)=>[l,f,true];
   if(near(330,40)&&onFloor())return T("Talk to Marina",marina);
   for(const x of BEACH_SAVES)if(near(x,30)&&onFloor())return["Save at the Save Block",()=>saveL3(x,G)];
-  for(let i=0;i<DIGS.length;i++)if(l3.dig[i]===1&&near(DIGS[i].x,40)&&onFloor())return["Dig here",()=>dig(i)];
   if(!l3.reel&&near(CHEST_X,46)&&onPlat(WRECK.y))return["Open the treasure chest",openReelChest];
   if(fishSpot()!=null)return[hasReel?"Cast your line":"Look at the water",()=>{if(!hasReel){sayToast("Deep blue water… and something glinting way down below. You'd need a fishing pole.");return}castLine(fishSpot())}];
   if(near(LH_DOOR,40)&&onFloor())return["Enter the lighthouse",lhDoor];
@@ -2456,8 +2524,8 @@ function marina(){
     ["Sarah","Hi! I'm Sarah. Sorry about the… face-first landing."],
     ["Marina","Happens all the time since the sky ripped. Folks drop in, colors drip out. Big mess."],
     ["Marina","But a mess brings treasure! The waves have been washing all sorts of things into the sand. And the sea's full of goodies too — there's a shipwreck right offshore."],
-    ["Dab","Treasure buried in the sand? That's my specialty! Equip me (E) and press Q — I'll sniff out anything hiding down there."],
-    ["Marina","And if you dig up any seashells, bring me 3. I'll trade you something nice. A crab's gotta decorate."],
+    ["Dab","Treasure hiding in the sand? That's my specialty! Equip me (E) and press Q. I'll paint anything hiding there back into view."],
+    ["Marina","And if you find any seashells, bring me 3. I'll trade you something nice. A crab's gotta decorate."],
     ["Marina","Oh — and watch out for the Sidecrabs. They're my cousins. They're the worst."]
   ],()=>0);return}
   if(count("Seashell")>=3&&!l3.traded){start([["Marina","Ooh, is that a pocketful of shells I hear? Three seashells for my spare Shell Shield — deal? It's a shield. Made of shell. I don't name things creatively.",["Trade 3 shells","Not yet"],k=>{
@@ -2471,24 +2539,23 @@ function marina(){
 }
 function dabBeach(){
   if(!l3.hookSign&&Math.abs(center()-HOOK_SIGN)<260){l3.hookSign=true;burst(HOOK_SIGN,G-105,24,["#f4c84f","#e5577b","#7cc6f2","#fff"]);return true}
-  if(!l3.dock&&center()>3800&&center()<DOCK3.x+DOCK3.w){l3.dock=true;l3.dockT=0;for(let x=DOCK3.x;x<DOCK3.x+DOCK3.w;x+=40)burst(x,DOCK3.y,6,["#3bb6c4","#fff","#c58a52"]);sayToast("Dab paints a hidden dock back into view!");return true}
+  if(!l3.dock&&center()>3800&&center()<DOCK3.x+DOCK3.w){l3.dock=true;l3.dockT=0;for(let x=DOCK3.x;x<DOCK3.x+DOCK3.w;x+=40)burst(x,DOCK3.y,6,["#3bb6c4","#fff","#c58a52"]);return true}
   const hit=DIGS.map((d,i)=>i).filter(i=>l3.dig[i]===0&&Math.abs(DIGS[i].x-center())<320);
   if(!hit.length)return false;hit.forEach(i=>{l3.dig[i]=1;burst(DIGS[i].x,G-10,12,["#3bb6c4","#fff","#f4c84f"])});
-  sayToast(hit.length>1?"Dab sniffed out "+hit.length+" buried treasures!":"Dab sniffed out something buried!");return true;
+  return true;
 }
 function dig(i){
-  const d=DIGS[i];l3.dig[i]=2;burst(d.x,G-8,16,["#f1d39b","#e0b877","#fff"]);
-  if(d.coins){coins+=d.coins;sayToast("You dig up "+d.coins+" coins! Pirates are terrible at hiding money.");return}
+  const d=DIGS[i];l3.dig[i]=2;burst(d.x,G-14,14,["#ffd6c2","#ff9f80","#fff"]);
+  if(d.coins){coins+=d.coins;sayToast("Got "+d.coins+" coins!");return}
   addItem(d.item);
   if(d.item==="Heart Necklace"){l3.necklace=true;start([
-    ["Narrator","Under the sand: a glittering necklace with a big heart-shaped gem, red as a cherry."],
-    ["Sarah","Whoa. This looks like it belongs to someone very fancy, on a very big boat."],
-    ["Dab","That gem is glowing. Like… REALLY glowing. Hold onto that one."]],()=>sayToast("Got the Heart Necklace! (It's in Key Items.)"));return}
-  sayToast("You dig up a Seashell! ("+count("Seashell")+" so far. Marina wants 3.)");
+    ["Sarah","A necklace with a big heart-shaped gem. It's glowing!"],
+    ["Dab","Red as a cherry. Hold onto that one."]],()=>sayToast("Got the Heart Necklace! (It's in Key Items.)"));return}
+  sayToast("Got a Seashell! ("+count("Seashell")+" so far. Marina wants 3.)");
 }
 function openReelChest(){
   l3.reel=true;burst(CHEST_X,WRECK.y-30,24,["#7cc6f2","#fff","#f4c84f"]);
-  const red=has("Heart Necklace")?["Reel","Wait — that heart necklace in your pocket! That gem is glowing red. That's the Red gem!"]:["Reel","The Red gem washed up on this beach somewhere. Look for something buried — your paintbrush can sniff it out!"];
+  const red=has("Heart Necklace")?["Reel","Wait — that heart necklace in your pocket! That gem is glowing red. That's the Red gem!"]:["Reel","The Red gem washed up on this beach somewhere. Your paintbrush can find it!"];
   start([
     ["Narrator","Sarah lifts the lid of the seaweedy treasure chest. It's heavier than it looks. It's also… humming?"],
     ["Narrator","FWOOMP! Something springs out of the chest!"],
@@ -2496,6 +2563,7 @@ function openReelChest(){
     ["Sarah","A fishing pole… in a treasure chest?"],
     ["Reel","I got flung off a fishing boat when the sky ripped, and I've been hiding in here ever since. The crabs are mean. The gulls are meaner."],
     ["Dab","Another little buddy! The more the merrier!"],
+    ["Reel","And I don't only fish. I can hook any ring I see. A ring over your head, I swing you. A ring across a gap, I pull you over. A ring on something that moves, I pull it to you!"],
     ["Reel","Listen — the lighthouse on the point is failing. Its lamp runs on three magic gems: Red, Green and Blue. RGB!"],
     ["Nib","Not CMYK? Somewhere, a festival Registrar just felt a chill."],
     ["Reel","If the lamp goes out, the colors keep running into the sea until the whole coast is gray."],
@@ -2506,7 +2574,7 @@ function openReelChest(){
 }
 function lhDoor(){
   if(!hasReel){sayToast("The lighthouse door is stuck tight. Maybe someone around here knows what's going on…");return}
-  if(!l3.replay&&(!has("Heart Necklace")||!has("Blue Gem"))){start([["Reel","Not yet! The lamp needs all three gems. Let's get the Red and Blue ones here on the beach first."+(has("Heart Necklace")?" The Blue one's still in the sea by the wreck.":has("Blue Gem")?" The Red one's buried in the sand somewhere.":"")]]);return}
+  if(!l3.replay&&(!has("Heart Necklace")||!has("Blue Gem"))){start([["Reel","Not yet! The lamp needs all three gems. Let's get the Red and Blue ones here on the beach first."+(has("Heart Necklace")?" The Blue one's still in the sea by the wreck.":has("Blue Gem")?" The Red one washed up in the sand somewhere.":"")]]);return}
   goScene("lighthouse",230);checkpointScene="lighthouse";checkpoint=300-s.w/2;checkpointY=G-s.h;
   if(!l3.inLH){l3.inLH=true;start([
     ["Narrator","Inside, the lighthouse is gray from floor to ceiling, and a long, long way up."],
@@ -2594,10 +2662,7 @@ function defeatBoss(){for(const f of l3.foes)if(f.fromInk&&f.alive){f.alive=fals
     ["The Blot","…bloop."],
     ["Reel","Aww. It sounds kind of sad now."],
     ["Dab","Ink monsters are always grumpy. It's the pressure."],
-    ["Narrator","With a sulky little SPLOOSH, The Blot slides back down into the sea. The lamp room is clear!"],
-    ["Narrator","Far below, The Blot paddles over to a little gray rowboat waiting in the fog."],
-    ["Narrator","A tall figure in a gray top hat helps it aboard, tips his hat toward the lighthouse… and rows away."],
-    ["Dab","…No. It can't be."]
+    ["Nib","And STAY in the sea!"]
   ],()=>{l3.boss=null;0});
 }
 function updateBoss(dt,oldFeet){
@@ -2636,16 +2701,27 @@ function lamp(){
   const need=["Heart Necklace","Blue Gem","Green Gem"].filter(n=>!has(n));
   if(need.length){start([["Narrator","Sarah sets the gems she has into the lamp. "+(need.includes("Green Gem")?"The green socket stays dark and empty.":"Something's still missing.")],
     ["Reel",need.includes("Green Gem")?"The Green gem! It's still somewhere in this lighthouse. I saw a green glint on the left side, about halfway down — up above the big landing.":"We're still missing a gem!"]]);return}
+  const names=["Red","Green","Blue"],order=[];
+  const ask=()=>{const left=names.filter(n=>!order.includes(n));
+    start([["Reel",order.length===0?"Three sockets, bottom to top. Which gem goes in first?":"And the middle socket?",left.map(n=>n+" gem"),k=>{order.push(left[k]);
+      if(order.length===2)order.push(names.find(n=>!order.includes(n)));
+      if(order.length<3){ask();return}
+      l3.placed=order.slice();l3.placedT=0;
+      if(order.join()===l3.winOrder.join())lightLamp();else lampSputter()}]])};
+  ask();
+}
+function lampSputter(){l3.lampTries=(l3.lampTries||0)+1;shake=.25;burst(LAMP_X,DY-40,18,["#9a958c","#fff",INK]);
+  start([["Reel","Fzzt… it sputtered. The gems popped right back out."],
+    ["Dab",l3.wins.every(Boolean)?"The windows on the way up! Bottom to top. That has to be the order.":l3.wins.some(Boolean)?"Some windows on the way up are still gray. I should color the rest.":"Hmm. There were gray windows on the way up. I bet I could color them in."]],()=>{l3.placed=null})}
+function lightLamp(){
   removeItem("Heart Necklace");removeItem("Blue Gem");removeItem("Green Gem");
-  start([
-    ["Narrator","Sarah sets the three gems into the lamp, one by one. Red. Green. Blue."],
-    ["Narrator","The lamp hums… flickers… and then BLAZES with pure white light!"],
-    ["Reel","Red plus green plus blue makes WHITE! Light is SO weird!"],
-    ["Dab","Paint all mixed together makes mud. Light all mixed together makes sunshine. I'm not jealous. I'm a little jealous."],
-    ["Narrator","The beam sweeps out across the sea. Everywhere it touches, the runny colors snap back into place: the sand, the waves, the shipwreck, the sky."],
-    ["Sarah","The Watercolor Coast looks like a painting again. A finished one."]
-  ],()=>{l3.lit=true;flash=1;burst(LAMP_X,DY-110,40,["#e5463f","#5fb35a","#3b8fd6","#fff","#f4c84f"]);
-    start(BEAM_HOME,()=>{flash=1;setTimeout(()=>{complete=true;showEndScreen=true;endT=0},900)})});
+  start([["Reel","It's humming… it's WORKING!"]],()=>{l3.lit=true;l3.placed=null;flash=1;burst(LAMP_X,DY-110,40,["#e5463f","#5fb35a","#3b8fd6","#fff","#ffb36b"]);
+    start([["Dab","Look at the coast! It's like a sunset that decided to stay."],
+      ["Sarah","It looks like a painting again. A finished one."],
+      ["Reel","Hey, what's that on the lamp shelf?"],
+      ["Sarah","An old fishing license. The name line's blank… and there's a little picture of a dock on it."],
+      ["Dab","Sign it! You fixed the lighthouse. And I bet that dock is somewhere back home."]],()=>{addItem("Fishing License");sayToast("Got the Fishing License!");
+      start(BEAM_HOME,()=>{flash=1;setTimeout(()=>{complete=true;showEndScreen=true;endT=0},900)})})});
 }
 
 // ---- main per-frame update ----
@@ -2667,7 +2743,8 @@ function updateGreenTricks(dt){
     else if(s.ground&&s.plat===cr){c.t+=dt;if(c.t>1.2){c.gone=3;burst(cr.x+cr.w/2,cr.y+6,16,["#d9a86a","#a8714a","#fff"])}}
     else if(c.t>0)c.t=Math.max(0,c.t-dt*.5)}
 }
-function dabLH(){if(l3.gemSeen||l3.green)return false;if(Math.abs(center()-GEM_G.x)<170&&Math.abs(s.y+s.h-GEM_G.y)<130){l3.gemSeen=true;burst(GEM_G.x,GEM_G.y-26,26,["#5fb35a","#a6e39a","#fff"]);return true}return false}
+function dabLH(){for(let i=0;i<3;i++)if(!l3.wins[i]&&Math.abs(center()-480)<260&&Math.abs(s.y-WIN3[i])<260){l3.wins[i]=true;burst(480,WIN3[i]+10,26,[GEM_COL[l3.winOrder[i]],"#fff",GEM_COL[l3.winOrder[i]]]);return true}
+  if(l3.gemSeen||l3.green)return false;if(Math.abs(center()-GEM_G.x)<170&&Math.abs(s.y+s.h-GEM_G.y)<130){l3.gemSeen=true;burst(GEM_G.x,GEM_G.y-26,26,["#5fb35a","#a6e39a","#fff"]);return true}return false}
 function updateDrips(dt){
   if(!l3.drips)l3.drips=[];
   if(!l3.boss&&!l3.lit&&s.y+s.h>DY+20){l3.dripCD=(l3.dripCD??4)-dt;if(l3.dripCD<=0){l3.dripCD=3.5+Math.random()*3.5;l3.drips.push({x:clamp(center()+(Math.random()-.5)*520,110,850),y:camY+100,vy:0,form:.7})}}
@@ -2682,7 +2759,13 @@ function drawDrips(){for(const d of l3.drips||[]){if(d.form>0){const k=1-d.form/
   cut(()=>{g.beginPath();g.moveTo(d.x,d.y-24);g.quadraticCurveTo(d.x+12,d.y-4,d.x,d.y+4);g.quadraticCurveTo(d.x-12,d.y-4,d.x,d.y-24);g.closePath()},"#3a3352",{edge:4})}}
 function hoopTarget(){let best=null;for(let i=0;i<HOOPS3.length;i++){if(l3.hang===i)continue;const h=HOOPS3[i],dx=(h.x-center())*s.face;
   if(h.air&&s.ground)continue;if(l3.swing&&l3.swing.i===i)continue;if((s.ground?dx>30:dx>-30)&&dx<HOOK_RANGE&&h.y<s.y+40&&s.y-h.y<260&&(best==null||dx<(HOOPS3[best].x-center())*s.face))best=i}return best}
-function tryHook3(){if(scene!=="beach"||l3.pull)return false;
+function pullRingTarget(){if(l3.swing||l3.pull||l3.zip||l3.bridgeT>0)return null;for(const r of PULL_RINGS)if(center()>=r.a&&center()<=r.b&&s.face===r.dir&&s.y+s.h>G-150)return r;return null}
+function bridgeTarget(){return !l3.bridgeDown&&!(l3.bridgeT>0)&&!l3.swing&&center()>8060&&center()<8400&&s.face===1&&s.y+s.h>G-90}
+function bridgeAngle(){const e=l3.bridgeDown?1:ease(l3.bridgeT||0);return -Math.PI/2-e*Math.PI/2}
+function bridgeRing(){const a=bridgeAngle();return[BRIDGE3.x1+Math.cos(a)*BRIDGE3.len,G-8+Math.sin(a)*BRIDGE3.len]}
+function tryHook3(){if(scene!=="beach"||l3.pull||l3.zip||l3.bridgeT>0)return false;
+  if(!l3.swing){const r=pullRingTarget();if(r){l3.zip={r,t:0,x0:s.x,y0:s.y};l3.flyVx=0;s.vy=0;burst(r.x,r.y,8,["#fff","#f4c84f"]);return true}
+    if(bridgeTarget()){l3.bridgeT=.001;s.vy=0;const [rx,ry]=bridgeRing();burst(rx,ry,8,["#fff","#f4c84f"]);return true}}
   if(l3.swing){const w=l3.swing,i=hoopTarget();if(i==null){letGoSwing();return true}
     l3.flyVx=w.L*Math.cos(w.th)*w.w;s.vy=-w.L*Math.sin(w.th)*w.w;l3.swing=null;startSwing(i,true);return true}const i=hoopTarget();if(i==null)return false;
   startSwing(i);return true;
@@ -2693,6 +2776,10 @@ function startSwing(i,keepV){const h=HOOPS3[i],dx=center()-h.x,dy=s.y-h.y,L=clam
   l3.swing={i,L,th,w:(vx*Math.cos(th)-vy*Math.sin(th))/L,t:0,upOff:false};l3.flyVx=0;l3.hang=null;l3.pull=null;burst(h.x,h.y,8,["#fff","#f4c84f"])}
 function letGoSwing(){const w=l3.swing;l3.swing=null;const vx=w.L*Math.cos(w.th)*w.w,vy=-w.L*Math.sin(w.th)*w.w;l3.flyVx=vx;s.vy=Math.min(vy,0)-260;s.ground=false;s.face=Math.sign(vx)||s.face}
 function updateHook3(dt){
+  if(l3.zip){const z=l3.zip,r=z.r;z.t+=dt;if(z.t<.25){s.x=z.x0;s.y=z.y0;s.vy=0;return true}
+    const k=Math.min(1,(z.t-.25)/.75),e=k*k*(3-2*k);s.x=z.x0+(r.landX-s.w/2-z.x0)*e;s.y=z.y0+(r.landY-s.h-z.y0)*e-Math.sin(k*Math.PI)*90;s.vy=0;s.ground=false;s.face=r.dir;
+    if(k>=1){l3.zip=null;s.y=r.landY-s.h;s.vy=0;s.ground=true;l3.safe={x:s.x,y:s.y}}return true}
+  if(l3.bridgeT>0&&!l3.bridgeDown){l3.bridgeT+=dt/1.3;s.vy=0;if(l3.bridgeT>=1){l3.bridgeDown=true;l3.bridgeT=0;shake=.4;burst(8550,G,22,["#c58a52","#fff","#ffb36b"])}return true}
   if(l3.swing){const w=l3.swing,h=HOOPS3[w.i];w.t+=dt;const dir=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);
     w.w+=(-(1450/w.L)*Math.sin(w.th)+dir*2.2*Math.cos(w.th))*dt;w.w*=1-dt*.15;w.th+=w.w*dt;w.th=clamp(w.th,-1.4,1.4);
     s.x=h.x+w.L*Math.sin(w.th)-s.w/2;s.y=h.y+w.L*Math.cos(w.th)-4;s.vy=0;s.ground=false;if(Math.abs(w.w)>.2)s.face=Math.sign(w.w*Math.cos(w.th))||s.face;
@@ -2729,6 +2816,7 @@ function updateL3(dt,oldFeet){
   if(s.ground&&s.plat&&!s.plat.mover)l3.safe={x:s.x,y:s.y};
   if(scene==="beach"){
     if(updateHook3(dt))return;
+    for(let i=0;i<DIGS.length;i++)if(l3.dig[i]===1&&Math.abs(center()-DIGS[i].x)<28&&s.y+s.h>G-40){dig(i);break}
     updateTide();
     if(s.y+s.h>G+34){const pit=center()>PIT3.x0&&center()<PIT3.x1;l3.flyVx=0;if(!pit)burst(center(),G+10,20,["#7cc6f2","#fff"]);s.x=l3.safe.x;s.y=l3.safe.y;s.vy=0;shake=.3;const real=hurtHP();
       if(health<=0){crumple();}else if(real)sayToast(pit?"Oof! Down into the pit. Sarah climbs back out, sandy. (-1 health)":"SPLASH! Sarah fishes herself out of the sea. (-1 health)")}
@@ -2746,16 +2834,45 @@ function updateL3(dt,oldFeet){
 }
 
 // ---- drawing ----
-const WC_BLOBS=[[100,120,70,"#e5577b"],[380,80,90,"#f4c84f"],[700,150,80,"#7cc6f2"],[1000,90,100,"#b98ad8"],[1250,160,70,"#5fb35a"]];
+const WC_BLOBS=[[100,120,70,"#ff7f6e"],[380,80,90,"#ffb36b"],[700,150,80,"#f46b8a"],[1000,90,100,"#b98ad8"],[1250,160,70,"#ff9f80"]];
+function drawCoral(x,y,c,sc=1){g.save();g.translate(x,y);g.scale(sc,sc);
+  cut(()=>{g.beginPath();g.moveTo(-6,0);g.lineTo(-4,-22);g.quadraticCurveTo(-20,-30,-18,-46);g.arc(-14,-46,4,Math.PI,0);g.quadraticCurveTo(-12,-32,-2,-28);g.lineTo(0,-50);g.arc(4,-50,4,Math.PI,0);g.lineTo(8,-30);g.quadraticCurveTo(18,-34,16,-44);g.arc(20,-44,4,Math.PI,0);g.quadraticCurveTo(24,-28,8,-18);g.lineTo(7,0);g.closePath()},c,{edge:4,shadow:false});
+  g.fillStyle="rgba(255,255,255,.45)";for(const [dx,dy] of[[-14,-40],[3,-44],[19,-38],[0,-14]]){circle(dx,dy,1.8);g.fill()}g.restore()}
+function drawCrate3(p){cut(()=>rr(p.x,p.y,p.w,p.h+10,4),l3.lit?"#f0b27a":"#d8c8b8",{edge:5});g.strokeStyle=l3.lit?"#b97a4a":"#a99a8c";g.lineWidth=2;g.beginPath();g.moveTo(p.x+6,p.y+4);g.lineTo(p.x+p.w-6,p.y+p.h+6);g.moveTo(p.x+p.w-6,p.y+4);g.lineTo(p.x+6,p.y+p.h+6);g.stroke();
+  g.save();g.globalAlpha=.5;g.fillStyle="#fff";g.beginPath();g.ellipse(p.x+p.w/2,Math.max(G+6,p.y+p.h+12),p.w/2+8,3,0,0,7);g.fill();g.restore()}
+function drawRing3(x,y){g.strokeStyle="#c9a23a";g.lineWidth=6;g.beginPath();g.arc(x,y,13,0,7);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.arc(x,y,16,0,7);g.stroke();g.beginPath();g.arc(x,y,10,0,7);g.stroke()}
+function drawPastSwings(){
+  if(camera+W<6500||camera>9000)return;
+  for(const [a,b] of SEA3)drawWater(a,b);
+  for(const [x,c] of CORALS)if(x>camera-60&&x<camera+W+60&&SEA3.some(([a,b])=>x>a&&x<b)){g.save();g.globalAlpha=.8;drawCoral(x,G+70,l3.lit?c:mixHex(c,"#a49d92",.6),.9);g.restore()}
+  for(const p of BEACH_SOLID)if(p.crate)drawCrate3(p);
+  // mooring post (near bank) and the ring on the far rock
+  cut(()=>rr(6735,G-110,14,110,3),"#8d5a36",{edge:4});drawRing3(6742,G-112);
+  cut(()=>{g.beginPath();g.moveTo(7270,G-60);g.lineTo(7276,G-122);g.lineTo(7292,G-122);g.lineTo(7300,G-60);g.closePath()},"#8f8aa0",{edge:4,shadow:false});drawRing3(7282,G-112);
+  // drawbridge
+  {const a=bridgeAngle(),[rx,ry]=bridgeRing();cut(()=>rr(8696,G-330,22,330,4),"#8d5a36",{edge:5});
+    g.strokeStyle="#6b6470";g.lineWidth=3;g.setLineDash([6,4]);g.beginPath();g.moveTo(8707,G-322);g.lineTo(rx,ry);g.stroke();g.setLineDash([]);
+    g.save();g.translate(BRIDGE3.x1,G+8);g.rotate(a);cut(()=>rr(0,-8,BRIDGE3.len,16,3),l3.lit?"#d89a64":"#c8b8a8",{edge:6});g.strokeStyle=l3.lit?"#a8714a":"#9a8c80";g.lineWidth=1.5;for(let k=20;k<BRIDGE3.len;k+=24){g.beginPath();g.moveTo(k,-7);g.lineTo(k,7);g.stroke()}g.restore();
+    drawRing3(rx,ry-(l3.bridgeDown?14:0))}
+  // a picture sign: someone hooks the ring on the far rock and flies across the water
+  {const x=PULL_SIGN,fy=G;cut(()=>rr(x-3,fy-62,6,62,2),"#a8714a");cut(()=>rr(x-40,fy-110,80,52,6),"#fff3d6",{edge:5});g.save();g.translate(x,fy-84);g.strokeStyle=INK;g.lineWidth=2;g.lineCap="round";
+    g.beginPath();circle(-26,-6,4);g.stroke();g.beginPath();g.moveTo(-26,-2);g.lineTo(-26,10);g.moveTo(-26,2);g.lineTo(-18,-4);g.stroke();g.strokeStyle="#3b8fd6";g.lineWidth=1.5;g.setLineDash([3,3]);g.beginPath();g.moveTo(-18,-4);g.lineTo(20,-8);g.stroke();g.setLineDash([]);
+    g.strokeStyle="#c9a23a";g.lineWidth=3;g.beginPath();g.arc(22,-8,4,0,7);g.stroke();g.fillStyle="#8f8aa0";g.beginPath();g.moveTo(14,16);g.lineTo(18,0);g.lineTo(30,0);g.lineTo(34,16);g.fill();
+    g.strokeStyle="#e5577b";g.lineWidth=2;g.beginPath();g.moveTo(-10,-16);g.lineTo(8,-18);g.lineTo(3,-22);g.moveTo(8,-18);g.lineTo(3,-14);g.stroke();
+    g.strokeStyle="#3b8fd6";g.beginPath();g.moveTo(-34,18);g.quadraticCurveTo(-20,13,-6,18);g.quadraticCurveTo(4,22,12,18);g.stroke();g.restore()}
+  const z=l3.zip||(l3.bridgeT>0?{r:{x:bridgeRing()[0],y:bridgeRing()[1]},t:1}:null);
+  if(z){const [tx,ty]=rodTip(),k=Math.min(1,z.t/.25),ex=tx+(z.r.x-tx)*k,ey=ty+(z.r.y-ty)*k;g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=1.8;g.beginPath();g.moveTo(tx,ty);g.lineTo(ex,ey);g.stroke()}
+}
 function drawSand(x0,x1){const a=Math.max(x0,camera-20),b=Math.min(x1,camera+W+20);if(b<=a)return;
-  g.fillStyle=l3.lit?"#f3d79f":"#e9d8b8";g.fillRect(a,G,b-a,H-G);
-  g.fillStyle=l3.lit?"#e6c27f":"#d9c6a3";for(let x=Math.floor(a/50)*50;x<b;x+=50){if(x<a)continue;g.fillRect(x+10,G+40+(x/50%3)*20,14,4);g.fillRect(x+30,G+80,10,4)}
+  g.fillStyle=l3.lit?"#f8cfae":"#e6d8cc";g.fillRect(a,G,b-a,H-G);
+  g.fillStyle=l3.lit?"#eeb38f":"#d6c6b8";for(let x=Math.floor(a/50)*50;x<b;x+=50){if(x<a)continue;g.fillRect(x+10,G+40+(x/50%3)*20,14,4);g.fillRect(x+30,G+80,10,4)}
   g.fillStyle="#fff";g.beginPath();g.moveTo(a,G+6);for(let x=a;x<=b;x+=24)g.lineTo(x,G-3+Math.sin(x*.05)*2);g.lineTo(b,G+6);g.fill();
   g.strokeStyle=INK;g.lineWidth=2;g.beginPath();for(let x=a;x<=b;x+=24)g.lineTo(x,G+Math.sin(x*.05)*2);g.stroke()}
-function drawWater(x0,x1){const gr=g.createLinearGradient(0,G,0,H);gr.addColorStop(0,l3.lit?"#5fb7e8":"#8eb6cf");gr.addColorStop(1,l3.lit?"#2f7fc8":"#6a8aa6");g.fillStyle=gr;g.fillRect(x0,G+4,x1-x0,H-G);
+function drawWater(x0,x1){const gr=g.createLinearGradient(0,G,0,H);gr.addColorStop(0,l3.lit?"#4fa0d8":"#97adbf");gr.addColorStop(1,l3.lit?"#3a5fae":"#73879f");g.fillStyle=gr;g.fillRect(x0,G+4,x1-x0,H-G);
   g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=2;for(let i=0;i<14;i++){const x=x0+20+i*62+Math.sin(time+i)*10;if(x>x1-30)break;g.beginPath();g.moveTo(x,G+20+i%3*22);g.quadraticCurveTo(x+12,G+14+i%3*22,x+24,G+20+i%3*22);g.stroke()}
   g.strokeStyle=INK;g.lineWidth=2;g.beginPath();for(let x=x0;x<=x1;x+=16)g.lineTo(x,G+4+Math.sin(x*.08+time*2)*2.5);g.stroke()}
-function drawRock(p){cut(()=>{g.beginPath();g.moveTo(p.x-4,G+30);g.lineTo(p.x,p.y+6);g.quadraticCurveTo(p.x+p.w/2,p.y-6,p.x+p.w,p.y+6);g.lineTo(p.x+p.w+4,G+30);g.closePath()},"#8f8aa0",{edge:6});g.fillStyle="rgba(255,255,255,.25)";g.fillRect(p.x+10,p.y+4,p.w-20,4)}
+function drawRock(p){cut(()=>{g.beginPath();g.moveTo(p.x-4,G+30);g.lineTo(p.x,p.y+6);g.quadraticCurveTo(p.x+p.w/2,p.y-6,p.x+p.w,p.y+6);g.lineTo(p.x+p.w+4,G+30);g.closePath()},l3.lit?"#a08aa6":"#8f8aa0",{edge:6});g.fillStyle="rgba(255,255,255,.25)";g.fillRect(p.x+10,p.y+4,p.w-20,4);
+  if(p.big||p.w>80){drawCoral(p.x+p.w-14,p.y+10,l3.lit?"#ff7f6e":"#bdb0aa",.45)}}
 function drawWreck(){
   const x=WRECK.x,y=WRECK.y;
   cut(()=>{g.beginPath();g.moveTo(x-20,y+4);g.lineTo(x+WRECK.w+30,y-14);g.lineTo(x+WRECK.w-10,G+60);g.lineTo(x+20,G+60);g.closePath()},"#8d5a36",{edge:8});
@@ -2785,9 +2902,10 @@ function drawLighthouseOutside(){
   if(lit){g.save();g.globalAlpha=.25+Math.sin(time*2)*.1;g.fillStyle="#fffbe0";g.beginPath();const a=Math.sin(time*.8)*.5;g.moveTo(x,-5);g.lineTo(x-700,-140+a*200);g.lineTo(x-700,60+a*200);g.closePath();g.fill();g.restore()}
   cut(()=>rr(x-26,G-80,52,70,22),"#8d5a36",{edge:6});g.fillStyle="#f4c84f";circle(x+14,G-44,3);g.fill();
 }
-function drawDigMarks(){DIGS.forEach((d,i)=>{if(l3.dig[i]===1){g.save();g.strokeStyle="#e5577b";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(d.x-12,G-6);g.lineTo(d.x+12,G+10);g.moveTo(d.x+12,G-6);g.lineTo(d.x-12,G+10);g.stroke();
-  g.globalAlpha=.5+Math.sin(time*5+i)*.4;g.fillStyle="#fff6a8";star(d.x+16,G-20,6,2.4);g.fill();g.restore()}
-  else if(l3.dig[i]===2){g.fillStyle="rgba(140,100,50,.35)";g.beginPath();g.ellipse(d.x,G+6,22,6,0,0,7);g.fill()}})}
+function drawDigMarks(){DIGS.forEach((d,i)=>{if(l3.dig[i]!==1)return;const bob=Math.sin(time*3+i)*2;
+  g.save();g.globalAlpha=.35;g.fillStyle="#fff";g.beginPath();g.ellipse(d.x,G+2,18,4,0,0,7);g.fill();g.restore();
+  if(d.coins){for(let k=0;k<3;k++)drawCoin(d.x-10+k*10,G-10-(k%2)*6+bob,7)}else drawIcon(d.item,d.x,G-16+bob,d.item==="Heart Necklace"?.62:.5);
+  g.save();g.globalAlpha=.5+Math.sin(time*5+i)*.4;g.fillStyle="#fff6a8";star(d.x+16,G-30,5,2);g.fill();g.restore()})}
 function drawFoe(f){
   if(!f.alive){if(f.flat<1){const y=f.type==="gull"?f.y+18:f.base+2;sprite(f.x,y,50,40,f.type==="crab"?()=>drawCrabBody(false):f.type==="gull"?()=>drawGullBody(0):f.type==="hermit"?()=>drawHermitBody(false):drawSmudgeBody,{sy:Math.max(.05,.2-f.flat*.2),sx:1.4,alpha:1-f.flat})}return}
   if(f.type==="gull"){const flap=Math.sin(f.t*(f.mode==="swoop"?6:12));sprite(f.x,f.y+18,56,40,()=>drawGullBody(flap),{sx:f.dir>0?1:-1});
@@ -2800,16 +2918,20 @@ function drawFoe(f){
   else sprite(f.x,f.base+2,46,36,drawSmudgeBody,{sx:f.dir>0?-1:1,sy:1+Math.sin(f.t*10)*.06});
 }
 function drawBeach(){
-  const lit=l3.lit;sky(lit?"#8fd3f0":"#b9c7e6",lit?"#fde8d0":"#e8e2f2");
-  g.save();g.translate(820,90);g.rotate(time*.15);g.fillStyle=lit?"#ffe48f":"#e8e2c8";for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(-8,-40);g.lineTo(0,-58);g.lineTo(8,-40);g.fill()}g.restore();
-  cut(()=>{g.beginPath();g.arc(820,90,36,0,7)},lit?"#ffd65c":"#e3dcc0",{edge:8});
+  const lit=l3.lit;{const gr=g.createLinearGradient(0,0,0,G);gr.addColorStop(0,lit?"#f58a7a":"#c9b3b8");gr.addColorStop(.55,lit?"#ffb38a":"#ddcdc8");gr.addColorStop(1,lit?"#ffe1b8":"#ece3dc");g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  g.save();g.globalAlpha=lit?.55:.3;g.fillStyle=lit?"#ffd0a8":"#efe6e2";for(const [cx,cy,cw] of[[140,70,180],[520,120,240],[900,60,160]]){const px=((cx-camera*.06)%1300+1300)%1300-200;g.beginPath();g.ellipse(px,cy,cw/2,12,0,0,7);g.fill();g.beginPath();g.ellipse(px+cw*.2,cy-9,cw/3,10,0,0,7);g.fill()}g.restore();
+  g.save();g.translate(760,262);g.rotate(time*.12);g.fillStyle=lit?"#ffcf6b":"#e8ddc8";for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(-9,-50);g.lineTo(0,-70);g.lineTo(9,-50);g.fill()}g.restore();
+  cut(()=>{g.beginPath();g.arc(760,262,44,0,7)},lit?"#ff9b54":"#e3d6c4",{edge:8});
   g.save();for(const [x,y,r,c] of WC_BLOBS){const px=((x-camera*.12)%1500+1500)%1500-200;g.globalAlpha=lit?.22:.12;g.fillStyle=c;circle(px,y,r);g.fill();circle(px+r*.6,y+r*.3,r*.6);g.fill()}g.restore();
-  const hz=300;const sg=g.createLinearGradient(0,hz,0,G);sg.addColorStop(0,lit?"#4fa3dc":"#9fb4c8");sg.addColorStop(1,lit?"#9fd8ee":"#c8d3dc");g.fillStyle=sg;g.fillRect(0,hz,W,G-hz+10);
+  const hz=300;const sg=g.createLinearGradient(0,hz,0,G);sg.addColorStop(0,lit?"#f2a386":"#c4b6b6");sg.addColorStop(.45,lit?"#8e8fc4":"#b3b6c2");sg.addColorStop(1,lit?"#4f88c6":"#a9b6c4");g.fillStyle=sg;g.fillRect(0,hz,W,G-hz+10);
+  if(lit){g.save();g.globalAlpha=.55;g.fillStyle="#ffd08a";for(let i=0;i<7;i++){const yy=hz+8+i*16,ww=70-i*6+Math.sin(time*2+i)*8;g.fillRect(760-ww/2,yy,ww,4)}g.restore()}
   g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(0,hz);g.lineTo(W,hz);g.stroke();
   if(!lit){g.save();for(let i=0;i<9;i++){const x=((i*170-camera*.3)%1530+1530)%1530-60,y=hz+18+(i%3)*30;const c=["#e5577b","#f4c84f","#5fb35a","#b98ad8"][i%4];g.globalAlpha=.3;g.fillStyle=c;g.beginPath();g.ellipse(x+Math.sin(time*.6+i)*14,y,70+i%2*30,7,0,0,7);g.fill();g.beginPath();g.ellipse(x+40+Math.sin(time*.6+i)*14,y+8,40,5,0,0,7);g.fill()}g.restore()}
   g.save();g.translate(-camera,0);
   drawWater(WATER.x0,WATER.x1);drawSand(-50,WATER.x0);drawSand(WATER.x1,BEACH_W+60);
   {const a=Math.max(TIDE.x0,camera-20),b=Math.min(TIDE.x1,camera+W+20);if(b>a){g.fillStyle=l3.lit?"rgba(150,120,70,.25)":"rgba(120,110,100,.22)";g.fillRect(a,G+2,b-a,H-G);g.fillStyle="rgba(255,255,255,.5)";for(let x=Math.ceil(a/90)*90;x<b;x+=90){g.beginPath();g.ellipse(x,G+30+(x/90%2)*24,18,3,0,0,7);g.fill()}}}
+  drawPastSwings();
+  for(const [x,c] of CORALS)if(x>camera-60&&x<camera+W+60&&x>WATER.x0&&x<WATER.x1){g.save();g.globalAlpha=.8;drawCoral(x,G+70,l3.lit?c:mixHex(c,"#a49d92",.6),.9);g.restore()}
   for(const p of BEACH_SOLID)if(p.rock)drawRock(p);
   if(l3.dock){const k=l3.dockT??1,w=DOCK3.w*k;g.save();g.beginPath();g.rect(DOCK3.x-10,0,w+20,H);g.clip();for(let x=DOCK3.x+20;x<DOCK3.x+DOCK3.w;x+=80)cut(()=>rr(x,DOCK3.y+10,10,G+40-DOCK3.y,2),"#8d5a36",{edge:4,shadow:false});
     cut(()=>rr(DOCK3.x,DOCK3.y,DOCK3.w,14,3),"#c58a52",{edge:6});g.strokeStyle="#a8714a";g.lineWidth=1.5;for(let x=DOCK3.x+30;x<DOCK3.x+DOCK3.w;x+=30){g.beginPath();g.moveTo(x,DOCK3.y+2);g.lineTo(x,DOCK3.y+12);g.stroke()}g.restore()}
@@ -2830,13 +2952,16 @@ function drawBeach(){
   g.restore();
 }
 function drawLighthouse(){
-  const lit=l3.lit;sky("#8fd3f0","#e9f8f1");
+  const lit=l3.lit;sky(lit?"#ffb38a":"#d9cdcc",lit?"#ffeedd":"#efe9e6");
   g.save();g.translate(0,-camY);
   const top=DY+60;
   g.fillStyle=lit?"#f3e3c8":"#d6d2dc";g.fillRect(60,top,840,G-top+220);
   g.strokeStyle=lit?"#e2cba6":"#c3bdca";g.lineWidth=2;
   for(let y=G;y>top;y-=30){if(y<camY-40||y>camY+H+40)continue;g.beginPath();g.moveTo(60,y);g.lineTo(900,y);g.stroke();for(let x=60+((y/30)%2?0:40);x<900;x+=80){g.beginPath();g.moveTo(x,y);g.lineTo(x,y-30);g.stroke()}}
-  for(const wy of[150,-250,-650,-1050,-1450,-1850]){cut(()=>{g.beginPath();g.moveTo(450,wy+60);g.lineTo(450,wy);g.arc(480,wy,30,Math.PI,0);g.lineTo(510,wy+60);g.closePath()},lit?"#7cc6f2":"#aab7c4",{edge:6});g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(480,wy-30);g.lineTo(480,wy+60);g.moveTo(450,wy+20);g.lineTo(510,wy+20);g.stroke()}
+  for(let i=0;i<3;i++){const wy=WIN3[i],on=l3.wins[i],c=GEM_COL[l3.winOrder[i]];cut(()=>{g.beginPath();g.moveTo(450,wy+60);g.lineTo(450,wy);g.arc(480,wy,30,Math.PI,0);g.lineTo(510,wy+60);g.closePath()},on?c:"#a8a4ac",{edge:6});
+    if(on){g.save();g.globalAlpha=.25+.15*Math.sin(time*2+i);g.fillStyle=c;circle(480,wy+15,52);g.fill();g.restore()}else if(Math.sin(time*1.6+i*2)>.9){g.save();g.globalAlpha=.8;g.fillStyle="#fff6a8";star(498,wy-8,5,2);g.fill();g.restore()}
+    g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(480,wy-30);g.lineTo(480,wy+60);g.moveTo(450,wy+20);g.lineTo(510,wy+20);g.stroke()}
+  for(const wy of[-250,-1050,-1850]){cut(()=>{g.beginPath();g.moveTo(450,wy+60);g.lineTo(450,wy);g.arc(480,wy,30,Math.PI,0);g.lineTo(510,wy+60);g.closePath()},lit?"#7cc6f2":"#aab7c4",{edge:6});g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(480,wy-30);g.lineTo(480,wy+60);g.moveTo(450,wy+20);g.lineTo(510,wy+20);g.stroke()}
   g.fillStyle=lit?"#e5463f":"#8f8aa0";g.fillRect(0,top,90,G-top+220);g.fillRect(870,top,90,G-top+220);
   g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.moveTo(90,top);g.lineTo(90,G+220);g.moveTo(870,top);g.lineTo(870,G+220);g.stroke();
   g.fillStyle="#9b8f84";g.fillRect(60,G,840,220);g.strokeStyle=INK;g.beginPath();g.moveTo(90,G);g.lineTo(870,G);g.stroke();
@@ -2845,7 +2970,7 @@ function drawLighthouse(){
   cut(()=>{g.beginPath();g.moveTo(LAMP_X-80,DY);g.lineTo(LAMP_X-70,DY-150);g.lineTo(LAMP_X+70,DY-150);g.lineTo(LAMP_X+80,DY);g.closePath()},lit?"rgba(255,251,200,.9)":"rgba(200,205,215,.85)",{edge:6});
   cut(()=>{g.beginPath();g.moveTo(LAMP_X-90,DY-150);g.quadraticCurveTo(LAMP_X,DY-230,LAMP_X+90,DY-150);g.closePath()},lit?"#e5463f":"#8f8aa0",{edge:7});
   cut(()=>{g.beginPath();g.arc(LAMP_X,DY-80,34,0,7)},lit?"#fffbe0":"#b8b4c2",{edge:5});
-  ["#e5463f","#5fb35a","#3b8fd6"].forEach((c,i)=>{g.fillStyle=lit?c:"#8f8aa0";circle(LAMP_X-24+i*24,DY-34,7);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke()});
+  for(let i=0;i<3;i++){const c=lit?GEM_COL[l3.winOrder[i]]:l3.placed?GEM_COL[l3.placed[i]]:"#8f8aa0";g.fillStyle=c;circle(LAMP_X-24+i*24,DY-34,7);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke()}
   if(lit){g.save();g.globalAlpha=.5+Math.sin(time*3)*.08;const bg=g.createLinearGradient(0,DY-160,0,DY-1100);bg.addColorStop(0,"#fffbe0");bg.addColorStop(1,"rgba(255,251,224,0)");g.fillStyle=bg;g.beginPath();g.moveTo(LAMP_X-22,DY-150);g.lineTo(LAMP_X-90,DY-1100);g.lineTo(LAMP_X+90,DY-1100);g.lineTo(LAMP_X+22,DY-150);g.closePath();g.fill();g.restore()}
   if(lit){g.save();g.globalAlpha=.3;g.fillStyle="#fffbe0";const a=Math.sin(time*.8)*.5;g.beginPath();g.moveTo(LAMP_X,DY-80);g.lineTo(LAMP_X+900,DY-260+a*200);g.lineTo(LAMP_X+900,DY+60+a*200);g.closePath();g.fill();g.beginPath();g.moveTo(LAMP_X,DY-80);g.lineTo(LAMP_X-900,DY-260-a*200);g.lineTo(LAMP_X-900,DY+60-a*200);g.closePath();g.fill();g.restore()}
   drawBlotBack();
@@ -2942,15 +3067,15 @@ function drawShieldBubble(){if(shield<=0)return;g.save();g.globalAlpha=.35+Math.
 function objectiveL3(){
   if(l3.replay)return scene==="lighthouse"&&s.y<DY+200?"Step into the lighthouse beam to ride home.":"Replaying the Watercolor Coast. When you're ready, climb the lighthouse and step into the beam to ride home.";
   if(l3.lit)return"Level 1 complete! The lighthouse shines again.";
-  if(l3.bossDone)return has("Green Gem")?"Set the three gems in the lighthouse lamp (Space next to the lamp).":"The lamp needs the Green Gem! It's hidden in the lighthouse — on the left side, above the big landing. (Drop down through the gap on the left of the deck.)";
+  if(l3.bossDone)return has("Green Gem")?(l3.wins.every(Boolean)?"Set the gems in the lamp, bottom to top, in the order of the colored windows.":"Set the three gems in the lamp. The order matters. Were there gray windows on the way up?"):"The lamp needs the Green Gem! It's hidden in the lighthouse — on the left side, above the big landing. (Drop down through the gap on the left of the deck.)";
   if(l3.boss)return"Defeat The Blot! Jab its tentacles with Nib (Q) when they slam down, dodge the ink drops, and stomp its head when it peeks over the railing.";
   if(scene==="lighthouse")return"Climb to the top of the lighthouse — ride the moving platforms!"+(has("Green Gem")?"":" Keep an eye out for the Green Gem; it's somewhere hard to reach.");
-  if(has("Heart Necklace")&&has("Blue Gem"))return"You have the Red and Blue gems! Head past the shipwreck to the lighthouse.";
-  if(hasReel)return(has("Blue Gem")?"":"Fish the Blue Gem out of the sea: stand at the back of the shipwreck with Reel and press Space. ")+(has("Heart Necklace")?"":"Find the Red gem — use Dab (Q) to sniff out treasure buried in the sand.");
-  if(l3.marina)return"Equip Dab (E) and press Q to sniff out buried treasure, then dig with Space. Check out the shipwreck offshore — hop across the rocks.";
+  if(has("Heart Necklace")&&has("Blue Gem"))return center()>8060?"Hook the drawbridge's ring with Reel to pull it down.":center()>6300?"Reel hooks any ring. A ring across the water pulls you over.":"You have the Red and Blue gems! Head past the shipwreck to the lighthouse.";
+  if(hasReel)return(has("Blue Gem")?"":"Fish the Blue Gem out of the sea: stand at the back of the shipwreck with Reel and press Space. ")+(has("Heart Necklace")?"":"Find the Red gem: use Dab (Q) to bring hidden things in the sand back into view.");
+  if(l3.marina)return"Equip Dab (E) and press Q to bring hidden things in the sand back into view, then walk over them. Check out the shipwreck offshore — hop across the rocks.";
   return"Say hi to the hermit crab waving from the shell shack.";
 }
-function beatsL3(){return[["Meet Marina",l3.marina],["Dig up the Heart Necklace (Red gem)",l3.necklace],["Open the shipwreck's treasure chest",l3.reel],["Fish up the Blue Gem",l3.blue],["Enter the lighthouse",l3.inLH],["Find the Green Gem",l3.green],["Defeat The Blot",l3.bossDone],["Light the lighthouse",l3.lit]]}
+function beatsL3(){return[["Meet Marina",l3.marina],["Find the Heart Necklace (Red gem)",l3.necklace],["Open the shipwreck's treasure chest",l3.reel],["Fish up the Blue Gem",l3.blue],["Pull down the drawbridge",l3.bridgeDown],["Enter the lighthouse",l3.inLH],["Find the Green Gem",l3.green],["Color the three lighthouse windows",l3.wins.every(Boolean)],["Defeat The Blot",l3.bossDone],["Light the lighthouse",l3.lit]]}
 // ---- level 3 cheats ----
 function cheat3(){cheatBase();hasNib=true;l2.nibMet=true;l2.done=true;startLevel3();dlg.on=false;equipped="Nib"}
 function cheatBeach(x,y){dlg.on=false;scene="beach";s.x=x-s.w/2;s.y=(y??G)-s.h;s.vy=0;camY=0;camera=clamp(s.x-350,0,BEACH_W-W);l3.marina=true}
@@ -3163,7 +3288,7 @@ function drawCraft(){
 }
 // ---- saving ----
 const SAVE_KEY="sarah-fading-world-save-v1";
-const L3_KEEP=["marina","marinaTalk","traded","dig","reel","blue","fishN","gemAt","lastCatch","inLH","green","gemSeen","potion","bossDone","bossSeen","lit","dock","necklace","replay","tinkTip"];
+const L3_KEEP=["winOrder","wins","bridgeDown","lampTries","marina","marinaTalk","traded","dig","reel","blue","fishN","gemAt","lastCatch","inLH","green","gemSeen","potion","bossDone","bossSeen","lit","dock","necklace","replay","tinkTip"];
 let titleMenu=null;
 function gatherSave(){
   return{v:1,saved:Date.now(),level,scene:checkpointScene,x:checkpoint+s.w/2,feet:checkpointY!=null?checkpointY+s.h:G,
@@ -3232,6 +3357,9 @@ function shopInteract(){
 function shopDoorAt(id){const sh=SHOPS[id];return near(sh.door,30)?["Go inside",()=>enterShop(id)]:null}
 function drawShop(){const sh=SHOPS[shopId];if(!sh)return;
   wallpaper(sh.wall[0],sh.wall[1],sh.wall[2]);floorBlocks(sh.floor[0],sh.floor[1]);
+  {const rc=sh.trim;g.save();g.globalAlpha=.9;cut(()=>{g.beginPath();g.ellipse(W/2+40,G+26,250,22,0,0,7)},mixHex(rc,"#fffdf6",.35),{edge:5,shadow:false});g.strokeStyle=mixHex(rc,"#ffffff",.7);g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.ellipse(W/2+40,G+26,220,15,0,0,7);g.stroke();g.setLineDash([]);g.restore();
+   for(const px of[150,W-150]){g.strokeStyle="#8a6a4d";g.lineWidth=1.5;g.beginPath();g.moveTo(px,0);g.lineTo(px,44);g.stroke();cut(()=>{g.beginPath();g.moveTo(px-16,44);g.lineTo(px+16,44);g.lineTo(px+11,64);g.lineTo(px-11,64);g.closePath()},"#c8643c",{edge:3,shadow:false});
+     g.fillStyle="#5fb35a";for(let k=0;k<5;k++){g.beginPath();g.ellipse(px-14+k*7,66+Math.abs(2-k)*-3+k%2*8,4,9,(k-2)*.4,0,7);g.fill()}}}
   const dark=shopId==="arcade"||shopId==="alch",ink=dark?"#fff4d6":INK;
   // name banner along the top
   cut(()=>rr(W/2-140,70,280,38,12),sh.trim,{edge:7});g.fillStyle=dark?"#2b2540":"#fff";g.font="bold 22px "+FONT;g.textAlign="center";g.fillText(sh.name,W/2,97);g.textAlign="left";
@@ -3297,7 +3425,7 @@ Object.assign(LOOKS,{
 });
 Object.assign(NPC_X,{"Quill":QUILL_X,"Polly":POLLY_X,"Mr. Tally":TALLY_X});
 SCENE_NPCS.under=Object.assign(SCENE_NPCS.under||{},{"Mr. Pocket":POCKET_X,"Pixel":PIXEL_X,"Madame Fizz":FIZZ_X});
-Object.assign(speakerColor,{"Quill":"#2f6f6a","Polly":"#5fb35a","Mr. Pocket":"#8a6a4d","Pixel":"#3b8fd6","Madame Fizz":"#6b4fa0","Professor Monochrome":"#6b6b6b"});
+Object.assign(speakerColor,{"Quill":"#2f6f6a","Polly":"#5fb35a","Mr. Pocket":"#8a6a4d","Pixel":"#3b8fd6","Madame Fizz":"#6b4fa0"});
 const onF2=()=>s.ground&&Math.abs(s.y+s.h-FLOOR2.y)<3;
 
 function finishL2State(){Object.assign(l2,{intro:true,registered:true,festReg:true,chaseDone:true,catFreed:true,catState:"judge",catWalk:1,walk:1,spikeDown:true,results:true,curtain:1,finale:true,fightDone:true,mapleDone:true,mapleTalked:true,dogGone:true,dogUsed:true,on2F:true,nibMet:true,trail:true,done:true,drain:0,w1:true,w2:true,pendRes:false});if(!(l2.tearT>0))l2.tearT=1;fsm=[];hasNib=true}
@@ -3314,46 +3442,46 @@ function returnHome(){
     ["Gus","And now that the festival's done, some of the shops have opened back up. The pet store, the new general store by the entrance, and the shops down in Undertown. Chef Crumb and Inka kept their booths open too. Everyone else is on vacation."],
     ["Gus","Oh, and is that a new fishing pole? Take it down to the lake! Those fish have been bored all festival."],
     ["Sarah","We made it! The coast is colorful again, and we're… home."],
-    ["Narrator","Mrs. Maple comes hurrying over, waving."],
     ["Mrs. Maple","Sarah! You're back! And you smell like the seaside."],
-    ["Mrs. Maple","I have a little favor to ask, whenever you're ready. Inka's art store ran clean out of clay during the festival, and she has a big order waiting at the Clay Store."],
-    ["Mrs. Maple","The Clay Store is through the second door, up on the walkway. The order's already paid for. You only need to pick up the delivery."],
-    ["Sarah","A clay pickup? Easy! I'll be back before you know it."],
-    ["Mrs. Maple","No rush, dear. Enjoy town first! Gus's elevator will take you up to the walkway when you're ready."]
+    ["Mrs. Maple","Look around, dear. The town's still a little faded. Every door you finish helps, and so does leaving a little of yourself around town."],
+    ["Mrs. Maple","The orange door is next. And a small favor while you're over there: Inka ran out of clay, and her order is waiting at the Clay Store on the other side. Already paid for."],
+    ["Sarah","Orange door, clay pickup. Got it!"],
+    ["Mrs. Maple","No rush, dear. Enjoy town first! Gus's elevator will take you up when you're ready."]
   ],()=>{l2.clayErrand=true;chapterCard={t:0,title:"Level 0",sub:"Back in Town"}});
 }
 function hubInteract(){
   if(onF2()){
     if(near(1050,40))return["Ride the elevator down",()=>{l2.hubStep=Math.max(l2.hubStep,1);goScene("festival",1050,G-s.h);camY=0;sayToast("Ding! Ground floor.")}];
     if(near(DOOR_X,44))return["Go back to the Watercolor Coast",()=>startLevel3(true)];
-    if(near(DOOR2_X,44))return l2.clayErrand?["Go through the second door",startLevel4]:["Try the second door",()=>start([["Narrator","The second door is unlocked now that the Watercolor Coast is restored. Its handle is cool and a little dusty."],["Dab","Mrs. Maple said she had a favor to ask. Let's find her before we go anywhere!"]])];
+    if(near(DOOR2_X,44))return l2.clayErrand?["Go through the orange door",startLevel4]:["Try the orange door",()=>start([["Dab","Mrs. Maple was waving at us downstairs. Let's say hi before we go!"]])];
     for(let i=2;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
     return null;
   }
   if(!onFloor())return null;const T=(l,f)=>[l,f,true];
   if(center()>1030&&near(1050,26))return["Ride the elevator up",()=>{goScene("festival",1050,FLOOR2.y-s.h);camY=clamp(s.y-150,FLOOR2.y-250,0);sayToast("Ding! Second floor.")}];
   if(near(l2.maple,30))return T("Talk to Mrs. Maple",hubMaple);
+  if(near(MUG_STAND_X,40)&&!(l2.town&&l2.town.mug))return has("Handmade Mug")?["Put your mug on the stand",placeMug]:["Look at the empty stand",()=>sayToast("An empty little stand. Something mug-shaped goes on the shelf.")];
   if(near(QUILL_X,30))return T("Talk to Quill",quill);
   {const d=shopDoorAt("pet")||shopDoorAt("odds");if(d)return d}
   if(near(HUB_CAT_X,34))return T("Greet Mr. Biscuits",()=>sayToast("Mr. Biscuits is sunning himself outside the pet store. He gives you one slow blink. In cat, that's a five-star review."));
   return null;
 }
 function hubMaple(){
-  if(!l2.clayErrand){l2.clayErrand=true;start([["Mrs. Maple","Sarah! Could you pick up a delivery for me? Inka's clay order is waiting at the Clay Store, through the second door. It's already paid for."]]);return}
-  const l=["The Clay Store is through the second door, dear. Already paid for!","No rush, dear. Inka can wait a little. Clay doesn't go anywhere.","Every page you bring back makes the world a little brighter, dear."];start([["Mrs. Maple",l[(l2.mapleTalk=(l2.mapleTalk||0)+1)%3]]]);
+  if(!l2.clayErrand){l2.clayErrand=true;start([["Mrs. Maple","The orange door is next, dear. And if you pass the Clay Store over there, Inka's order is waiting. Already paid for."]]);return}
+  const l=["The orange door is up on the walkway, dear.","No rush, dear. Inka can wait a little. Clay doesn't go anywhere.","Every door you finish makes the town a little brighter, dear."];start([["Mrs. Maple",l[(l2.mapleTalk=(l2.mapleTalk||0)+1)%3]]]);
 }
 function quill(){
   if(l2.hubStep<2){start([["Quill","Shhh. …Sorry. Habit. The library's closed for the festival, but I'm guarding something important. Come back later."]]);return}
   if(l2.hubStep>=3){start([["Quill","Want another look at the Great Sketchbook?",["Yes, please","No thanks"],k=>{if(k===0)book={t:0}}]]);return}
   start([
     ["Quill","So YOU'RE the one who stitched the coast back in. Mrs. Maple sent word."],
-    ["Quill","Behold: the Great Sketchbook. Every page of our world is in here. Or was."]
+    ["Quill","Behold: the Great Sketchbook. Every page of our world, drawn by the designer. Since this morning, they've all been fading."]
   ],()=>{book={t:0,first:true}});
 }
 function closeBook(){const first=book&&book.first;book=null;
   if(first){l2.hubStep=3;start([
-    ["Quill","One page back. Five still missing. Every one of them is a door up on the walkway."],
-    ["Dab","And the second door is unlocked now! I can feel it from here."],
+    ["Quill","One page back in color. Five still fading. Every one of them is a door up on the walkway."],
+    ["Dab","And the orange door is open now! I can feel it from here."],
     ["Quill","In the meantime, the town could use some help. The pet store's open again, and the shops downstairs too."]
   ],()=>{l2.door2=true})}}
 function polly(){
@@ -3387,10 +3515,9 @@ function pocket(){
     ["Mr. Pocket","Lost & Found, open for business! Lost something? Found something? Lost something you found?"],
     ["Mr. Pocket","Wait. You've got paint on your shoes and sand in your pockets. You came back through a page door, didn't you?"],
     ["Mr. Pocket","Someone left this here years and years ago. The note says: \"For whoever comes back through a page door.\""],
-    ["Narrator","It's an old sketch: a young woman with paint on her nose, a lanky young man in a beret, and a tiny paintbrush with a face. On the back: \"The Three of Us.\""],
-    ["Dab","That's me! And your Grandma! And… Monty. Before he went gray."],
-    ["Sarah","They look so happy."],
-    ["Dab","They were."]
+    ["Dab","That's the very first plan of the town! There's the fountain… and there's me, in the corner!"],
+    ["Sarah","The designer drew you in?"],
+    ["Dab","Every good plan needs a brush."]
   ],()=>sayToast("Got the Old Sketch!"));return}
   const l=["Still haven't found the owner of one left sock. Or the other left sock.","If you lose anything on those pages, I'll keep an eye out. That's my whole job. Eyes. Out."];start([["Mr. Pocket",l[(l2.pTalk=(l2.pTalk||0)+1)%2]]]);
 }
@@ -3433,7 +3560,7 @@ function drawBook(){const k=Math.min(1,book.t*3);g.fillStyle=`rgba(43,37,64,${.5
       g.fillStyle="#ffd65c";circle(sx+80,sy+20,10);g.fill();g.fillStyle="#fffdf6";g.fillRect(sx+22,sy+30,12,50);g.fillStyle="#e5463f";g.fillRect(sx+22,sy+40,12,8);g.fillRect(sx+22,sy+60,12,8);g.fillStyle="#fff6a8";g.fillRect(sx+20,sy+22,16,10);g.restore();
       g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(sx,sy,104,110);g.fillStyle=INK;g.font="bold 11px "+FONT;g.fillText("The Watercolor Coast",sx+52,sy+128)}
     else{g.save();g.setLineDash([6,6]);g.strokeStyle="#b8ab92";g.lineWidth=2;g.beginPath();g.moveTo(sx,sy);for(let y=0;y<=110;y+=10)g.lineTo(sx+(y/10%2?6:0),sy+y);g.lineTo(sx+104,sy+110);g.lineTo(sx+104,sy);g.closePath();g.stroke();g.restore();
-      g.fillStyle="#b8ab92";g.font="bold 34px "+FONT;g.fillText("?",sx+52,sy+68);g.font="italic 11px "+FONT;g.fillText("torn out",sx+52,sy+128)}});
+      g.fillStyle="#b8ab92";g.font="bold 34px "+FONT;g.fillText("?",sx+52,sy+68);g.font="italic 11px "+FONT;g.fillText("fading",sx+52,sy+128)}});
   g.fillStyle=INK;g.font="bold 16px "+FONT;g.fillText("1 of 6 pages restored",185,-150);
   if(book.t>.6){g.globalAlpha=.6+Math.sin(time*5)*.3;g.fillStyle="#7a7088";g.font="bold 13px "+FONT;g.fillText("Press Space to close",185,168)}
   g.restore();g.textAlign="left"}
@@ -3444,12 +3571,16 @@ function drawHubFestival(){
   // a sign hung on the Level 1 door
   const fy=FLOOR2.y;g.save();g.translate(DOOR_X,fy-78);g.rotate(Math.sin(time*1.4)*.04);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(-14,-14);g.lineTo(0,-26);g.lineTo(14,-14);g.stroke();
   cut(()=>rr(-30,-14,60,30,4),"#fff3d6",{edge:4,shadow:false});g.fillStyle="#2f9a4a";g.font="bold 11px "+FONT;g.textAlign="center";g.fillText("✓ LEVEL 1",0,5);g.restore();g.textAlign="left";
+  if(l2.orangeDone){g.save();g.translate(DOOR2_X,fy-78);g.rotate(Math.sin(time*1.4+1)*.04);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(-14,-14);g.lineTo(0,-26);g.lineTo(14,-14);g.stroke();cut(()=>rr(-30,-14,60,30,4),"#fff3d6",{edge:4,shadow:false});g.fillStyle="#2f9a4a";g.font="bold 11px "+FONT;g.textAlign="center";g.fillText("✓ LEVEL 2",0,5);g.restore();g.textAlign="left"}
 }
 function drawHubUnder(){}
 function objectiveHub(){
   if(l2.hubStep===0)return"Take Gus's elevator down. It's at the far left end of the second floor.";
   if(!l2.clayErrand)return"Talk to Mrs. Maple.";
-  return"Pick up Mrs. Maple's clay order: ride Gus's elevator up to the walkway and go through the second door.";
+  if(has("Fishing License")&&!(l2.town&&l2.town.license))return"Your Fishing License has a little picture on it. Where have you seen that dock?";
+  if(has("Handmade Mug")&&!(l2.town&&l2.town.mug))return"Your mug has a little picture stamped on the bottom. Where have you seen that stand?";
+  if(l2.orangeDone)return"Two doors done. The yellow door opens in a later chapter. Explore town until then!";
+  return"Ride Gus's elevator up to the walkway and go through the orange door. Pick up Inka's clay order while you're there.";
 }
 function beatsHub(){return[["Come home from Level 1",true],["Get Mrs. Maple's clay errand",!!l2.clayErrand],["See the Great Sketchbook (optional)",l2.hubStep>=3],["Bring Waffles some dog food (optional)",!!l2.wafflesFed],["Visit the Lost & Found (optional)",!!l2.sketchGot]]}
 // play the real return-home scene after Chapter 1 (Gus + Mrs. Maple), for testing
@@ -3510,11 +3641,18 @@ const CL_SPAWN=[{x:3390,dir:1,zone:[3250,5160],every:2.3,speed:520},{x:9630,dir:
 // teacup and teapot monsters: [kind, x, min, max, base]. First hit cracks them, the second breaks them.
 const CL_WARES=[["cup",2200,2150,2290,G],["cup",3150,3070,3240,G],["cup",5350,5260,5430,G+220],["cup",7100,7020,7180,G],["cup",8250,8170,8400,G-300]];
 const GANG_X=[9960,10060,10160];
+const POT_SLOTS=[400,470,540],POT_KINDS=[{col:"#c8643c",shape:"vase"},{col:"#5aa9e6",shape:"round"},{col:"#f4c84f",shape:"jug"}];
+function drawPuzzlePot(kind,x,base,sc=1,gray=false){const k=POT_KINDS[kind],c=gray?"#b8b2aa":k.col;g.save();g.translate(x,base);g.scale(sc,sc);
+  if(k.shape==="vase")cut(()=>{g.beginPath();g.moveTo(-8,0);g.quadraticCurveTo(-18,-20,-7,-34);g.lineTo(-6,-44);g.lineTo(6,-44);g.lineTo(7,-34);g.quadraticCurveTo(18,-20,8,0);g.closePath()},c,{edge:3,shadow:false});
+  else if(k.shape==="round")cut(()=>{g.beginPath();g.moveTo(-9,0);g.quadraticCurveTo(-22,-14,-10,-26);g.lineTo(10,-26);g.quadraticCurveTo(22,-14,9,0);g.closePath()},c,{edge:3,shadow:false});
+  else{cut(()=>{g.beginPath();g.moveTo(-10,0);g.lineTo(-12,-28);g.quadraticCurveTo(0,-36,12,-28);g.lineTo(10,0);g.closePath()},c,{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(13,-15,7,-1.3,1.3);g.stroke()}
+  g.fillStyle="rgba(255,255,255,.35)";g.fillRect(-4,-20,3,10);g.restore()}
+function potsMatch(){return l4.potNow&&l4.potGoal&&l4.potNow.every((v,i)=>v===l4.potGoal[i])}
 const NOOK_STAIRS=[{x:500,y:G-75,w:74},{x:590,y:G-150,w:74},{x:680,y:G-225,w:74}],NOOK_LEDGE={x:790,y:G-300,w:150},NOOK_CHEST=880;
-const CL_KEEP=["started","sign","lchest","peek","villager","crossed","nook","nookStairs","nchest","hooked","ferried","ferry","stairs","order","monty","doorGone","done","keeperOut","fishN","lastCatch","pots","coins","dead","tipTip","rumbled","flipTip","inStore","cp","wdead","gang"];
+const CL_KEEP=["potGoal","potNow","potPic","started","sign","lchest","peek","villager","crossed","nook","nookStairs","nchest","hooked","ferried","ferry","stairs","order","monty","doorGone","done","keeperOut","fishN","lastCatch","pots","coins","dead","tipTip","rumbled","flipTip","inStore","cp","wdead","gang"];
 let l4={};
 function resetL4(){
-  l4={started:false,sign:false,lchest:false,peek:false,villager:0,crossed:false,nook:false,nookStairs:false,nchest:false,hooked:false,ferried:false,ferry:1,ferryGo:null,hookT:0,
+  l4={potGoal:[2,0,1],potNow:[0,1,2],potPic:false,started:false,sign:false,lchest:false,peek:false,villager:0,crossed:false,nook:false,nookStairs:false,nchest:false,hooked:false,ferried:false,ferry:1,ferryGo:null,hookT:0,
     stairs:false,order:false,monty:0,doorGone:false,done:false,keeperOut:false,fishN:0,lastCatch:"Canal Minnow",pots:CL_POTS.map(()=>false),coins:CL_COINS.map(()=>false),dead:CL_FOES.map(()=>false),
     tipTip:false,rumbled:[false,false],flipTip:false,inStore:false,cp:-1,wdead:CL_WARES.map(()=>false),gang:null,balls:[],sp:CL_SPAWN.map(()=>1.2),tips:new Map(),cracks:new Map(),pull:null,tearK:0,safe:{x:CL_START,y:G-s.h},fer:{x:FERRY.b,y:FERRY.y,w:FERRY.w,h:14,mover:1,ferry:1,px:FERRY.b,py:FERRY.y}};
   buildFoes4();
@@ -3534,13 +3672,14 @@ CREATURES.push({name:"Clay Creature",xp:2,where:"Wandering the pottery village (
 CREATURES.push({name:"Teacup Monster",xp:1,where:"Hopping around the pottery village (Level 2-1)",tip:"Two hits: the first cracks it, the second breaks it. Stomp it or jab it with Nib.",draw:()=>sprite(0,0,52,42,()=>drawCupBody(0),{shadow:false})},
   {name:"Teapot Monster",xp:2,where:"Stomping around the pottery village (Level 2-1)",tip:"Two hits: the first cracks it, the second breaks it. The big one near the Clay Store takes five!",draw:()=>sprite(0,0,68,56,()=>drawPotBody(0),{shadow:false})});
 Object.assign(INFO,{
+  "Fishing License":["Signed by you! It's stamped with a little picture of a wooden dock on a lake, lily pads and all. It feels like it belongs somewhere.",null],
   "Clay Order":["Mrs. Maple's order from the Clay Store: a heavy, neatly wrapped parcel of fresh clay for Inka's art store. Already paid for.",null],
   "Canal Minnow":["A skinny little Canal Minnow from the pottery village canal. Mr. Tally pays 3 coins.","Admire"],
   "Reed Pike":["A long, pointy Reed Pike that hides in the canal reeds. Mr. Tally pays 7 coins.","Admire"],
   "Clay Carp":["A Clay Carp, the exact color of a flowerpot. It's been in this canal so long it matches. Mr. Tally pays 12 coins.","Admire"],
   "Rainbow Trout":["A RAINBOW TROUT. Rare! Every color at once, which Dab finds very inspiring. Mr. Tally pays 25 coins.","Admire"]
 });
-KEY_ITEMS.push("Clay Order");
+KEY_ITEMS.push("Clay Order","Fishing License");
 FISH.canal=[["Canal Minnow",55],["Reed Pike",26],["Clay Carp",15],["Rainbow Trout",4]];
 FISH_NAMES.push(...FISH.canal.map(f=>f[0]));
 Object.assign(SELL,{"Canal Minnow":3,"Reed Pike":7,"Clay Carp":12,"Rainbow Trout":25});
@@ -3821,6 +3960,8 @@ function clayInteract(){
 }
 function nookInteract(){
   if(!s.ground)return null;
+  if(!l4.nookStairs&&s.y+s.h>G-4){if(!l4.potNow)l4.potNow=[0,1,2];if(!l4.potGoal)l4.potGoal=[2,0,1];for(let i=0;i<3;i++)if(near(POT_SLOTS[i],30))return["Swap the pot",()=>{l4.potNow[i]=(l4.potNow[i]+1)%3;burst(POT_SLOTS[i],G-60,6,["#fff",POT_KINDS[l4.potNow[i]].col]);
+    if(potsMatch()){l4.nookStairs=true;for(const p of NOOK_STAIRS)burst(p.x+p.w/2,p.y,10,["#3bb6c4","#fff","#f4c84f"]);start([["Dab","Just like the picture! And look, a doodle staircase!"],["Dab","There's a chest up there. Climb!"]])}}]}
   if(near(90,50)&&s.y+s.h>G-4)return["Crawl out (Down)",leaveNook];
   if((!l4.nchest||!has("Soup Recipe"))&&near(NOOK_CHEST,40)&&Math.abs(s.y+s.h-NOOK_LEDGE.y)<4)return[l4.nchest?"Check the chest for a recipe":"Open the chest",()=>{
     const first=!l4.nchest;l4.nchest=true;if(first){coins+=10;addItem("Bait",3)}if(!has("Soup Recipe"))addItem("Soup Recipe");burst(NOOK_CHEST,NOOK_LEDGE.y-40,22,["#f4c84f","#fff","#c98a5a"]);
@@ -3828,7 +3969,7 @@ function nookInteract(){
   return null;
 }
 function dabClay(){
-  if(scene==="nook"){if(!l4.nookStairs&&center()<760){l4.nookStairs=true;for(const p of NOOK_STAIRS)burst(p.x+p.w/2,p.y,10,["#3bb6c4","#fff","#f4c84f"]);start([["Dab","A doodle staircase! Somebody drew a way up to that ledge and then forgot about it."],["Dab","There's a chest up there. Climb!"]]);return true}return false}
+  if(scene==="nook"){if(!l4.potPic&&!l4.nookStairs){l4.potPic=true;burst(527,G-250,24,["#c8643c","#5aa9e6","#f4c84f","#fff"]);start([["Dab","A picture of three pots on a little table. Somebody liked them just so."]]);return true}return false}
   if(!l4.sign&&Math.abs(center()-CL_SIGN)<340){l4.sign=true;burst(CL_SIGN,G-110,24,["#f4c84f","#e5577b","#7cc6f2","#fff"]);start([["Dab","Color incoming!"],["Sign","CLAY STORE →"],["Sarah","To the right it is."]]);return true}
   if(Math.abs(center()-CL_NOOK)<340){burst(CL_NOOK,floorAt(CL_NOOK)-8,14,["#ff8fb3","#fff","#f4c84f"]);
     start([["Dab","Look! Little pink footprints, going right under that shelter."],["Dab","Sarah, you could crouch down and crawl through there!"]]);return true}
@@ -3849,7 +3990,7 @@ function ferryRide(){if(!hasReel){sayToast("The other bank is a long way off. Yo
   equipped="Reel";l4.ferryGo=l4.ferry<.5?1:0;l4.pull=l4.ferryGo;l4.hookT=0;s.face=l4.ferryGo?1:-1;burst(HOOPS[l4.pull].x,HOOPS[l4.pull].y,8,["#fff","#f4c84f"])}
 function villager(){const n=l4.villager++;const asked=new Set();
   const OPTS=[["Where is the Clay Store?",[["Villager","All the way at the top of the hill. Just keep heading right and keep climbing. You can't miss it. Well, you can. But try not to."]]],
-    ["Seen anyone unusual today?",[["Villager","Funny you ask. A tall gray fellow in a gray top hat came through this morning. Bought a whole cart of clay and gray glaze."],["Dab","…A gray top hat?"]]],
+    ["Has anything strange happened today?",[["Villager","Funny you ask. The kilns up past the Clay Store went gray this morning. Gray smoke, gray glaze, gray everything."],["Dab","The fading. It's reached this page too."]]],
     ["Anything fun to find around here?",()=>l4.lchest?[["Villager","You found the chest out past the door already? Well, aren't you quick!"]]:[["Villager","Fun? Hmm. Don't tell anyone, but if you go left, past that door you came through, keep on going."],["Villager","There's a treasure out there that nobody ever bothers to walk to."]]],
     ["What are you drying?",[["Villager","Pots! Well, they'll be pots. Right now they're mostly hope."],["Villager","A Ball of Clay is 5 coins, or a finished Pot is 10. Pots hold liquid dishes like soup. You can reuse each pot five times before it wears out.",["Buy Ball of Clay (5 coins)","Buy Pot (10 coins)","No thanks"],i=>{
       if(i>1){menu(false);return}const item=i===0?"Ball of Clay":"Pot",price=i===0?5:10;
@@ -3871,7 +4012,7 @@ function clayKeeper(){
   if(l4.done||l4.order){start([["Shopkeeper","Would you like some clay or a pot for yourself?",["Buy clay or a pot","Just browsing (leave)"],i=>{if(i===0)claySupplies(()=>clayKeeper())}]]);return}
   const asked=new Set();
   const OPTS=[["What is the clay for?",[["Shopkeeper","Inka's art store goes through clay like nobody's business. Pots, bowls, little clay frogs. The frogs are very popular."]]],
-    ["Has anyone else been in today?",[["Shopkeeper","Just one other customer. A tall fellow, all in gray, with a gray top hat. Bought clay and every bottle of gray glaze I had to coat it with."],["Sarah","Only gray glaze?"],["Shopkeeper","Only gray. Not a single other color."]]],
+    ["Why are all your glazes gray?",[["Shopkeeper","You noticed! Every color I mix comes out gray today. Started this morning, the same time the kilns went gray."],["Sarah","Only gray?"],["Shopkeeper","Only gray. Not a single other color."]]],
     ["Do you make all of this yourself?",[["Shopkeeper","Every pot on these shelves. My hands haven't been clean since I was six."]]]];
   const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"Buy clay or a pot for myself","Collect the prepaid order","I'll come back later"];
     start([["Shopkeeper",first?"Ah, the town order! Already paid for. Anything you want to know while you're here?":"Anything else?",ch,k=>{if(k===left.length){claySupplies(()=>menu(false));return}if(k===left.length+1){wrap();return}if(k>left.length)return;asked.add(left[k][0]);start(left[k][1],()=>menu(false))}]])};
@@ -3891,16 +4032,11 @@ function montyTakesDoor(){
   if(scene!=="clay"||l4.monty>0||l4.doorGone||!l4.order)return;
   s.face=-1;l4.monty=1;l4.keeperOut=true;l4.inStore=false;camY=clamp(s.y-(G-s.h),-640,240);
   start([
-    ["Sarah","Wait. Is that… a top hat?"],
-    ["Narrator","Far below, at the landing where Sarah arrived…"],
-    ["Narrator","…a tall figure in a gray coat and a gray top hat is standing beside the return door."],
-    ["Sarah","HEY! That's our door!"],
-    ["Narrator","The stranger tips his hat up the hill toward her. Then he grips the edge of the door… and RRRIIIP. He tears it right out of the page."],
-    ["Narrator","He folds the door up like a letter, tucks it under his arm, and strolls off out of sight."],
-    ["Dab","He tore it out. That door was our way home!"],
+    ["Sarah","Wait. Look down at the landing. Our door!"],
+    ["Dab","It's fading! The page is going gray, and it's taking our door with it!"],
     ["Nib","So… we're stuck here?"],
-    ["Shopkeeper","That's the fellow who bought clay and all my gray glaze this morning! He went off that way, past the kilns."],
-    ["Sarah","Then that's where we're going. We're getting our door back."]
+    ["Shopkeeper","It started at the kilns this morning. Everything past them has been going gray."],
+    ["Sarah","Then the trial must be past the kilns. If we bring this page's color back, our door comes back too."]
   ],()=>{l4.monty=2;l4.doorGone=true;finishL4()});
 }
 function keeperOutside(){start([["Shopkeeper","He went off past the kilns, that way. To the right! Good luck, dear. And don't drop that clay."]])}
@@ -3909,9 +4045,9 @@ function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.last
 
 // ---- objective + hints ----
 function objectiveL4(){
-  if(l4.done)return"Follow the stranger past the kilns. The Chapter 2-2 door at the far right is a playable development draft.";
+  if(l4.done)return"Head past the kilns to finish the orange trial. The Chapter 2-2 door at the far right continues the level.";
   if(scene==="shop")return l4.order?"The order is in your pockets. Shop, save, or use the EXIT door whenever you're ready.":"Pick up Mrs. Maple's clay order from the Shopkeeper. You can shop or save before leaving.";
-  if(scene==="nook")return l4.nchest?"Crawl back out (far left) to the delivery road.":l4.nookStairs?"Climb the doodle staircase to the chest.":"Use Dab (Q) to look for a way up to that ledge.";
+  if(scene==="nook")return l4.nchest?"Crawl back out (far left) to the delivery road.":l4.nookStairs?"Climb the doodle staircase to the chest.":l4.potPic?"Set the pots on the low table to match the picture. Space swaps a pot.":"Use Dab (Q) to look around the nook.";
   if(l4.gang==="fight"||l4.gang==="fight2")return"Break up the teapot gang!";
   if(l4.order)return"See who's down by the door.";
   return"Pick up Mrs. Maple's clay order at the Clay Store.";
@@ -3975,8 +4111,9 @@ function drawFerry(){const f=l4.fer,x=f.x,y=f.y;
   if(l4.ferryGo!=null){let ex,ey;if(l4.pull!=null){ex=HOOPS[l4.pull].x;ey=HOOPS[l4.pull].y}else if(l4.hookT>0){ex=center()<x?x-14:x+f.w+14;ey=y+4}
     if(ex!=null){const [tx,ty]=rodTip();g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=1.8;g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo((tx+ex)/2,Math.min(ty,ey)-24,ex,ey);g.stroke()}}
 }
-function drawHoops(){for(const h of HOOPS){if(h.x<camera-60||h.x>camera+W+60)continue;const fy=G+220;
-  cut(()=>rr(h.x-5,h.y+12,10,fy-h.y-12,3),"#8d5a36",{edge:4});g.strokeStyle="#c9a23a";g.lineWidth=6;g.beginPath();g.arc(h.x,h.y,13,0,7);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.arc(h.x,h.y,16,0,7);g.stroke();g.beginPath();g.arc(h.x,h.y,10,0,7);g.stroke()}}
+function drawHoops(){for(const [hi,h] of HOOPS.entries()){if(h.x<camera-60||h.x>camera+W+60)continue;const fy=G+220;
+  if(hi===1){cut(()=>{g.beginPath();g.moveTo(h.x-46,fy+20);g.lineTo(h.x-38,h.y+30);g.quadraticCurveTo(h.x-20,h.y+6,h.x+4,h.y+8);g.quadraticCurveTo(h.x+34,h.y+14,h.x+44,h.y+40);g.lineTo(h.x+52,fy+20);g.closePath()},"#a99e94",{edge:6});g.fillStyle="rgba(255,255,255,.25)";g.fillRect(h.x-26,h.y+18,40,4);cut(()=>rr(h.x-4,h.y+8,8,10,2),"#6b6470",{edge:2,shadow:false})}
+  else cut(()=>rr(h.x-5,h.y+12,10,fy-h.y-12,3),"#8d5a36",{edge:4});g.strokeStyle="#c9a23a";g.lineWidth=6;g.beginPath();g.arc(h.x,h.y,13,0,7);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.arc(h.x,h.y,16,0,7);g.stroke();g.beginPath();g.arc(h.x,h.y,10,0,7);g.stroke()}}
 function drawPlat4(p){
   if(p.crack){const c=crackS(p);if(c.gone>0&&c.fy>700)return;const sh=c.gone>0?0:c.t>0?Math.sin(time*60)*2.2*c.t/.6:0;g.save();g.translate(sh,c.gone>0?c.fy:0);if(c.gone>0)g.globalAlpha=Math.max(0,1-c.fy/500);
     cut(()=>rr(p.x,p.y,p.w,14,4),p.plank?"#c58a52":"#e3a878",{edge:5});g.strokeStyle=p.plank?"#8d5a36":"#a8483a";g.lineWidth=1.6;g.beginPath();
@@ -4009,10 +4146,9 @@ function drawMontyInset(){
   const gr=g.createLinearGradient(0,cy-r,0,cy+r);gr.addColorStop(0,"#f7d9b8");gr.addColorStop(1,"#fdf1e0");g.fillStyle=gr;g.fillRect(cx-r,cy-r,r*2,r*2);
   g.fillStyle="#d9a27a";g.fillRect(cx-r,cy+50,r*2,r);g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(cx-r,cy+50);g.lineTo(cx+r,cy+50);g.stroke();
   for(let i=0;i<5;i++){g.strokeStyle="#c9a07a";g.lineWidth=3;g.beginPath();g.moveTo(cx-r+i*55,cy+50);g.lineTo(cx-r+i*55,cy+18);g.stroke()}g.beginPath();g.moveTo(cx-r,cy+20);g.lineTo(cx+r,cy+20);g.stroke();
-  const dx=cx-30;if(k<1){g.save();g.translate(dx,cy+50);g.rotate(-k*.5);g.scale(1-k*.6,1-k*.2);cut(()=>rr(-28,-110,56,110,6),"#2f2a4a",{edge:7});g.fillStyle="#0f0c1d";rr(-20,-102,40,102,4);g.fill();g.restore()}
-  else{g.save();g.strokeStyle="#fff";g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();for(let y=0;y<=110;y+=10)g.lineTo(dx-28+(y/10%2?5:0),cy+50-y);g.lineTo(dx+28,cy-60);for(let y=110;y>=0;y-=10)g.lineTo(dx+28-(y/10%2?5:0),cy+50-y);g.stroke();g.restore()}
-  drawProf(cx+34+k*30,cy+52,1.15);
-  if(k>0&&k<1){g.fillStyle="#fff";for(let i=0;i<6;i++){g.save();g.translate(dx+(Math.random()-.5)*60,cy-20+(Math.random()-.5)*90);g.rotate(Math.random()*3);g.fillRect(-4,-2,8,4);g.restore()}}
+  const dx=cx;g.save();g.globalAlpha=Math.max(0,1-k*.85);cut(()=>rr(dx-30,cy-62,60,112,6),mixHex("#f08a3c","#a49d92",Math.min(1,k*1.4)),{edge:7});g.fillStyle=mixHex("#2f2a4a","#c9c2b4",k);rr(dx-21,cy-54,42,104,4);g.fill();g.restore();
+  g.save();g.strokeStyle="rgba(90,84,96,.8)";g.lineWidth=2;g.setLineDash([5,4]);g.strokeRect(dx-30,cy-62,60,112);g.restore();
+  if(k>0&&k<1){g.fillStyle="#bdb6aa";for(let i=0;i<5;i++){const t=(time*.6+i*.2)%1;g.globalAlpha=1-t;circle(dx-24+i*12,cy-60-t*40,2.5);g.fill()}g.globalAlpha=1}
   g.restore();g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
   g.fillStyle=INK;g.font="bold 12px "+FONT;g.textAlign="center";cut(()=>rr(cx-70,cy+r-6,140,22,11),"#fffdf6",{edge:4,shadow:false});g.fillStyle=INK;g.fillText("far below…",cx,cy+r+9);g.textAlign="left";
 }
@@ -4030,7 +4166,7 @@ function drawClay(){
   for(let x=CL_MIN;x<640;x+=60){if(x<camera-80||x>camera+W+80)continue;cut(()=>rr(x+20,G-54,12,54,4),"#e8dcc8",{edge:4,shadow:false})}
   if(camera<700)cut(()=>rr(CL_MIN,G-64,1540,12,4),"#f3ead8",{edge:5});
   if(!l4.doorGone){const x=CL_DOOR;cut(()=>rr(x-38,G-150,76,150,8),"#2f2a4a",{edge:9});g.fillStyle="#0f0c1d";rr(x-28,G-140,56,140,5);g.fill();g.fillStyle="#f4c84f";for(let i=0;i<5;i++){g.globalAlpha=.5+Math.sin(time*3+i)*.4;star(x-18+(i*17)%40,G-120+i*22,3,1.2);g.fill()}g.globalAlpha=1;doorLabel(x,G-180,"TO TOWN","#3bb6c4")}
-  else{const x=CL_DOOR;g.save();g.strokeStyle="#fff";g.lineWidth=2.5;g.setLineDash([6,5]);g.beginPath();g.moveTo(x-38,G);for(let y=0;y<=150;y+=12)g.lineTo(x-38+(y/12%2?6:0),G-y);for(let y=150;y>=0;y-=12)g.lineTo(x+38-(y/12%2?6:0),G-y);g.stroke();g.restore();
+  else{const x=CL_DOOR;g.save();g.strokeStyle="rgba(110,104,112,.7)";g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(x-38,G-150,76,150);g.restore();
     g.fillStyle="rgba(43,37,64,.12)";rr(x-36,G-150,72,150,6);g.fill()}
   // secret chest past the left edge of the landing
   drawChest(CL_LCHEST-29,G-38,l4.lchest,"#b9693c");if(!l4.lchest){g.fillStyle="#fff6a8";star(CL_LCHEST+22,G-50,5+Math.sin(time*6)*2,2);g.fill()}
@@ -4095,7 +4231,7 @@ function drawClay(){
   drawParticles();drawSarah();
   if(fish.ph>0)drawFishing(CL_WATER+2,l4.lastCatch);
   g.restore();
-  if(l4.monty===1&&dlg.on){if(/RRRIIIP/.test(curPage()))l4.tearK=Math.min(1,l4.tearK+.012);else if(l4.tearK>0)l4.tearK=1;drawMontyInset()}
+  if(l4.monty===1&&dlg.on){if(/It's fading/.test(curPage()))l4.tearK=Math.min(1,l4.tearK+.012);else if(l4.tearK>0)l4.tearK=1;drawMontyInset()}
 }
 function drawNook(){
   wallpaper("#8d6a52","#7d5c46","stripes");floorBlocks("#6b4a35","#5b3a28");
@@ -4107,7 +4243,12 @@ function drawNook(){
   g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(W-40,40);g.lineTo(W-40-i*18,40+(4-i)*16);g.stroke()}
   // the crack in the wall (light from the fork outside)
   g.save();g.globalAlpha=.55+Math.sin(time*2)*.1;g.fillStyle="#fff6c8";g.beginPath();g.moveTo(905,G-420);g.lineTo(918,G-380);g.lineTo(908,G-350);g.lineTo(922,G-318);g.lineTo(912,G-318);g.lineTo(898,G-350);g.lineTo(908,G-380);g.closePath();g.fill();g.restore();
-  // doodle staircase (after Dab), the ledge, the chest
+  // the faded picture of three pots, and the low table where they go
+  cut(()=>rr(452,G-300,150,100,6),"#a8714a",{edge:6});cut(()=>rr(462,G-290,130,80,4),l4.potPic||l4.nookStairs?"#fff3d6":"#d6cfc4",{edge:0,line:2,shadow:false});
+  {const goal=l4.potGoal||[2,0,1],on=l4.potPic||l4.nookStairs;cut(()=>rr(472,G-232,110,6,2),on?"#8d5a36":"#a49d92",{edge:2,shadow:false});for(let i=0;i<3;i++)drawPuzzlePot(goal[i],492+i*35,G-232,.62,!on)}
+  cut(()=>rr(365,G-46,210,12,4),"#8d5a36",{edge:5});for(const lx of[375,555])cut(()=>rr(lx,G-34,8,34,2),"#6b4a35",{edge:3,shadow:false});
+  {const now=l4.potNow||[0,1,2];for(let i=0;i<3;i++)drawPuzzlePot(l4.nookStairs?(l4.potGoal||[2,0,1])[i]:now[i],POT_SLOTS[i],G-46,1)}
+  // doodle staircase, the ledge, the chest
   if(l4.nookStairs)for(const p of NOOK_STAIRS){g.save();g.setLineDash([7,5]);cut(()=>rr(p.x,p.y,p.w,12,4),"#bfeef2",{edge:5,ink:"#3bb6c4"});g.restore()}
   else{g.save();g.globalAlpha=.12+Math.sin(time*2)*.05;g.strokeStyle="#fff";g.lineWidth=2;g.setLineDash([6,6]);for(const p of NOOK_STAIRS)g.strokeRect(p.x,p.y,p.w,12);g.restore()}
   cut(()=>rr(NOOK_LEDGE.x,NOOK_LEDGE.y,NOOK_LEDGE.w,14,4),"#a8714a",{edge:5});
@@ -4129,13 +4270,10 @@ function cheat4(x,feet){cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=Math.m
 SHOPS.clay={name:"THE CLAY STORE",keeper:"Shopkeeper",from:"clay",door:CL_STORE,wall:["#f6e3cf","#efd5bb","stripes"],floor:["#b5713f","#a8653a"],trim:"#c8643c"};
 SHOP_TALK.clay=()=>clayKeeper();
 function afterL4End(){showEndScreen=false;complete=false}
-function lockedDoor(){sayToast("Locked tight. This page is still torn out. Each door opens once the page before it is restored.")}
+function lockedDoor(){sayToast("Locked. The doors open in rainbow order.")}
 function drawFloorDoors(){const fy=FLOOR2.y;
-  for(let i=1;i<6;i++){const x=DOOR_SLOTS[i],open=i===1&&l2.door2;if(x<camera-80||x>camera+W+80)continue;
-    cut(()=>rr(x-38,fy-150,76,150,8),"#2f2a4a",{edge:9});
-    if(open){g.fillStyle="#0f0c1d";rr(x-28,fy-140,56,140,5);g.fill();g.fillStyle="#e8a87c";for(let k=0;k<5;k++){g.globalAlpha=.6;circle(x-14+k*7,fy-110+Math.sin(time*2+k)*30,2);g.fill()}g.globalAlpha=1}
-    else{cut(()=>rr(x-28,fy-140,56,140,5),"#7a8a9a",{edge:0,line:2,shadow:false});cut(()=>rr(x-10,fy-80,20,16,3),"#c9a23a",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(x,fy-80,7,Math.PI,0);g.stroke()}
-    g.save();g.translate(x,fy-112);g.rotate(Math.sin(time*1.4+i)*.04);cut(()=>rr(-32,-12,64,24,4),"#fff3d6",{edge:4,shadow:false});g.fillStyle=open?"#c8643c":"#8d8578";g.font="bold 11px "+FONT;g.textAlign="center";g.fillText(open?"LEVEL 2":"LEVEL "+(i+1),0,4);g.restore();g.textAlign="left"}}
+  for(let i=1;i<6;i++){const x=DOOR_SLOTS[i];if(x<camera-80||x>camera+W+80)continue;drawRainbowDoor(x,fy,i,doorOpenState(i))}}
+function doorOpenState(i){if(i===1)return l2.door2?2:(l2.hub?1:0);if(i===2)return l2.door3?2:0;return 0}
 
 // ===========================================================================
 // CHAPTER 2-2 — DEVELOPMENT DRAFT. Self-contained canvas gameplay, no assets.
@@ -4172,8 +4310,8 @@ KEY_ITEMS.push("Shovel","Unfired Mug","Handmade Mug","Folded Door","Dinosaur Fos
 Object.assign(INFO,{
  Scoop:["Your shovel buddy. Equip with E or here, then Q to dig or swing. F also works. Most dirt is too gritty; about one dig in five yields workable clay.","Equip"],
  "Unfired Mug":["Your wheel-thrown mug, still soft. Trim the foot, add a handle, then take it to the studio kiln.",null],
- "Handmade Mug":["Your own handmade mug, fired in the studio kiln. A keepsake with a handle only you could have chosen.","Admire"],
- "Folded Door":["The page door Monty took. It folds surprisingly neatly. The storeroom exit can take you home.",null],
+ "Handmade Mug":["Your own handmade mug, fired in the studio kiln. Stamped on the bottom: a tiny striped awning over a little stand. It feels like it belongs somewhere back home.","Admire"],
+ "Folded Door":["Your way home, folded up small while the page was gray. Its color came back when the kilns were fixed.",null],
  "Dinosaur Fossil":["The dinosaur fossil you uncovered in Undertown. A magnificent paper skeleton. It folds flat.","Admire"]
 });
 CREATURES.find(c=>c.name==="Prickles").tip+=" Moving kiln patrols take three Nib jabs and spit low fireballs after an orange-mouth warning. Jump the fire, or block it with a cart.";
@@ -4207,7 +4345,7 @@ function drawDevNotice(){
 function startLevel5(){
  if(!l5.started){resetL5();l5.started=true}complete=false;showEndScreen=false;dogOn=false;balloonOn=false;invOpen=false;fish.ph=0;shopId=null;chapterCard=null;
  kilnEnter(l5.done?"exit":l5.room||"yard",180);checkpointScene="kiln";checkpointKilnRoom=l5.room;checkpoint=s.x;checkpointY=s.y;
- if(!l5.flags.arrived){l5.flags.arrived=true;start([["Dab","The tracks lead past the kilns. Let's see where he took that door."]])}
+ if(!l5.flags.arrived){l5.flags.arrived=true;start([["Dab","The kilns are this way. Let's find where the gray is coming from."]])}
 }
 function kilnEnter(room,x=180,opts={}){
  if(!KROOMS[room])room="yard";l5.room=room;l5.seen[room]=true;level=5;scene="kiln";camY=0;complete=false;showEndScreen=false;fish.ph=0;keys.clear();
@@ -4215,8 +4353,8 @@ function kilnEnter(room,x=180,opts={}){
  const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px],i)=>({kind,x:px,min:px-95,max:px+95,dir:i%2?1:-1,hp:kind==="prickle"?3:2,hpMax:kind==="prickle"?3:2,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:1,w:44,h:36,base:G,hop:0,flat:0})),cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
  if(room==="worm"&&!l5.bossDone){kr.worm={hp:8,max:8,phase:"burrow",t:0,cycle:0,dir:1,x:600,tailX:240,tailY:G-8,target:1100,hit:false,hurt:0,legs:[]};if(hasScoop)equipped="Scoop"}
  s.x=clamp(x-s.w/2,30,cfg.w-s.w-30);s.y=(opts.feet??G)-s.h;s.vy=0;s.ground=true;s.plat=null;s.inv=0;camera=clamp(s.x-350,0,cfg.w-W);dab.x=center()-35;dab.y=s.y+20;
- if(!opts.loading&&room==="tiles"&&!l5.flags.montyKilns){l5.flags.montyKilns=true;kr.monty=true;flash=0;shake=0;start([["Monty","Every drawing, the same neat gray. No more surprises."],["Reel","Those two pipes feed the glaze. We can shut them off."]],()=>{kr.monty=false})}
- if(!opts.loading&&room==="exit"&&!l5.flags.montyExit){l5.flags.montyExit=true;kr.monty=true;flash=0;shake=0;start([["Monty","A temporary setback. I prefer working without an audience."]],()=>{kr.monty=false})}
+ if(!opts.loading&&room==="tiles"&&!l5.flags.montyKilns){l5.flags.montyKilns=true;start([["Dab","Gray glaze, pouring over every drawing on the wall."],["Reel","Those two pipes feed it. We can shut them off."]])}
+ 
  if(!opts.loading&&room==="worm"&&!l5.bossDone&&hasScoop&&!l5.flags.wormIntro){l5.flags.wormIntro=true;start([["Scoop","The yellow tail is still soft clay. Use me with Q when it surfaces. The glazed head and digging legs are too hard."]])}
  if(!opts.loading){kr.entry={room,x:center()};if(l5.mugState==="firing"&&room!=="studio")l5.flags.mugExplored=true}
 }
@@ -4298,17 +4436,17 @@ function kilnJab(){if(kr.mine){mineAttack(2);return}const hx=center()+s.face*55;
 function hitKilnFoe(f){if(f.inv>0||!f.alive)return;const base=f.base??G;f.hp--;f.inv=.45;f.dir*=-1;burst(f.x,base-35,10,["#fff","#cfa57d"]);if(f.hp<=0){f.alive=false;l5.dead[l5.room+":"+f.i]=true;coins++;gainXP(f.kind==="prickle"?"Prickles":"Teacup Monster",f.x,base-65)}}
 function potterTalk(){
  const opts=[hasShovel()?"About Scoop":"Where can I find Scoop?","Ask about the gray tiles","Can I try the pottery wheel?","Buy clay or a pot","Goodbye"];
- start([["Potter","He went down into the clay caves. What do you need?",opts,i=>{
+ start([["Potter","The gray is coming from down in the clay caves. What do you need?",opts,i=>{
   if(i===0){start([["Potter",hasScoop?"Scoop digs soft ground. Most material is too gritty, but about one dig in five gives you workable clay.":"Scoop is in the old toolbox at the end of the abandoned spur. Take the spur at the freight fork; the return tunnels let you try another track."]]);return}
-  if(i===1){l5.flags.tilesClue=true;start([["Potter","He's firing gray-glazed tiles. Not to build houses—he's covering the drawings underneath."],["Dab","Then we need to stop those kilns."]]);return}
+  if(i===1){l5.flags.tilesClue=true;start([["Potter","The kilns started firing gray tiles on their own this morning. They're covering the drawings underneath."],["Dab","Then we need to stop those kilns."]]);return}
   if(i===2){start([["Potter","Absolutely. The first lump of clay is on me. Pull up your mug on the pottery wheel, trim the foot, and add a handle. The little studio kiln can fire it."]]);return}
   if(i===3)openClaySupplies(()=>potterTalk());
  }]]);
 }
 function clerkTalk(){
- start([["Kiln Clerk",l5.flags.ignoredSign?"You used the staff door. I noticed.":"Visitors use the left door. It says so on the sign.",["Tell the truth about the stolen door","Ask about the gray glaze deliveries","Say you're just delivering clay","Leave"],i=>{
- if(i===0){l5.flags.honest=true;start([["Kiln Clerk","Someone stole your way home? Use the service door in the studio once you've got a shovel. It skips the longest clay cave."],["Kiln Clerk","Head back to the junction and use the Staff entrance. I'll vouch for you."]])}
-  if(i===1){l5.flags.tilesClue=true;start([["Kiln Clerk","Every delivery says GRAY TILE. He wants to cover the whole page. The glaze feeds are in the gallery beyond the caves."]])}
+ start([["Kiln Clerk",l5.flags.ignoredSign?"You used the staff door. I noticed.":"Visitors use the left door. It says so on the sign.",["Tell the truth about your faded door","Ask about the gray glaze deliveries","Say you're just delivering clay","Leave"],i=>{
+ if(i===0){l5.flags.honest=true;start([["Kiln Clerk","Your way home faded out? Use the service door in the studio once you've got a shovel. It skips the longest clay cave."],["Kiln Clerk","Head back to the junction and use the Staff entrance. I'll vouch for you."]])}
+  if(i===1){l5.flags.tilesClue=true;start([["Kiln Clerk","Every delivery today says GRAY TILE. Nobody ordered them. If it keeps up, it'll cover the whole page. The glaze feeds are in the gallery beyond the caves."]])}
   if(i===2){l5.flags.deliveryStory=true;start([["Kiln Clerk","Then take the delivery route. Mind the moving Prickles; nobody's taught them to queue."]])}
  }]]);
 }
@@ -4464,9 +4602,10 @@ function mugKiln(){
  start([["Potter",l5.mugState==="firing"?"Still firing. Take a look around the caves, then come back.":l5.mugState==="collected"?"Keep that mug. You made it yourself.":"Pull your mug at the wheel, trim the foot, and add a handle first."]]);
 }
 function digTownFossil(){if(l5.fossilDone||!hasShovel())return;setScoopDig(0,1);l5.fossilDigs++;burst(2940,G-80,22,["#9d7955","#f3ead2","#fff"]);if(l5.fossilDigs>=3){l5.fossilDone=true;addItem("Dinosaur Fossil");coins+=30;start([["Dab","A whole dinosaur! And it folds flat. Of course it does."]])}}
-function recoverKilnDoor(){l5.done=true;l4.doorGone=false;addItem("Folded Door");start([["Sarah","Our door! He left it behind the kiln."],["Dab","The gray tile line is stopped. We can get back to town."],["Potter","The service cart will take you back for your mug, if you left it firing.",["Go home","Visit the studio","Keep exploring the draft"],i=>{if(i===0)returnFromKiln();else if(i===1)kilnEnter("studio",1880)}]])}
+function recoverKilnDoor(){l5.done=true;l4.doorGone=false;addItem("Folded Door");start([["Sarah","Our door! It folded itself up back here."],["Dab","And look, its color's back! The gray tile line is stopped. We can get back to town."],["Potter","The service cart will take you back for your mug, if you left it firing.",["Go home","Visit the studio","Keep exploring the draft"],i=>{if(i===0)returnFromKiln();else if(i===1)kilnEnter("studio",1880)}]])}
 function returnFromKiln(){
  if(!l5.done)return;level=2;l2.hub=true;l2.hubStep=Math.max(3,l2.hubStep||0);complete=false;showEndScreen=false;kr={};keys.clear();goScene("festival",DOOR2_X,FLOOR2.y-s.h);checkpointScene="festival";checkpoint=700-s.w/2;checkpointY=null;checkpointShop=null;camY=clamp(s.y-150,FLOOR2.y-250,0);
+ if(!l2.orangeDone){l2.orangeDone=true;start([["Dab","Orange, done! Two colors down."],["Nib","Four to go. The yellow door's still locked, though."],["Sarah","Then let's enjoy town for a bit. And maybe find a good spot for my mug."]])}
 }
 function objectiveL5(){if(l5.done)return"Chapter 2-2 draft complete. Collect your fired mug, explore, or use the storeroom door to go home. The shovel can uncover the fossil in Undertown.";if(kr.worm)return"The Kiln Burrower: equip Scoop and press Q to strike the yellow spade-shaped tail after it bites. Dodge the head and hard digging legs. Jump onto raised rails when its back lifts them.";if(l5.room==="digmaze")return kr.mine?"Dig up, down, left or right toward the blue lift. Hold a direction and Q with Scoop. Bedrock cannot be dug; Nib can jab cups in the tunnels.":mineState().done?"The mine lift is restored. Continue through the gallery door, or explore the tunnels again.":"Enter the clay mine with Scoop and find the lift on the far side.";if(l5.room==="tiles")return"Cross the fragile floors and stop both gray-glaze feeds supplying the kilns.";if(!hasShovel())return"Find Scoop in the old toolbox at the end of the abandoned spur. Bring a Ball of Clay to the Staff entrance.";if(l5.room==="studio"&&l5.mugState!=="collected")return"Make and fire a mug to prove you are a potter before entering the staff freight line.";return"Use F to dig the pale clay and follow the freight line deeper under the kilns. Watch for teacups, steam, and moving Prickles."}
 function beatsL5(){return[["Move the tipped cart with Reel",l5.flags.cartClear],["Choose a freight track",!!l5.flags.track],["Find the pottery studio",l5.seen.studio],["Discover Scoop",hasShovel()],["Make and fire a mug",l5.mugState==="collected"],["Stop both glaze feeds",l5.flags.valveA&&l5.flags.valveB],["Defeat the Kiln Burrower",l5.bossDone],["Recover the page door",l5.done]]}
@@ -4557,7 +4696,6 @@ function drawKiln(){
  if(kr.cart&&!kilnHasFork()){const x=cfg.w-165;cut(()=>rr(x,G-57,10,57,3),"#aa7951",{edge:4});cut(()=>rr(x-16,G-57,42,13,3),"#b98c60",{edge:4})}
  if(cfg.save){groundShadow(cfg.save,G+2,20);sprite(cfg.save,G-10+Math.sin(time*2)*3,50,50,drawSaveBody)}
  if(l5.room==="exit"){if(!l5.done){drawIcon("Folded Door",550,G-70,1.4);kt("THE FOLDED PAGE DOOR",550,G-125,17,INK,"center")}kCart(850,G-12);kt("STUDIO",850,G-80,16,INK,"center");if(l5.done)kDoor(1100,"HOME","#4a9a85")}
- if(kr.monty){g.save();g.globalAlpha=1;cut(()=>rr(430,G-150,230,14,4),"#8b756c",{edge:4});drawProf(540,G-152,1.05);g.restore()}
  if(KROOMS[l5.room].pit!=null&&l5.flags["galleryPitWon"+KROOMS[l5.room].pit])drawGlazeTrampoline(170);
  if(kr.grapple){const c=GLAZE_CROSSINGS[kr.grapple.i];g.strokeStyle="#fff4d5";g.lineWidth=3;g.beginPath();g.moveTo(center()+s.face*16,s.y+34);g.lineTo(c.hook,160);g.stroke()}
  if(kr.worm)drawWorm();drawParticles();drawSarah();
@@ -4734,6 +4872,8 @@ const CHEATS={
   c21store:()=>{cheat4(9760,G-620);l4.sign=l4.crossed=l4.hooked=l4.ferried=l4.stairs=true;l4.ferry=1},
   l3replay:()=>{cheatHub();dlg.on=false;startLevel3(true);dlg.on=false},
   l3hoops:()=>{cheat3();l3.dock=true;l3.reel=true;hasReel=true;equipped="Reel";addItem("Heart Necklace");addItem("Blue Gem");cheatBeach(5415,G-22)},
+  l3rock:()=>{cheat3();l3.dock=true;l3.reel=true;hasReel=true;equipped="Reel";addItem("Heart Necklace");addItem("Blue Gem");cheatBeach(6600)},
+  l3bridge:()=>{cheat3();l3.dock=true;l3.reel=true;hasReel=true;equipped="Reel";addItem("Heart Necklace");addItem("Blue Gem");cheatBeach(8250)},
   l3wreck:()=>{cheat3();l3.dock=true;cheatBeach(CHEST_X+50,WRECK.y)},
   l3dock:()=>{cheat3();cheatBeach(3990)},
   l3tide:()=>{cheat3();cheatBeach(2080)},
@@ -4748,6 +4888,9 @@ const CHEATS={
   journal:()=>{for(const c of CREATURES)journal[c.name]=journal[c.name]||1;invOpen=true;inv.tab=3;inv.sel=0},
   reload:()=>location.reload()
 };
+{const pw=document.getElementById("cheatPw"),go=document.getElementById("cheatGo"),msg=document.getElementById("cheatMsg"),panel=document.getElementById("cheatPanel"),lock=document.getElementById("cheatLock");
+  const tryUnlock=()=>{if(pw.value==="Test1"){lock.style.display="none";panel.style.display="";panel.open=true;msg.textContent=""}else{msg.textContent="Wrong password.";pw.value=""}};
+  go.onclick=e=>{e.target.blur();tryUnlock()};pw.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){tryUnlock();pw.blur()}});pw.addEventListener("keyup",e=>e.stopPropagation())}
 document.getElementById("restartBtn").onclick=e=>{e.target.blur();if(titleMenu){titlePick(1);return}if(mini||book||lvlUp)return;invOpen=false;start([["Narrator","Restart from the very beginning, in Sarah's bedroom? Your saved game is kept until you use a Save Block in the new game.",["Yes, start over","Keep playing"],k=>{if(k===0){try{sessionStorage.setItem("sfw-skip-title","1")}catch(e){}location.reload()}}]])};
 document.getElementById("dlSave").onclick=e=>{e.target.blur();downloadSave()};
 document.getElementById("ulSave").onclick=e=>{e.target.blur();document.getElementById("ulFile").click()};
@@ -4758,10 +4901,44 @@ document.querySelectorAll("[data-cheat]").forEach(b=>b.addEventListener("click",
 // Main loop
 // ---------------------------------------------------------------------------
 let last=0;
+// ---- things Sarah brings home and places in town: each one brings back a little color, in the colors she picks ----
+const LICENSE_X=1030,MUG_STAND_X=520;
+const TOWN_COLORS={license:[["Coral pink","#f46b8a"],["Sunset orange","#ff9b54"],["Sea teal","#2fb3a7"]],mug:[["Terracotta","#c8643c"],["Sky blue","#5aa9e6"],["Lavender","#a98ad8"]]};
+function placeTownThing(key,item,ask,after){
+  start([["Dab",ask,TOWN_COLORS[key].map(c=>c[0]),k=>{l2.town=l2.town||{};l2.town[key]={col:TOWN_COLORS[key][k][1]};removeItem(item);flash=.35;
+    burst(key==="license"?LICENSE_X:MUG_STAND_X,G-80,30,[TOWN_COLORS[key][k][1],"#fff","#f4c84f"]);start(after)}]])}
+function placeLicense(){placeTownThing("license","Fishing License","It fits the frame! And the dock could use some flags. What color?",[["Dab","Look at the lake. It's brighter already!"],["Sarah","Officially a fisher. With paperwork."]])}
+function placeMug(){placeTownThing("mug","Handmade Mug","Your mug, on display! What color should the awning be?",[["Dab","Now everyone walking by gets to see it."],["Nib","And the whole street got a little brighter. Nice."]])}
+function drawTownObjects(){
+  const T=l2.town||{};
+  if(scene==="lake"&&l2.hub){const x=LICENSE_X,c=T.license&&T.license.col;
+    if(c){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(DOCK.x+10,G-70);g.quadraticCurveTo(DOCK.x+DOCK.w/2,G-40,DOCK.x+DOCK.w-10,G-70);g.stroke();
+      for(let k=0;k<9;k++){const t=(k+.5)/9,fx=DOCK.x+10+(DOCK.w-20)*t,fy=G-70+Math.sin(t*Math.PI)*28;cut(()=>{g.beginPath();g.moveTo(fx-9,fy);g.lineTo(fx+9,fy);g.lineTo(fx,fy+16);g.closePath()},k%2?c:"#fffdf6",{edge:3,shadow:false})}
+      for(const [lx,ly] of[[1000,G+40],[1380,G+60],[1180,G+80]]){cut(()=>{g.beginPath();for(let i=0;i<5;i++){const a=i/5*Math.PI*2-time*.2;g.ellipse(lx+Math.cos(a)*5,ly-6+Math.sin(a)*3,4,3,a,0,7)}},c,{edge:2,shadow:false});g.fillStyle="#f4c84f";circle(lx,ly-6,2.5);g.fill()}}
+    cut(()=>rr(x-4,G-96,8,90,2),"#a8714a");cut(()=>rr(x-30,G-130,60,44,5),c?"#fff3d6":"#e6e1d8",{edge:5});
+    if(c){g.save();g.translate(x,G-108);drawIcon("Fishing License",0,0,.85);g.restore()}else{g.save();g.strokeStyle="rgba(90,84,96,.6)";g.setLineDash([4,3]);g.lineWidth=1.5;g.strokeRect(x-18,G-120,36,24);g.restore()}}
+  if(scene==="festival"&&l2.hub){const x=MUG_STAND_X,c=T.mug&&T.mug.col,aw=c||"#bdb6aa";
+    cut(()=>rr(x-50,G-60,100,60,5),c?"#fff3d6":"#e6e1d8",{edge:6});cut(()=>rr(x-56,G-64,112,10,3),c?"#a8714a":"#a49d92",{edge:4,shadow:false});
+    for(const px of[x-46,x+42])cut(()=>rr(px,G-150,6,90,2),c?"#a8714a":"#a49d92",{edge:3});
+    cut(()=>{g.beginPath();g.moveTo(x-62,G-140);g.lineTo(x+62,G-140);g.lineTo(x+56,G-170);g.lineTo(x-56,G-170);g.closePath()},aw,{edge:5});
+    g.save();g.beginPath();g.moveTo(x-62,G-140);g.lineTo(x+62,G-140);g.lineTo(x+56,G-170);g.lineTo(x-56,G-170);g.closePath();g.clip();g.fillStyle="rgba(255,255,255,.55)";for(let k=-60;k<70;k+=24)g.fillRect(x+k,G-172,12,34);g.restore();
+    for(let k=0;k<6;k++){cut(()=>{g.beginPath();g.arc(x-50+k*20,G-140,10,0,Math.PI)},aw,{edge:3,shadow:false})}
+    if(c){drawIcon("Handmade Mug",x,G-84,.8);g.fillStyle=INK;g.font="bold 11px "+FONT;g.textAlign="center";g.fillText("MADE BY SARAH",x,G-28);g.textAlign="left"}
+    else{g.save();g.strokeStyle="rgba(90,84,96,.6)";g.setLineDash([4,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(x-12,G-100);g.lineTo(x-10,G-70);g.lineTo(x+10,G-70);g.lineTo(x+12,G-100);g.closePath();g.moveTo(x+12,G-94);g.quadraticCurveTo(x+24,G-88,x+11,G-76);g.stroke();g.restore()}}
+}
+function townPlacedCount(){return Object.keys(l2.town||{}).length}
+function worldFadeAmount(){
+  if(scene==="festival"&&level===2&&!l2.hub&&l2.finale)return l2.drain*.92;
+  if(level===2&&l2.hub&&["festival","lake","under","orchard"].includes(scene))return Math.max(0,.55-.09*townPlacedCount());
+  return 0}
+function drawWorldFade(){const a=worldFadeAmount();
+  if(a>.01){g.save();g.globalCompositeOperation="saturation";g.globalAlpha=Math.min(1,a);g.fillStyle="#808080";g.fillRect(-40,-40,W+80,H+80);g.restore()}
+  if(level===2&&typeof drawTownObjects==="function"){g.save();g.translate(-camera,-camY);drawTownObjects();g.restore()}}
 function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
   g.save();if(shake>0)g.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*10*shake);
   if(scene==="kiln")drawKiln();else if(scene==="bedroom")drawBedroom();else if(scene==="resident")drawResident();else if(scene==="festival")drawFestival();else if(scene==="orchard")drawOrchard();else if(scene==="lake")drawLake();else if(scene==="under")drawUnder();else if(scene==="shop")drawShop();else if(scene==="beach")drawBeach();else if(scene==="lighthouse")drawLighthouse();else if(scene==="clay")drawClay();else if(scene==="nook")drawNook();else drawOutside();
   if(treeFoes.some(m=>m.scene===scene)){g.save();g.translate(-camera,-camY);drawTreeFoes();g.restore()}
+  drawWorldFade();
   g.restore();
   g.save();g.fillStyle=grain;g.fillRect(0,0,W,H);g.restore();
   if(flash>0){g.fillStyle=`rgba(255,255,255,${Math.min(.95,flash)})`;g.fillRect(0,0,W,H)}
@@ -4770,14 +4947,14 @@ function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
 
 start([
   ["Narrator","Once upon a Tuesday, in a town made mostly of paper and optimism, there lived an artist named Sarah."],
-  ["Narrator","Today was the Town Art Festival. Sarah had painted a banner for it. Herself. By hand."],
+  ["Narrator","Today was the Town Art Festival. Sarah had painted a painting for it. Herself. By hand."],
   ["Sarah","The paint's almost dry. It only smudged three times. Four, if you count my face."],
   ["Narrator","Meanwhile, outside, the town fountain had started sending its water UP. Which is the wrong way."],
   ["Sarah","Okay! Grab my things from the wardrobe, then out the door. What could possibly be weird today?"],
   ["Narrator","(So many things.)"]
-],()=>sayToast("Walk to the wardrobe and press Space to open it."));
+],null);
 requestAnimationFrame(frame);
-window.__game={get l5(){return l5},crumple:()=>crumple(),get deadT(){return deadT},get titleMenu(){return titleMenu},saveGame,readSave,applySave,rollFish,tally,polly,get coins(){return coins},get items(){return items},count:n=>count(n),get scene(){return scene},get fish(){return fish},giveNib:()=>{hasNib=true;l2.nibMet=true},get fsm(){return fsm},teleY:(x,y)=>{s.x=x-s.w/2;s.y=y-s.h;s.vy=0},get l2(){return l2},get dlg(){return dlg},cheat:k=>CHEATS[k](),get s(){return s},get state(){return{scene,level,items,counts,coins,health,hasDab,hasNib,equipped,gateKey,complete,stormDone,flowerRestored,showEndScreen,dlg:dlg.on}},interact:()=>{const it=getInteract();if(it)it[1]();return it&&it[0]},advanceAll:()=>{let n=0;while(dlg.on&&n++<60){dlg.chars=1e9;advance()}},tele:(x,sc)=>{if(sc)scene=sc;s.x=x-s.w/2;s.y=G-s.h;s.vy=0},openInv:(t)=>{invOpen=true;inv.tab=t||0},get xp(){return{xp,plv,journal,lvlUp:!!lvlUp,maxHealth,health}},get l3(){return l3},get mini(){return mini},get book(){return book},returnHome:()=>returnHome(),endL2:()=>{level=2;l2.done=true;complete=true;showEndScreen=true;endT=2},get LH(){return LH_STATIC},spawnInklet:x=>spawnInklet(x),get shield(){return shield},get camY(){return camY},get l4(){return l4},floorAt:x=>floorAt(x),gainXP:(n)=>gainXP(n,center(),s.y)};
+window.__game={get l5(){return l5},crumple:()=>crumple(),get deadT(){return deadT},get titleMenu(){return titleMenu},saveGame,readSave,applySave,rollFish,tally,polly,get coins(){return coins},get items(){return items},count:n=>count(n),get scene(){return scene},get fish(){return fish},giveNib:()=>{hasNib=true;l2.nibMet=true},get fsm(){return fsm},teleY:(x,y)=>{s.x=x-s.w/2;s.y=y-s.h;s.vy=0},get l2(){return l2},get dlg(){return dlg},cheat:k=>CHEATS[k](),get s(){return s},get state(){return{scene,level,items,counts,coins,health,hasDab,hasNib,equipped,gateKey,complete,stormDone,flowerRestored,showEndScreen,dlg:dlg.on}},interact:()=>{const it=getInteract();if(it)it[1]();return it&&it[0]},advanceAll:()=>{let n=0;while(dlg.on&&n++<60){dlg.chars=1e9;advance()}},tele:(x,sc)=>{if(sc)scene=sc;s.x=x-s.w/2;s.y=G-s.h;s.vy=0},openInv:(t)=>{invOpen=true;inv.tab=t||0},get xp(){return{xp,plv,journal,lvlUp:!!lvlUp,maxHealth,health}},get l3(){return l3},get mini(){return mini},get book(){return book},returnHome:()=>returnHome(),endL2:()=>{level=2;l2.done=true;complete=true;showEndScreen=true;endT=2},get LH(){return LH_STATIC},spawnInklet:x=>spawnInklet(x),get shield(){return shield},get camY(){return camY},get l4(){return l4},enterNook:()=>enterNook(),floorAt:x=>floorAt(x),gainXP:(n)=>gainXP(n,center(),s.y)};
 })();
 </script>
 </body>
