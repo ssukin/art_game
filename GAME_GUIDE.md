@@ -306,6 +306,8 @@ Each object has a **picture clue** of where it goes. Placing it lets Sarah **cho
 | Red (Level 1) | Reel | Fishing, hooking rings | **Fishing License** | Frame on the lake dock; she picks the flag color |
 | Orange (Level 2) | Scoop | Digging | **Handmade Mug** | Stand between Odds & Ends and Chef Crumb; she picks the awning color |
 
+The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah makes it in 2-2's pottery studio.
+
 ### What's out
 - **Monty / Professor Monochrome is out** of the game, along with any gray-hatted stranger, prophecy or "legendary adventurer" lines.
 - The clay order is only a **small favor for Inka**. The orange door is the real reason Sarah goes to Level 2.
@@ -542,9 +544,8 @@ Each object has a **picture clue** of where it goes. Placing it lets Sarah **cho
 ## 9. Open questions (ask Sarah; don't invent)
 
 1. **Doors 3 to 6** (yellow, green, blue, purple): themes, buddies, skills and objects are all undecided.
-2. **The orange door's town object.** Her plan said "a pot she made at the clay store". The build uses the **Handmade Mug** made in 2-2's studio. Keep the mug, or switch to a pot?
-3. **What happens after all six doors** (becoming the designer, the ending) is undecided.
-4. **Chapter 2-2** is a draft by another assistant. Its pacing, length and story beats (gray glaze, the folded door, the Burrower) are waiting on her playtest.
-5. **The Grimy Grotto and the mysterious gate** have no plans yet.
-6. **The gray flash after judging:** she suggested it. Confirm she's happy that it's the only time the town goes gray.
-7. **The contest entry window:** can the painting still be fetched from home after the judging has started? It currently can't, because entries close at the results.
+2. **What happens after all six doors** (becoming the designer, the ending) is undecided.
+3. **Chapter 2-2** is a draft by another assistant. Its pacing, length and story beats (gray glaze, the folded door, the Burrower) are waiting on her playtest.
+4. **The Grimy Grotto and the mysterious gate** have no plans yet.
+5. **The gray flash after judging:** she suggested it. Confirm she's happy that it's the only time the town goes gray.
+6. **The contest entry window:** can the painting still be fetched from home after the judging has started? It currently can't, because entries close at the results.
