@@ -50,7 +50,7 @@ On festival day, the town's **designer** (the person who drew the whole town: ev
 
 Hints come before the reveal: Gus says the floor above the elevator wasn't there yesterday, and when Dab pops out of the chest, Mrs. Maple says her grandmother always said it would open on the day the town needed it, and that she'll explain "after the festival." Sarah learns the truth after the contest judging: there's a quick gray flash, Smudges soak up the color, and once Sarah stomps them the color comes back and Mrs. Maple explains everything, then ties the balloon dog to Sarah's backpack.
 
-**Bringing color home.** Each finished door gives Sarah a buddy, a skill and an object to place in town. Each object has a little picture on it that hints where it belongs. Placing it lets Sarah pick the colors for that spot, and the whole town gets a bit less faded.
+**Bringing color home.** Each finished door gives Sarah a buddy, a skill and an object to place in town. Each object has a little picture on it that hints where it belongs. Placing it lets Sarah pick the colors for that spot. The town itself always stays in full color.
 - **Red door (Level 1):** Reel (fishing, and hooking rings), plus a **Fishing License** stamped with a picture of a lake dock. Hang it in the empty frame on the lake's fishing dock and choose the color of the dock flags (coral pink, sunset orange or sea teal). Lily pad flowers bloom in the same color.
 - **Orange door (Level 2):** Scoop (digging), plus the **Handmade Mug** made in Chapter 2-2, stamped with a picture of a striped stand. Put it on the empty stand between the general store and Chef Crumb's kitchen and choose the awning color (terracotta, sky blue or lavender).
 
@@ -113,7 +113,7 @@ When the lamp is lit, its beam swings up to point at the sky, right where Sarah 
 
 **Coming home, step by step:**
 1. The beam drops Sarah out of the page door, and **Gus's newly fixed elevator** carries her straight down to the ground floor. The temporary doodle steps used to reach Nib are now gone and cannot be climbed. Gus welcomes her home, explains that the festival is over and some shops have reopened, and suggests taking her new fishing pole (Reel) to the lake. (Ride the elevator back up to the second floor any time.)
-2. **Mrs. Maple** comes over, says the town is still a little faded, and points Sarah at the **orange door**. As a small favor while she's there, Inka ran out of clay and has a prepaid **clay order** waiting at the Clay Store on the other side. Bring the Clay Order back to **Inka** at the Art Supplies booth for 15 coins.
+2. **Mrs. Maple** comes over, tells Sarah to find a spot in town for whatever she brings home, and points Sarah at the **orange door**. As a small favor while she's there, Inka ran out of clay and has a prepaid **clay order** waiting at the Clay Store on the other side. Bring the Clay Order back to **Inka** at the Art Supplies booth for 15 coins.
 3. The town opens up to explore. **Quill**, outside the library, can show you **The Great Sketchbook** (optional): the Watercolor Coast page is back in color, five pages are still fading.
 
 **Doors on the second floor.** All six rainbow doors are there from the start. The red door can be replayed (see above). The orange door opens once the coast is restored and leads to Chapter 2-1. The yellow, green, blue and purple doors are faded and padlocked ("The doors open in rainbow order").
@@ -131,7 +131,7 @@ Open shops have an **OPEN!** sign. Press Space at the door to **go inside**, wal
   - **Alchemy Shop:** Madame Fizz opens a potion recipe window with **All recipes** and **Can make** filters. Brew a **Health Potion** using a fish and **1 seashell**, or choose the separate fish-and-**3 coins** recipe. Ingredient counts show what you have and what is missing. Choose the fish with the on-screen arrows or **Q/E**; the first selection favors the cheapest fish. If that fish runs out, select another before brewing again. **+ / −** adjusts the batch quantity; **Brew** confirms. **Back**, **Close / Cancel**, and **Esc** leave without using anything.
 - Still closed for later: the Grimy Grotto and the mysterious gate.
 
-**Shaking trees.** Stand beside an orchard tree, the lakeside tree, or the road's ladder tree (after collecting its ladder), then press **Space** or click **Shake the tree**. The first shake drops all visible **Apples**, with an independent **25% chance** of also dropping a **Branch**. Fruit disappears from the tree and stays harvested in saves. Later shakes have a **50% chance** of a Branch, **10%** of a Smudge, and **40%** of nothing. Smudges fall before attacking; stomp them or jab them with Nib. Apples restore **2 health** when eaten from Pockets. Mr. Tally buys Apples for **2 coins** and Branches for **1 coin**. There is a short pause between shakes, with no alert for an empty tree.
+**Shaking trees.** Stand beside an orchard tree, the lakeside tree, or the road's ladder tree (after collecting its ladder), then press **Space** or click **Shake the tree**. The first shake drops **2 Apples**. Fruit disappears from the tree and stays harvested in saves. Later shakes have a **50% chance** of a Branch, **10%** of a Smudge, and **40%** of nothing. Smudges fall before attacking; stomp them or jab them with Nib. Apples restore **2 health** when eaten from Pockets. Mr. Tally buys Apples for **2 coins** and Branches for **1 coin**. There is a short pause between shakes, with no alert for an empty tree.
 
 ## Level 2 — Chapter 2-1: The Road to the Clay Store
 
@@ -240,3 +240,13 @@ This snapshot includes the current Chapter 2-2 build, Scoop, cart routes, potter
 
 ## Art pass (2026-12-27)
 The whole game now has softer, shaded paper art: wood grain floors and furniture, textured walls, layered soil and grass outside, detailed houses, stone and brick interiors, and a redrawn bedroom. Gameplay and where things stand are unchanged.
+
+## Restored updates (Dec 27)
+
+- **Take your painting.** At the easel in Sarah's bedroom, choose **Take it with me** to put **Sarah's Painting** in your Pockets. The Registrar enters it (and you can still enter a clay piece too). If you register without it, Sarah realises she left it at home.
+- Fewer bottom-of-screen messages: only item gets, saves, damage and locked or blocked hints.
+- Judging can't start until Prickles is dealt with. The balloon dog no longer leaves a second copy behind.
+- Doors take one Space press.
+- Trees drop exactly 2 apples on the first shake.
+- The little flowers in the festival grass are gone (they flickered as the screen scrolled), and no other ground details flicker.
+- The town is never grayed out after Level 1. Only the brief gray flash after judging remains, and the color comes fully back.
