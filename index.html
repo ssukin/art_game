@@ -191,7 +191,7 @@ let scene="bedroom",camera=0,health=maxHealth,coins=0,time=0;
 let toastText="",toastTimer=0,invOpen=false,shake=0,flash=0,showEndScreen=false,endT=0;
 let doorOpen=false,closetOpen=false,potionCollected=false,roadChestKeyCollected=false,homeIntroSeen=false,residentDoorOpen=false,residentTalked=false,ladderCollected=false,ladderGiven=false,firstChestOpen=false,grandChestOpen=false,hasDab=false,checkpoint=1180,roofItemCollected=false,bedBounced=false;
 let stormStarted=false,stormDone=false,flowerTalked=false,firstFlowerTalked=false,bonusFlowerTalked=false,flowerRestored=false,fountainKeyCollected=false,gateKey=false,gateOpen=false,complete=false,saveTalked=false,mailRead=false;
-let gateAnim=0,tearT=0,grayT=0,restoreR=0,pulse=0,firstStomp=false,catTalk=0,easelTalk=0;
+let gateAnim=0,tearT=0,grayT=0,restoreR=0,pulse=0,firstStomp=false,catTalk=0,easelTalk=0,paintingTaken=false;
 let checkpointShop=null;
 let items=[],loot=[],parts=[];
 const dab={x:80,y:G-60};
@@ -366,7 +366,7 @@ function objective(){
   if(residentTalked)return"Find a ladder for Mrs. Maple. Trees are notorious ladder borrowers — check the far end of the road.";
   if(flowerTalked)return"Find Dab, the little buddy from the old stories. Old things hide in old chests — maybe ask a neighbor?";
   if(stormDone)return"Something drained the color from a flower down the road. Investigate — and maybe pop into Mrs. Maple's blue house.";
-  if(scene==="bedroom"&&!homeIntroSeen)return(potionCollected&&roadChestKeyCollected)?"Head out the front door. Space opens it; Space again steps outside.":"Grab your things from the wardrobe (walk into them), then head out the front door.";
+  if(scene==="bedroom"&&!homeIntroSeen)return(potionCollected&&roadChestKeyCollected)?"Head out the front door (Space).":"Grab your things from the wardrobe (walk into them), then head out the front door.";
   return"A gate appeared overnight to the left. Explore the road to the right to find out why.";
 }
 function getInteract(){
@@ -382,7 +382,7 @@ function getInteract(){
   if(scene==="nook")return nookInteract();
   if(scene==="bedroom"){
     if(near(645,50)&&!closetOpen)return["Open the wardrobe",()=>{closetOpen=true;burst(645,360,10)}];
-    if(near(527,26))return["Admire your painting",easel];
+    if(near(527,26)&&!paintingTaken)return["Look at your painting",easel];
     if(near(833,55))return["Go outside",()=>{doorOpen=true;goOutside()}];
   }
   if(scene==="outside"){
@@ -395,8 +395,8 @@ function getInteract(){
     if(near(850)&&!firstChestOpen)return[has("Road Chest Key")?"Unlock the chest":"Inspect the chest",roadChest];
     if(near(1201,40))return["Save at the Save Block",saveBlock];
     if(near(1280))return["Talk to the flower",bonusFlower,true];
-    if(near(2800)&&stormDone)return["Talk to the flower",sadFlower,true];
-    if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10);sayToast("You take the ladder. It folds completely flat into your pocket. Everything does, around here.")}];
+    if(near(2800)&&stormDone)return[hasDab&&!flowerRestored?"Restore color with Dab":"Talk to the flower",sadFlower,true];
+    if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10)}];
     if(near(2993,45)&&onFloor())return["Shake the tree",()=>shakeTree(2993)];
   }
   if(scene==="resident"){
@@ -410,15 +410,15 @@ function getInteract(){
 function goOutside(){
   scene="outside";s.x=444;s.y=G-s.h;doorOpen=false;camera=clamp(s.x-350,0,WORLD-W);
   if(!homeIntroSeen){homeIntroSeen=true;start([
-    ["Sarah","Okay. Painting? Check. Shoes? Check. Giant mysterious gate?"],
+    ["Sarah","Okay. Shoes? Check. Hair? Mostly check. Giant mysterious gate?"],
     ["Sarah","...Wait. Was that gate there last night?"],
     ["Sarah","No. It was not. I walk through that exact spot every day, specifically because there is no gate there."],
     ["Sarah","And it's LOCKED. With the art festival on the other side. Rude."],
     ["Narrator","Things that appear overnight usually have a reason. The reason is probably down the road to the right."]
   ])}
 }
-function easel(){const lines=["Your masterpiece: \"Self-Portrait as a Teapot.\" Bold. Brave. Smudged three times.","The paint is 94% dry. The other 6% is on your elbow.","You whisper \"you're doing great\" to the painting. It is a painting. It does not reply."];sayToast(lines[easelTalk++%3])}
-function mailbox(){if(!mailRead){mailRead=true;start([["Letter","Dear Artist: the Town Art Festival begins at noon. Late entries will be judged personally by the Committee's cat, Mr. Biscuits, who hates everything."],["Letter","Warmly (but firmly), The Festival Committee. P.S. Please stop painting the ducks."],["Sarah","Not the cat. Anybody but the cat."]])}else sayToast("The mailbox is empty. It looks relieved.")}
+function easel(){start([["Sarah","My painting for the art contest. The paint's almost dry.",["Take it with me","Leave it here"],k=>{if(k===0){paintingTaken=true;addItem("Sarah's Painting")}}]])}
+function mailbox(){if(!mailRead){mailRead=true;start([["Letter","Dear Artist: the Town Art Festival begins at noon. Late entries will be judged personally by the Committee's cat, Mr. Biscuits, who hates everything."],["Letter","Warmly (but firmly), The Festival Committee. P.S. Please stop painting the ducks."],["Sarah","Not the cat. Anybody but the cat."]])}}
 function gate(){
   if(!gateKey){sayToast("Locked tight. The keyhole is shaped like a tiny flower. Suspiciously specific.");return}
   removeItem("Town Gate Key");gateOpen=true;complete=true;burst(255,G-120,30);
@@ -446,12 +446,12 @@ function bonusFlower(){
     ["Flower","Ooh, a visitor! Here, take these three coins. I was saving up for a hat."],
     ["Sarah","Why not just buy the hat?"],
     ["Flower","I don't have a head. I'm all face. It's a whole thing. Please don't make it weird."]
-  ],()=>{for(let i=0;i<3;i++)spill(1280,G-90,"coin",null,(i-1)*90);sayToast("The flower showers you in coins! Grab them!")});
+  ],()=>{for(let i=0;i<3;i++)spill(1280,G-90,"coin",null,(i-1)*90)});
 }
 function roadChest(){
   if(!has("Road Chest Key")){sayToast("Locked. It needs a small key — the kind that hides in wardrobes.");return}
   firstChestOpen=true;removeItem("Road Chest Key");spill(850,G-50,"item","Turnip",90);burst(879,G-40,14);
-  sayToast("Click! A Turnip bounces out and lands with tremendous dignity.");
+  
 }
 function saveBlock(){setTimeout(saveGame,0);
   checkpointY=null;checkpoint=1180;checkpointScene="outside";burst(1201,G-70,12,["#f4c84f","#fff"]);
@@ -476,8 +476,7 @@ function restoreFlower(){
     start([
       ["Flower","Thank you! I'm YELLOW again! I'd forgotten how good yellow feels! It feels like a sneeze, but nice!"],
       ["Flower","Here, take this. It fell out of the sky when the lightning hit. Flower-shaped, like me. I think it's meant for you."],
-      ["Sarah","The Town Gate Key! One mystery solved — and I might still make the festival!"],
-      ["Dab","Do they have paint at the festival? Asking for me. I'm the paintbrush."]
+      ["Sarah","The Town Gate Key! One mystery solved — and I might still make the festival!"]
     ],()=>{gateKey=true;addItem("Town Gate Key");sayToast("Got the Town Gate Key! Head back to the gate at the far left.")});
 }
 function mrsMaple(){
@@ -488,7 +487,15 @@ function mrsMaple(){
     ["Mrs. Maple","I KNEW it. That tree has always been a bit shady."],
     ["Mrs. Maple","Hand it here, dear… a little unfold… a little lean… there! Right against the shelf."],
     ["Mrs. Maple","Up you go! Climb with W or Up. I'll hold it. Spiritually."]
-  ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14);sayToast("Mrs. Maple set up the ladder. It reaches Grandma's chest!")});return}
+  ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14)});return}
+  if(!residentTalked&&has("Wooden Ladder")){residentTalked=true;start([
+    ["Mrs. Maple","Oh! A visitor! Come in, come in. Mind the doily. Mind the cat. Mind the other doily."],
+    ["Mrs. Maple","My grandmother left a chest up on that shelf seventy years ago. I've never had a way up to it."],
+    ["Mrs. Maple","Wait. Is that a LADDER folded up in your pocket? That's MY ladder! I lent it to a tree down the road."],
+    ["Sarah","It was hanging out with a tree, all right."],
+    ["Mrs. Maple","Hand it here, dear… a little unfold… a little lean… there! Right against the shelf."],
+    ["Mrs. Maple","Up you go! Climb with W or Up. I'll hold it. Spiritually."]
+  ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14)});return}
   if(residentTalked){start([["Mrs. Maple","Any luck with that ladder, dear? Trees are terrible about returning things."]]);return}
   residentTalked=true;start([
     ["Mrs. Maple","Oh! A visitor! Come in, come in. Mind the doily. Mind the cat. Mind the other doily."],
@@ -527,7 +534,7 @@ function dabPower(){
     if(l2.chase===1)return;
     l2.trail=true;burst(2600,300,24,["#3bb6c4","#fff","#f4c84f"]);start([["Dab","A doodle trail! Somebody drew a staircase right up into the sky!"],["Dab","And something shiny is sitting at the very top. Up we go!"]]);return}
   const hit=doodles.filter(d=>d.scene===scene&&!d.found&&Math.abs(d.x-center())<340);
-  if(hit.length){hit.forEach(d=>{d.found=true;burst(d.x,d.y,16);for(let i=0;i<3;i++)spill(d.x,d.y,"coin",null,(i-1)*110)});sayToast("Dab sniffed out a hidden doodle! It pops into coins!");return}
+  if(hit.length){hit.forEach(d=>{d.found=true;burst(d.x,d.y,16);for(let i=0;i<3;i++)spill(d.x,d.y,"coin",null,(i-1)*110)});return}
   if(scene==="outside"&&stormDone&&!flowerRestored&&Math.abs(center()-2800)<700){sayToast("Dab: \"I smell sadness. Flower-shaped sadness. That way!\"");return}
   const lines=["Dab sniffs around… \"Just regular air. Nice air, though.\"","Dab: \"Nothing here. Unless you count dust. I don't.\"","Dab: \"Hmm. Try somewhere else! I believe in us.\""];sayToast(lines[Math.floor(Math.random()*3)]);
 }
@@ -584,6 +591,7 @@ const INFO={
   "Balloon":["Makes your NEXT JUMP TWICE AS HIGH! Use it here, then jump. One balloon = one super jump. Great for reaching rooftops.","Use"],
   "Nib":["A sharp little buddy. With Nib equipped, Q jabs enemies. Very pointy, very brave, slightly dramatic.","Equip"],
   "Butter Pat":["A small, guilty curl of festival butter. Slippery. Useful. Do not mention it to Brie.","Ponder"],
+  "Sarah's Painting":["Your painting for the art contest: the whole town, in color. Almost dry.",null],
   "Ball of Clay":["A ball of soft clay, ready to shape. Some call it minimalism. You call it \"done.\"","Admire"],
   "Lopsided Teapot":["Your contest entry. A teapot with a strong lean and stronger opinions. Do not put tea in it.","Admire"],
   "Cheese Recipe":["Butter Cheese: 2 Butter Pats = 1 Cheese Wedge. Chef Crumb can make it. Do not ask how butter becomes cheese.","Read"],
@@ -714,6 +722,7 @@ function iconArt(n){
   if(n==="Town Map"){g.save();g.rotate(-.1);g.fillStyle="#fff3d6";g.beginPath();g.moveTo(-20,-16);g.lineTo(-7,-20);g.lineTo(7,-16);g.lineTo(20,-20);g.lineTo(20,16);g.lineTo(7,20);g.lineTo(-7,16);g.lineTo(-20,20);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-7,-20);g.lineTo(-7,16);g.moveTo(7,-16);g.lineTo(7,20);g.stroke();g.strokeStyle="#e5577b";g.setLineDash([3,3]);g.beginPath();g.moveTo(-14,10);g.quadraticCurveTo(0,-10,14,0);g.stroke();g.setLineDash([]);g.fillStyle="#e5577b";g.font="bold 10px "+FONT;g.textAlign="center";g.fillText("✕",14,4);g.textAlign="left";g.restore();return}
   if(n==="Balloon"){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(0,8);g.quadraticCurveTo(6,16,0,24);g.stroke();g.lineWidth=2.5;g.fillStyle="#7cc6f2";g.beginPath();g.ellipse(0,-6,14,17,0,0,7);g.fill();g.stroke();g.fillStyle="rgba(255,255,255,.7)";circle(-5,-12,4);g.fill();g.fillStyle="#7cc6f2";g.beginPath();g.moveTo(-3,12);g.lineTo(3,12);g.lineTo(0,9);g.fill();return}
   if(n==="Lopsided Teapot"){g.save();g.rotate(.28);g.fillStyle="#b9825a";g.beginPath();g.ellipse(0,4,16,13,0,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(14,2);g.quadraticCurveTo(26,-2,24,-12);g.lineTo(20,-10);g.quadraticCurveTo(20,0,12,-2);g.fill();g.stroke();g.lineWidth=3;g.beginPath();g.arc(-17,4,7,1.7,4.6);g.stroke();g.lineWidth=2.5;g.fillStyle="#d6a27a";g.beginPath();g.ellipse(0,-9,10,4,0,0,7);g.fill();g.stroke();circle(0,-14,3);g.fill();g.stroke();g.restore();return}
+  if(n==="Sarah's Painting"){g.fillStyle="#fffdf6";rr(-20,-16,40,32,3);g.fill();g.stroke();g.fillStyle="#7cc6f2";rr(-11,-4,18,13,5);g.fill();g.fillStyle="#2fb3a7";circle(-12,-9,3.5);g.fill();circle(13,10,2.5);g.fill();return}
   if(n==="Ball of Clay"){g.fillStyle="#b9825a";circle(0,2,17);g.fill();g.stroke();g.fillStyle="#d6a27a";circle(-6,-4,5);g.fill();g.strokeStyle="#8d5a36";g.lineWidth=1.5;g.beginPath();g.arc(3,6,6,.3,2.2);g.stroke();return}
   if(n==="Cheese Wedge"){g.fillStyle="#f7d257";g.beginPath();g.moveTo(-18,12);g.lineTo(18,12);g.lineTo(18,-2);g.lineTo(-18,-10);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-18,-10);g.lineTo(18,-2);g.stroke();g.fillStyle="#e0b23a";circle(-6,4,3.5);g.fill();circle(8,6,2.5);g.fill();circle(2,-1,2);g.fill();return}
   if(n==="Cheese Recipe"){g.save();g.rotate(.1);g.fillStyle="#fffdf6";rr(-18,-22,36,44,4);g.fill();g.stroke();g.fillStyle="#f4c84f";g.fillRect(-18,-22,36,9);g.strokeRect(-18,-22,36,9);g.fillStyle="#f7d257";g.beginPath();g.moveTo(-12,8);g.lineTo(12,8);g.lineTo(12,0);g.lineTo(-12,-6);g.closePath();g.fill();g.lineWidth=1.5;g.stroke();g.strokeStyle="#bcd8ee";g.beginPath();g.moveTo(-12,15);g.lineTo(12,15);g.stroke();g.restore();return}
@@ -834,11 +843,11 @@ window.addEventListener("keydown",e=>{
   if(scene==="kiln"&&kr.cart?.riding&&kilnHasFork()&&k==="q"&&!e.repeat){kilnReel();return}
   if(k===" "&&!e.repeat){const it=getInteract();if(it)it[1]();return}
   if((k==="ArrowUp"||k==="w")&&s.ground&&!e.repeat&&!onLadder()){
-    if(dogOn){l2.rising=true;s.vy=-240}else if(balloonOn){s.vy=-834;balloonOn=false;balloonsAway.push({scene,x:center()+8,y:s.y-40,t:0});sayToast("WHOOSH! The balloon yanks you sky-high… then drifts off to a better life.")}else s.vy=-590;s.ground=false}
-  if(k==="q"&&!e.repeat){if(!hasDab)sayToast("You don't have a little buddy yet. You wave at nobody. Nobody waves back.");else if(equipped==="Scoop"&&hasScoop)scoopPower();else if(equipped==="Nib"&&hasNib)nibJab();else if(equipped==="Reel"&&hasReel){if(scene==="beach"&&fishSpot()!=null&&fish.ph===0)castLine(fishSpot());else if(scene==="beach"&&tryHook3()){}else if(scene==="lake"&&near(DOCK.x+DOCK.w-40,50)&&fish.ph===0)castLine();else if(scene==="kiln"){kilnReel()}else if(scene==="clay"&&fish.ph===0&&clayReelQ()){}else sayToast("Reel: \"No water here. I'm a fishing pole, not a miracle worker.\"")}else dabPower()}
+    if(dogOn){l2.rising=true;s.vy=-240}else if(balloonOn){s.vy=-834;balloonOn=false;balloonsAway.push({scene,x:center()+8,y:s.y-40,t:0})}else s.vy=-590;s.ground=false}
+  if(k==="q"&&!e.repeat){if(!hasDab){}else if(equipped==="Scoop"&&hasScoop)scoopPower();else if(equipped==="Nib"&&hasNib)nibJab();else if(equipped==="Reel"&&hasReel){if(scene==="beach"&&fishSpot()!=null&&fish.ph===0)castLine(fishSpot());else if(scene==="beach"&&tryHook3()){}else if(scene==="lake"&&near(DOCK.x+DOCK.w-40,50)&&fish.ph===0)castLine();else if(scene==="kiln"){kilnReel()}else if(scene==="clay"&&fish.ph===0&&clayReelQ()){}else sayToast("Reel: \"No water here. I'm a fishing pole, not a miracle worker.\"")}else dabPower()}
   if(k==="e"&&!e.repeat&&(hasNib||hasReel||hasScoop)){const b=[hasDab&&"Dab",hasNib&&"Nib",hasReel&&"Reel",hasScoop&&"Scoop"].filter(Boolean);equipped=b[(b.indexOf(equipped)+1)%b.length];sayToast(equipped+" equipped! "+buddyBlurb(equipped))}
-  if(k==="r"&&!e.repeat&&(level===3||level===4)){respawnL3();sayToast("Whoosh! Back to your last checkpoint.")}
-  else if(k==="r"&&!e.repeat&&l2.chase!==1){scene=checkpointScene;s.x=checkpoint;s.y=checkpointY??G-s.h;s.vy=0;health=maxHealth;camera=clamp(s.x-350,0,worldW()-W);sayToast("Whoosh! Back at the Save Block.")}
+  if(k==="r"&&!e.repeat&&(level===3||level===4)){respawnL3()}
+  else if(k==="r"&&!e.repeat&&l2.chase!==1){scene=checkpointScene;s.x=checkpoint;s.y=checkpointY??G-s.h;s.vy=0;health=maxHealth;camera=clamp(s.x-350,0,worldW()-W)}
   keys.add(k);
 });
 window.addEventListener("keyup",e=>keys.delete(key(e.key)));window.addEventListener("blur",()=>keys.clear());
@@ -899,7 +908,7 @@ function update(dt){
   if(scene==="festival"){ps.push(...CRATES,LIB_ROOF,...CLOUDS,...BARS,FLOOR2);if(l2.tramp)ps.push({...TRAMP_F,tramp:-900});if(l2.trail&&!l2.hub)ps.push(...TRAIL)}
   for(const p of ps){if(s.vy>=0&&s.x+s.w>p.x&&s.x<p.x+p.w&&oldFeet<=(p.mover?Math.max(p.y,p.py)+2:p.y+1)&&s.y+s.h>=p.y){
     if(p.tramp){s.y=p.y-s.h;s.vy=p.tramp;s.squash=.7;burst(center(),p.y,6,["#3bb6c4","#fff"]);continue}
-    if(p.bed&&s.vy>420){s.y=p.y-s.h;s.vy=-Math.min(760,s.vy*1.08);s.squash=.7;if(!bedBounced){bedBounced=true;sayToast("BOING! Your bed is 40% mattress, 60% trampoline.")}continue}
+    if(p.bed&&s.vy>420){s.y=p.y-s.h;s.vy=-Math.min(760,s.vy*1.08);s.squash=.7;if(!bedBounced){bedBounced=true}continue}
     s.y=p.y-s.h;if(s.vy>300)s.squash=.82;s.vy=0;s.ground=true;s.plat=p}}
   if(scene==="clay")clayFloor(oldFeet);
   if(scene==="bedroom"&&closetOpen){
@@ -910,14 +919,14 @@ function update(dt){
   if(scene==="outside"){
     // the fountain's upward stream lifts Sarah when she jumps into it
     if(Math.abs(center()-fountain.x)<40&&!s.ground&&s.y+s.h>G-200&&s.y<G){s.vy=Math.min(s.vy,-300);s.y-=100*dt;
-      if(!fountainKeyCollected&&s.y<G-200){fountainKeyCollected=true;addItem("Grandma's Chest Key");burst(fountain.x,G-230,18,["#7cc6f2","#fff","#b98ad8"]);sayToast("WHOOSH! The fountain launches you skyward and spits out Grandma's Chest Key!")}}
+      if(!fountainKeyCollected&&s.y<G-200){fountainKeyCollected=true;addItem("Grandma's Chest Key");burst(fountain.x,G-230,18,["#7cc6f2","#fff","#b98ad8"]);sayToast("Got Grandma's Chest Key!")}}
     if(center()>1650&&!stormStarted)triggerStorm();
-    if(!roofItemCollected&&Math.abs(center()-1515)<30&&s.y+s.h<=250){roofItemCollected=true;addItem("Festival Pin");burst(1515,205,18);sayToast("Found the Festival Pin on the roof! You are now officially fancy.")}
+    if(!roofItemCollected&&Math.abs(center()-1515)<30&&s.y+s.h<=250){roofItemCollected=true;addItem("Festival Pin");burst(1515,205,18);sayToast("Got the Festival Pin!")}
     for(const m of smudges){if(!m.alive){m.flat=Math.min(1,m.flat+dt*3);continue}
       if(flowerRestored){m.alive=false;burst(m.x,G-20,12,["#f4c84f","#e5577b","#7cc6f2"]);spill(m.x,G-30,"coin",null,0);continue}
       m.x+=m.dir*60*dt;if(m.x<m.min||m.x>m.max){m.dir*=-1;m.x=clamp(m.x,m.min,m.max)}
       const top=G-32;if(s.x+s.w>m.x-20&&s.x<m.x+20&&s.y+s.h>top&&s.y<G){
-        if(s.vy>0&&oldFeet<=top+14){m.alive=false;s.vy=-430;burst(m.x,top,14,[INK,"#5b5277","#fff"]);spill(m.x,top-6,"coin",null,m.dir*70);gainXP("Smudge",m.x,top-40);if(!firstStomp){firstStomp=true;sayToast("Stomped a Smudge! It's flat now — and a coin pops out!")}}
+        if(s.vy>0&&oldFeet<=top+14){m.alive=false;s.vy=-430;burst(m.x,top,14,[INK,"#5b5277","#fff"]);spill(m.x,top-6,"coin",null,m.dir*70);gainXP("Smudge",m.x,top-40);}
         else if(s.inv<=0){health--;s.inv=1.3;s.vy=-320;s.x+=center()<m.x?-50:50;shake=.3;
           if(health<=0){crumple()}else sayToast("Ouch! Smudged! (-1 health)")}}
     }
@@ -934,7 +943,7 @@ function update(dt){
   for(const l of loot){if(l.got||l.scene!==scene)continue;l.wait=Math.max(0,(l.wait||0)-dt);l.vy+=1450*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;if(l.y>G-14){l.y=G-14;l.vy=-l.vy*.35;if(Math.abs(l.vy)<60)l.vy=0;l.vx*=.85}
     if(l.wait<=0&&Math.abs(center()-l.x)<28&&l.y>s.y-10&&l.y<s.y+s.h+10){l.got=true;burst(l.x,l.y,6,["#f4c84f","#fff"]);if(l.type==="coin")coins++;else{addItem(l.name);sayToast(l.name==="Turnip"?"Got a Turnip! Why was it locked up? You're afraid to ask.":"Got "+l.name+"!")}}}
   if(!s.wasGround&&s.ground&&s.squash>.95)s.squash=.9;
-  if(s.y>H+40&&scene!=="clay"){if(scene==="festival"&&center()>HOLE.x-30&&center()<HOLE.x+HOLE.w+30){goScene("under",300,-90);sayToast("Wheeee— down the hole!")}else{s.x=checkpoint;s.y=checkpointY??G-s.h;s.vy=0}}
+  if(s.y>H+40&&scene!=="clay"){if(scene==="festival"&&center()>HOLE.x-30&&center()<HOLE.x+HOLE.w+30){goScene("under",300,-90)}else{s.x=checkpoint;s.y=checkpointY??G-s.h;s.vy=0}}
   camera=worldW()>W?clamp(s.x-350,worldMin(),worldW()-W):0;
   const ty=scene==="clay"?clamp(s.y-(G-s.h),-640,240):scene==="festival"?clamp(s.y-150,FLOOR2.y-250,0):scene==="lighthouse"?(l3.boss?DY-420:clamp(s.y-300,DY-420,0)):0;camY+=(ty-camY)*Math.min(1,dt*6);if(Math.abs(camY)<.5&&ty===0)camY=0;
   updateAction();
@@ -1399,7 +1408,7 @@ function drawBedroom(){
   for(const [x0,x1] of[[506,522],[548,532]])cut(()=>{g.beginPath();g.moveTo(x0-3,G);g.lineTo(x1-2,292);g.lineTo(x1+3,292);g.lineTo(x0+4,G);g.closePath()},"#b07a4c",{edge:4});
   cut(()=>{g.beginPath();g.moveTo(525,292);g.lineTo(531,292);g.lineTo(534,G-20);g.lineTo(522,G-20);g.closePath()},"#9a6438",{edge:3,shadow:false});
   cut(()=>rr(486,G-74,82,8,3),"#b07a4c",{edge:4});
-  cut(()=>rr(484,294,86,66,3),"#fffdf6",{edge:6});drawPainting(489,299,76,56);g.strokeStyle=INK;g.lineWidth=1.5;g.strokeRect(489,299,76,56);
+  if(!paintingTaken){cut(()=>rr(484,294,86,66,3),"#fffdf6",{edge:6});drawPainting(489,299,76,56);g.strokeStyle=INK;g.lineWidth=1.5;g.strokeRect(489,299,76,56);}
   cut(()=>{g.beginPath();g.ellipse(470,G-6,20,8,-.1,0,7)},"#e8c896",{edge:4});for(const [px,c] of[[460,"#e5577b"],[468,"#3b8fd6"],[476,"#f4c84f"],[482,"#17a398"]]){g.fillStyle=c;circle(px,G-8+(px%3),3);g.fill()}
   cut(()=>rr(580,G-30,20,28,4),"#cfe8f2",{edge:4});for(const [bx,a,c] of[[585,-.25,"#e5577b"],[590,0,"#3b8fd6"],[595,.25,"#f4c84f"]]){g.save();g.translate(bx,G-28);g.rotate(a);g.fillStyle="#b07a4c";g.fillRect(-1.5,-22,3,22);g.fillStyle=c;g.beginPath();g.ellipse(0,-24,3,5,0,0,7);g.fill();g.restore()}
   // wardrobe
@@ -1419,7 +1428,6 @@ function drawResident(){
   wallpaper("#e9f4ff","#d6e9fb","diamonds");floorBlocks("#c98c58","#bd8150");
   // portrait of grandma
   cut(()=>rr(244,84,112,122,8),"#c9a24a",{edge:8});g.strokeStyle="rgba(120,80,20,.4)";g.lineWidth=2;g.strokeRect(252,92,96,106);g.fillStyle="#f4d27a";for(const [cx,cy] of[[250,90],[350,90],[250,200],[350,200]]){circle(cx,cy,5);g.fill()}g.fillStyle="#fffdf6";g.fillRect(262,102,76,86);g.fillStyle="#9b8aa0";circle(300,132,18);g.fill();g.fillStyle="#f3c8bb";circle(300,138,12);g.fill();g.fillStyle=INK;g.fillRect(293,136,4,1.6);g.fillRect(303,136,4,1.6);g.fillRect(296,144,8,1.6);g.fillStyle="#d0648f";g.fillRect(284,156,32,26);
-  g.fillStyle=INK;g.font="italic bold 11px "+FONT;g.textAlign="center";g.fillText("Grandma, unimpressed",300,218);g.textAlign="left";
   // rug + cat
   cut(()=>{g.beginPath();g.ellipse(280,G+52,150,30,0,0,7)},"#d0648f",{edge:7});
   cut(()=>{g.beginPath();g.ellipse(330,G-12,26,14,0,0,7)},"#f0a24a",{edge:6});cut(()=>{g.beginPath();g.arc(352,G-20,11,0,7)},"#f0a24a",{edge:5,shadow:false});
@@ -1534,7 +1542,7 @@ function startLevel2(){
   if(!hasNib)equipped="Dab";
   start([
     ["Narrator","The gate creaks open. Past it, the road winds through the town orchard, and festival music is already drifting over the trees."]
-  ],()=>sayToast("Walk through the orchard to the festival registration table →"));
+  ],()=>{});
 }
 
 // ---- who can Sarah talk to / activate? ----
@@ -1550,7 +1558,7 @@ function festInteract(){
   if(!l2.hub&&near(npcX("Mr. Umber"),26))return T("Talk to Mr. Umber",umber);
   if(!l2.hub&&near(npcX("Pippa"),24))return T("Talk to Pippa",pippa);
   if(!l2.hub&&near(1112,22))return["Inspect the balloon dog",()=>sayToast(l2.dogGone?"The empty pedestal says \"Good Boy\" (on loan). On loan to you, technically.":"A giant balloon dog sculpture titled \"Good Boy.\" It squeaks when the wind blows. Very good boy.")];
-  if(!l2.hub&&near(1166,16))return["Inspect the ice duck",()=>sayToast("\"Ice Duck (Melting).\" The artist calls it a meditation on impermanence. It is mostly a puddle now.")];
+  if(!l2.hub&&near(1166,16))return["Inspect the ice duck",()=>sayToast("\"Ice Duck.\" The artist calls it a meditation on impermanence. It is mostly a puddle now.")];
   if(!l2.hub&&near(560,40))return T("Talk to Potter Pat",potter);
   if(near(700,30))return["Save at the Save Block",()=>saveFest(700)];
   if(near(860,45))return T("Talk to Chef Crumb",chef);
@@ -1565,12 +1573,13 @@ function festInteract(){
   if(near(SAVE2,30))return["Save at the Save Block",()=>saveFest(SAVE2)];
   if(!l2.hub&&near(npcX("Announcer"),28))return T("Talk to the Announcer",announcer);
   if(!l2.hub&&near(npcX("Juniper"),28))return T("Talk to Juniper",juniper);
-  if(!l2.hub&&l2.catState==="judge"&&near(catX(),36))return T("Greet Mr. Biscuits",()=>sayToast("Mr. Biscuits gives you one slow blink. In cat, that's a standing ovation."));
+
   return null;
 }
 function umber(){if(!l2.talk.umberTip){l2.talk.umberTip=1;start([["Mr. Umber","A tip from an old-timer: if you ever need to hide, crouch down behind something — a crate, a hay bale — by holding Down (or S)."],["Mr. Umber","Works on angry sculptors, nosy neighbors and the tax collector. Ask me how I know."]]);return}const l=l2.results?["Told you. Called it. Somebody write down that I called it."]:["In my day, legendary adventurers wore capes. Do you own a cape? You should own a cape.","That butter swan took Brie three weeks, four hundred pounds of butter and one very cold room.","The sky did something funny this morning. Rumbled. Skies shouldn't rumble at a festival."];start([["Mr. Umber",l[tcount("umber")%l.length]]])}
 function pippa(){const l=hasNib?["Is that a PENCIL with a FACE? Best. Festival. EVER."]:["Can Dab paint ME? Make me purple! Make me a DRAGON!","Mom says the butter swan is \"art.\" I say it's breakfast.","My balloon is named Gerald. Gerald is shy."];start([["Pippa",l[tcount("pippa")%l.length]]])}
-const ENTRIES={"Ball of Clay":{short:"ball",enter:"\"Ball of Clay.\" Bold. Round. Unapologetic. Entered!",run:"Your ball is officially in the running! Spherically speaking, it's a frontrunner.",after:"Congratulations on your… participation! Spherically speaking, you were a frontrunner.",award:"for her sculpture \"Ball of Clay\""},
+const ENTRIES={"Sarah's Painting":{short:"painting",enter:"A painting! Made at home, by hand, and only a little smudged. Entered!",run:"Your painting is officially in the running! The judge is a cat, but still.",after:"Congratulations! Your painting held its own. Mr. Biscuits looked at it for almost a whole second.",award:"for her painting"},
+  "Ball of Clay":{short:"ball",enter:"\"Ball of Clay.\" Bold. Round. Unapologetic. Entered!",run:"Your ball is officially in the running! Spherically speaking, it's a frontrunner.",after:"Congratulations on your… participation! Spherically speaking, you were a frontrunner.",award:"for her sculpture \"Ball of Clay\""},
   "Lopsided Teapot":{short:"teapot",enter:"\"Lopsided Teapot.\" It leans. It dares. It probably leaks. Entered!",run:"Your teapot is officially in the running! It's leaning toward victory. Literally.",after:"Congratulations! Your teapot tried its best. Mostly sideways.",award:"for her ceramic \"Lopsided Teapot\""}};
 const entryHeld=()=>Object.keys(ENTRIES).find(has);
 const contestEntered=()=>l2.paintingEntered||l2.clayEntered;
@@ -1580,14 +1589,14 @@ function registrar(){
   l2.registered=true;
   const held=entryHeld();
   const choices=[];
-  if(!l2.paintingEntered)choices.push(["Enter my painting","painting"]);
+  if(!l2.paintingEntered&&has("Sarah's Painting"))choices.push(["Enter my painting","painting"]);
   if(!l2.clayEntered&&held)choices.push(["Enter my "+held,held]);
-  if(!choices.length){start([["Registrar",l2.clayEntered?"Your painting and your "+l2.entry+" are both entered! Good luck!":"Your painting is entered! You can also make something at the Clay Corner and bring it back before judging."]]);return}
+  if(!choices.length){start([["Registrar",l2.paintingEntered&&l2.clayEntered?"Your painting and your "+l2.entry+" are both entered! Good luck!":l2.paintingEntered?"Your painting is entered! You can also make something at the Clay Corner and bring it back before judging.":l2.clayEntered?"Your "+l2.entry+" is entered! If you bring your painting from home, I can enter that too.":"Bring me your painting, or make something at the Clay Corner, and I'll enter it!"]]);return}
   choices.push(["Nothing right now",null]);
   start([["Registrar","You can enter a painting, a clay piece, or both. What would you like to enter?",choices.map(c=>c[0]),i=>{
     const entry=choices[i][1];
     if(!entry)return;
-    if(entry==="painting"){start([["Sarah","I'd like to enter the painting I brought for the festival."],["Registrar","Painting entered! You can bring a clay piece too, if you like."]],()=>{l2.paintingEntered=true;sayToast("Your painting is entered in the art contest!")});return}
+    if(entry==="painting"){start([["Sarah","I'd like to enter the painting I brought for the festival."],["Registrar","Painting entered! You can bring a clay piece too, if you like."]],()=>{removeItem("Sarah's Painting");l2.paintingEntered=true;sayToast("Your painting is entered in the art contest!")});return}
     start([["Sarah","I made an entry! It's… a "+ENTRIES[entry].short+"."],["Registrar",ENTRIES[entry].enter]],()=>{useOne(entry);l2.entry=entry;l2.clayEntered=true;sayToast("Your "+entry+" is entered in the art contest!")});
   }]]);
 }
@@ -1650,7 +1659,7 @@ function catStuck(){
     ["Narrator","This is, by far, the nicest thing Mr. Biscuits has ever said to anyone. He trots off toward the judging stage."]
   ],()=>{l2.catFreed=true;l2.catState="judge";burst(1565,G-110,16);
     start([["Brie","WHO. TOUCHED. MY. SWAN?!"],["Brie","YOU! With the buttery fingers! STOP RIGHT THERE!"],["Sarah","Uh-oh."],["Narrator","RUN!"]],
-      ()=>{l2.chase=1;l2.chaseT=0;l2.brieX=1385;sayToast("RUN!")});
+      ()=>{l2.chase=1;l2.chaseT=0;l2.brieX=1385});
   });
 }
 const SORRY=["Sorry.","It was for a good cause!","What butter?"];
@@ -1661,7 +1670,7 @@ function pickSorry(i){
     start([["Brie",retort],["Narrator","SLAP! A cold, buttery slap. (-1 health)"],["Brie","There. Now we're even. Stay away from my swan."],["Dab","Ow. In solidarity."]],endChase);return}
   start([["Brie",retort+" I'll ask ONE more time. What do you SAY?",SORRY,pickSorry]]);
 }
-function endChase(){l2.chase=2;l2.chaseDone=true;l2.brieX=1385;l2.brieFace=-1;sayToast("Phew. Over by the art-supply stand, someone keeps squinting at the sky…")}
+function endChase(){l2.chase=2;l2.chaseDone=true;l2.brieX=1385;l2.brieFace=-1}
 function lou(){start([["Lou",hasNib?"So THAT was the shiny thing. A pencil! I'll update my notes. With a pencil. Not that one.":"There's something shiny up in the sky above the art-supply stand… but I can't catch a good glimpse. My binoculars are decorative."]].concat(hasNib||!hasDab?[]:[["Dab","Shiny things are my specialty! Well. Finding them is. Get me near that stand and press Q!"]]))}
 function inka(){
   if(l2.hub&&has("Clay Order")){removeItem("Clay Order");coins+=15;l2.clayDelivered=true;burst(2470,G-90,16,["#b9734a","#f4c84f","#fff"]);start([["Inka","My clay! You're a lifesaver. Here, for your trouble."],["Inka","I'll make something colorful with it. Something VERY colorful. Take that, fading."]],()=>sayToast("Got 15 coins!"));return}
@@ -1681,6 +1690,7 @@ function announcer(){
     ["Juniper","There's something around here you need to find first. Look for something glittery up in the sky, over by the Weather Station."],
     ["Announcer","Word is a certain paintbrush is great at revealing hidden things. (Stand near the art-supply stand with Dab and press Q!)"]
   ]);return}
+  if(!l2.spikeDown){start([["Announcer","Our judge is here! But we can't start the judging with Prickles blocking the way to the stage. Somebody deal with that cactus!"]]);return}
   runResults();
 }
 function juniper(){start([["Juniper",l2.results?"I painted it from up on the hill. Every roof, every flowerbox. I just wanted to remember it exactly like this.":"I'm Juniper. I entered a painting. I'm not nervous. I've just eaten nine kettle corns in a row for no reason."]])}
@@ -1767,7 +1777,7 @@ function mapleFinale(){
     ["Mrs. Maple","Hold still… there. He's tied to your backpack. One good hop and he'll float you right up. He's a good boy, but he's mostly air."]
   ],()=>{loot=loot.filter(l=>l.name!=="Smudgy Key");l2.mapleDone=true;l2.dogGone=true;dogOn=true});
 }
-function dropDoorKey(m){spill(m.x,G-60,"item","Smudgy Key",-s.face*60);burst(m.x,G-50,18,["#b98ad8","#fff","#f4c84f"]);sayToast("The Smudge drops a key! Grab it!")}
+function dropDoorKey(m){spill(m.x,G-60,"item","Smudgy Key",-s.face*60);burst(m.x,G-50,18,["#b98ad8","#fff","#f4c84f"])}
 function spikeChat(){
   if(hasNib){start([["Nib","Ooh, a pincushion with an attitude! Stand close and press Q — I'll handle the pointy business."],["Dab","Whatever you do, DON'T jump on him."]]);return}
   start([
@@ -1781,16 +1791,16 @@ function hitSpike(){
   if(l2.spikeInv>0)return;l2.spikeHit++;
   if(l2.spikeHit>=2){defeatSpike();return}
   l2.spikeInv=.6;l2.spikeFlash=.5;shake=.3;burst(SPIKE_X-20,G-90,16,["#7a5c99","#fff","#f4c84f"]);s.x-=30;
-  sayToast("Prickles wobbles!");
+  
 }
 function defeatSpike(){l2.spikeDown=true;gainXP("Prickles",SPIKE_X,G-190);burst(SPIKE_X,G-30,30,["#7a5c99","#fff","#f4c84f","#e5577b"]);for(let i=0;i<3;i++)spill(SPIKE_X,G-50,"coin",null,(i-1)*90);
-  start([["Nib","Got him! Pointy beats spiky. Every time."],["Announcer","The stage is clear!"+(l2.catFreed?" Everybody to the stage — Mr. Biscuits, take your seat!":" Now we just need our judge…")]],()=>{l2.pendRes=l2.catFreed&&l2.chaseDone;if(l2.pendRes)sayToast("Everyone heads over to the stage…")})}
+  start([["Nib","Got him! Pointy beats spiky. Every time."],["Announcer","The stage is clear!"+(l2.catFreed?" Everybody to the stage — Mr. Biscuits, take your seat!":" Now we just need our judge…")]],()=>{l2.pendRes=l2.catFreed&&l2.chaseDone;})}
 function nibJab(){
   if(scene==="kiln"){if(jabT<=0){jabT=.32;kilnJab()}return}
   if(jabT>0)return;jabT=.32;if(level===3&&l3Jab(center()+s.face*55))return;if(level===4&&l4Jab(center()+s.face*55))return;if(scene==="festival"&&!l2.spikeDown&&Math.abs(SPIKE_X-(center()+s.face*55))<60&&onFloor()){jabT=.32;hitSpike();return}
   const hx=center()+s.face*55,list=(scene==="festival"?fsm.concat(l2.foe?[l2.foe]:[]):scene==="outside"?smudges:[]).concat(treeFoes.filter(m=>m.scene===scene&&m.landed));let hit=0;
   for(const m of list){if(!m.alive)continue;const base=m.base??G;if(Math.abs(m.x-hx)<44&&s.y+s.h>base-80&&s.y<base){m.alive=false;hit++;gainXP("Smudge",m.x,base-70);if(m.key)dropDoorKey(m);burst(m.x,G-20,14,[INK,"#5b5277","#fff"]);spill(m.x,G-40,"coin",null,s.face*80)}}
-  if(hit&&!l2.nibCheer){l2.nibCheer=true;sayToast("JAB! Nib pokes the Smudge into confetti — and a coin pops out!")}
+  if(hit&&!l2.nibCheer){l2.nibCheer=true}
 }
 
 // ---- per-frame festival logic ----
@@ -1801,7 +1811,7 @@ function updateFestival(dt,oldFeet){
   const m=l2.foe;if(m){if(!m.alive)m.flat=Math.min(1,m.flat+dt*3);else{
     m.x+=m.dir*m.speed*dt;if(m.x<m.min||m.x>m.max){m.dir*=-1;m.x=clamp(m.x,m.min,m.max)}
     const top=m.base-32;if(s.x+s.w>m.x-20&&s.x<m.x+20&&s.y+s.h>top&&s.y<m.base){
-      if(s.vy>0&&oldFeet<=top+14){m.alive=false;s.vy=-430;burst(m.x,top,14,[INK,"#5b5277","#fff"]);coins+=3;gainXP("Smudge",m.x,top-40);sayToast("Stomped the sky Smudge! +3 coins.")}
+      if(s.vy>0&&oldFeet<=top+14){m.alive=false;s.vy=-430;burst(m.x,top,14,[INK,"#5b5277","#fff"]);coins+=3;gainXP("Smudge",m.x,top-40)}
       else if(s.inv<=0){health--;s.inv=1.3;s.vy=-320;s.x+=center()<m.x?-50:50;shake=.3;if(health<=0){crumple()}else sayToast("Ouch! Smudged! (-1 health)")}}}}
   if(l2.doorY!=null&&l2.doorY<FLOOR2.y){l2.doorY=Math.min(FLOOR2.y,l2.doorY+dt*900);if(l2.doorY>=FLOOR2.y){shake=.6;burst(DOOR_X,FLOOR2.y-10,20,["#5b5277","#fff","#b98ad8"])}}
   if(!l2.cardTaken&&Math.abs(center()-640)<26){l2.cardTaken=true;addItem("Recipe Card");burst(640,G-64,16,["#f4c84f","#fff","#e5577b"]);sayToast("Found a Recipe Card: Turnip-Butter Tonic! (Turnip + Butter Pat → Health Potion.) Chef Crumb can cook it.")}
@@ -2228,7 +2238,7 @@ function drawFestival(){
   drawLoot();drawDoodles();drawParticles();drawSarah();
   const hs=hideSpot();if(hs)drawCrate(hs);
   if(l2.maple!=null){groundShadow(l2.maple,G+2,20);sprite(l2.maple,G+3,50,76,drawMapleBody,{sy:l2.hub?1:1+Math.abs(Math.sin(time*9))*.03});
-    if(!dogOn){const k=l2.dogXfer||0,e=k*k*(3-2*k),hx=l2.maple+14,hy=G-40,sx=center(),sy=s.y+30,ax=hx+(sx-hx)*e,ay=hy+(sy-hy)*e;
+    if(!dogOn&&!l2.dogUsed&&!(l2.dogXfer>=1&&l2.mapleDone)){const k=l2.dogXfer||0,e=k*k*(3-2*k),hx=l2.maple+14,hy=G-40,sx=center(),sy=s.y+30,ax=hx+(sx-hx)*e,ay=hy+(sy-hy)*e;
       const mx=l2.maple+30+Math.sin(time*1.6)*6,my=G-160+Math.sin(time*2.2)*5,tx=center()+6,ty=s.y-70+Math.sin(time*3)*4;
       const bx=mx+(tx-mx)*e,by=my+(ty-my)*e-Math.sin(e*Math.PI)*40;
       g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo((ax+bx)/2+12,(ay+by)/2+10,bx,by);g.stroke();drawBalloonDog(bx-6,by,.75)}}
@@ -2334,15 +2344,19 @@ function reelLines(){return hasReel?[]:[
   ["Dab","Another little buddy! The more the merrier!"],
   ["Reel","At the end of the lake dock, press Space or Q to cast. When the bobber gets yanked under, press Space or Q again — fast! You've got two seconds. No pressure. Lots of pressure."]]}
 function reelGot(){if(hasReel)return;hasReel=true;l2.reelMet=true;burst(center(),s.y+10,14,["#7cc6f2","#fff","#f4c84f"]);sayToast("Reel joined you! Fish at the end of the lake dock. (E swaps buddies.)")}
-function festRegistrar(){
+function festRegistrar(justPinned){
   if(l2.festReg){registrar();return}
-  const contest=[
+  const brought=has("Sarah's Painting");
+  const contest=brought?[
     ["Registrar","Now — are you entering the Art Contest too? Name?"],
-    ["Sarah","Sarah! I brought a painting for the contest."],
-    ["Registrar","Lovely! Talk to me again whenever you're ready to submit it. You can enter just a painting, just a clay piece, or both."],
-    ["Registrar","The Clay Corner — the very first booth past the plaza — lets you make a clay piece. Bring it back here if you'd like to enter it too."],
+    ["Sarah","Sarah! And I brought my entry. A painting I made myself!"],
+    ["Registrar","Lovely! Talk to me again whenever you're ready to enter it. You can enter a painting, a clay piece, or both."]]:[
+    ["Registrar","Now — are you entering the Art Contest too? Name?"],
+    ["Sarah","Sarah! My entry is a painting I made mys— oh no."],
+    ["Sarah","I left it at home. On my easel. Drying. Next to my dignity."],
+    ["Registrar","Happens every year. You can run home for it, or the Clay Corner — the very first booth past the plaza — lets you whip something up. Bring either one back here and I'll enter it."],
     ["Registrar","Totally optional, of course. Judging starts when our judge, Mr. Biscuits, shows up. He's… late. Someone heard yowling near the playground."]];
-  const done=lines=>{l2.festReg=true;l2.registered=true;burst(1250,G-90,18);start(lines.concat(contest),()=>sayToast("Registered! Head on through to the festival →"))};
+  const done=lines=>{l2.festReg=true;l2.registered=true;burst(1250,G-90,18);start(lines.concat(contest))};
   const pay=()=>{if(coins<5){start([["Registrar","You've got "+coins+" coin"+(coins===1?"":"s")+". It's 5 to get in — or wear an official Festival Pin and walk right in! Psst: folks say there's a tree by the lake with coins in it. The lake path is just back that way."]],()=>sayToast("Not enough coins (you have "+coins+", need 5)."));return}coins-=5;done([["Registrar","Five coins — received! Here's your wristband. Welcome to the Town Art Festival!"]])};
   const bargain=()=>{l2.bargained=true;start([
     ["Sarah","Is there… any wiggle room on that price?"],
@@ -2357,8 +2371,8 @@ function festRegistrar(){
         ["Registrar","So… still 5 coins. Or a Festival Pin. Rules are rules, even for funny people."]
       ])}]])};
   const opts=has("Festival Pin")?["Pay 5 coins","I'll put my pin on"]:["Pay 5 coins"];if(!l2.bargained)opts.push("Try bargaining");if(!has("Festival Pin"))opts.push("Not right now");
-  const pick=i=>{const o=opts[i];if(o==="Pay 5 coins")pay();else if(o==="Try bargaining")bargain();else if(o==="I'll put my pin on"){pinWorn=true;sayToast("Sarah pins the Festival Pin to her dress. Fancy!");start([["Sarah","One second… *pins the Festival Pin on* …ta-da!"]],festRegistrar)}else start([["Registrar","No problem! The festival will be here. So will I. Forever, probably."]])};
-  if(pinWorn){l2.bargained=true;start([["Registrar","Welcome to the festival! Registration is 5 coi— oh! Is that an official Festival Pin you're wearing?"],["Registrar","Pin-wearers get in FREE! Put your coins away. Welcome, welcome!"],
+  const pick=i=>{const o=opts[i];if(o==="Pay 5 coins")pay();else if(o==="Try bargaining")bargain();else if(o==="I'll put my pin on"){pinWorn=true;start([["Sarah","One second… *pins the Festival Pin on* …ta-da!"]],()=>festRegistrar(true))}else start([["Registrar","No problem! The festival will be here. So will I. Forever, probably."]])};
+  if(pinWorn){l2.bargained=true;start([...(justPinned?[]:[["Registrar","Welcome to the festival! Registration is 5 coi— oh! Is that an official Festival Pin you're wearing?"]]),["Registrar","Pin-wearers get in FREE! Put your coins away. Welcome, welcome!"],
     ["Registrar","Ooh, while you're here — a little fun quiz, just for pin people. Guess my favorite color!",["Red","Blue","Green","Cyan"],k=>{
       done(k===3?[["Registrar","CYAN?! Nobody EVER guesses cyan! A pin AND good taste."],["Registrar","Which is wild, because we're all on a screen right now — you'd think I'd be an RGB girl. But I'm a printer at heart. CMYK forever. Cyan, magenta, yellow, key!"]]
         :[["Registrar",["Red","Blue","Green"][k]+"? Ohh, so close. That's an RGB answer."],["Registrar","I know, I know — we're all on a screen, so RGB makes sense. But I'm a printer at heart. CMYK! Cyan, magenta, yellow, key. Screens just aren't my type."],["Registrar","Don't worry — the pin still gets you in. Rules are rules, and the rule is: pins rule."]])}]]);return}
@@ -2366,7 +2380,7 @@ function festRegistrar(){
   start([["Registrar",(l2.bargained?"Back again! ":"Welcome to the Town Art Festival! ")+"Registration is 5 coins. (Anyone wearing an official Festival Pin gets in free.)",opts,pick]]);
 }
 function updateOrchard(){
-  if(s.x<=0&&(keys.has("a")||keys.has("ArrowLeft"))){goScene("outside",330);sayToast("Back on the road home. (Walk through the gate to return to the orchard.)");return}
+  if(s.x<=0&&(keys.has("a")||keys.has("ArrowLeft"))){goScene("outside",330);return}
   ORCH_COINS.forEach(([x,y],i)=>{if(!l2.orchCoins[i]&&Math.abs(center()-x)<22&&s.y<y+10&&s.y+s.h>y-10){l2.orchCoins[i]=1;coins++;burst(x,y,8,["#f4c84f","#fff"]);if(l2.orchCoins.every(Boolean))sayToast("Got all 5 coins from the last tree!")}});
   if(!l2.festReg&&s.x+s.w>1330){s.x=1330-s.w;if(!l2.orchMsg){l2.orchMsg=true;sayToast("A velvet rope blocks the way. Register at the table first!")}}
   if(l2.festReg&&center()>ORCH_W-24)goScene("festival",FEST_MIN+60);
@@ -2437,7 +2451,7 @@ function drawSculptures(){
   g.save();g.globalAlpha=.85;cut(()=>{g.beginPath();g.ellipse(1166,G-44,17,12,0,0,7)},"#cdeffa",{edge:5,shadow:false});cut(()=>{g.beginPath();g.arc(1176,G-62,8,0,7)},"#cdeffa",{edge:4,shadow:false});g.restore();
   g.fillStyle="#f4c84f";g.beginPath();g.moveTo(1183,G-63);g.lineTo(1192,G-60);g.lineTo(1183,G-58);g.fill();g.fillStyle=INK;circle(1178,G-64,1.4);g.fill();
   g.fillStyle="#9fdcf4";const d=(time*12)%14;g.beginPath();g.ellipse(1158,G-30+d,1.8,3,0,0,7);g.fill();g.fillStyle="rgba(124,198,242,.5)";g.beginPath();g.ellipse(1166,G-1,16,3,0,0,7);g.fill();
-  g.fillStyle=INK;g.font="bold 7px "+FONT;g.textAlign="center";g.fillText("ICE DUCK",1166,G-16);g.fillText("(MELTING)",1166,G-8);g.textAlign="left";
+  g.fillStyle=INK;g.font="bold 7px "+FONT;g.textAlign="center";g.fillText("ICE DUCK",1166,G-12);g.textAlign="left";
 }
 function drawBars(){
   for(const b of BARS){g.strokeStyle="#8a6a4d";g.lineWidth=2;g.beginPath();g.moveTo(b.x+6,b.y);g.lineTo(b.x+6,FLOOR2.y+14);g.moveTo(b.x+b.w-6,b.y);g.lineTo(b.x+b.w-6,FLOOR2.y+14);g.stroke();
@@ -2600,7 +2614,7 @@ function bouncer(){
 }
 function updateUnder(){
   if(!l2.underIntro&&s.ground){l2.underIntro=true;start([["Sarah","…Ow. Where am I?"],["Narrator","Somewhere under the town. It smells like old pennies and bad decisions."],["Dab","There's a trampoline over there! I think that's our way back up."]])}
-  if(s.y<-70&&s.vy<0){goScene("festival",HOLE.x+HOLE.w+40,G-220);s.vy=-150;sayToast("BOING! Sarah sails out of the hole and lands back in town.")}
+  if(s.y<-70&&s.vy<0){goScene("festival",HOLE.x+HOLE.w+40,G-220);s.vy=-150}
 }
 function drawUnder(){
   g.fillStyle="#2b2540";g.fillRect(0,0,W,H);g.save();g.translate(-camera,0);
@@ -2758,7 +2772,7 @@ function beachInteract(){
   return null;
 }
 function lhInteract(){
-  if(near(150,40)&&onPlat(G))return["Back to the beach",()=>{goScene("beach",LH_DOOR);sayToast("Back out on the beach.")}];
+  if(near(150,40)&&onPlat(G))return["Back to the beach",()=>{goScene("beach",LH_DOOR)}];
   for(const [x,y] of LH_SAVES)if(near(x,30)&&onPlat(y))return["Save at the Save Block",()=>saveL3(x,y)];
   if(l3.bossDone&&!l3.lit&&near(LAMP_X,70)&&onPlat(DY))return T3("Set the gems in the lamp",lamp);
   if(l3.replay&&l3.lit&&near(LAMP_X,70)&&onPlat(DY))return T3("Step into the beam",rideBeamHome);
@@ -2857,7 +2871,7 @@ function updateFoes3(dt,oldFeet){
       const stomp=s.vy>0&&oldFeet<=top+14;
       if(stomp){
         if(f.type==="crab"&&clawsUp(f)){hurt3(f.x,"PINCH! (-1 health)")}
-        else if(f.type==="hermit"&&!(f.flip>0)){s.vy=-430;burst(f.x,top,6,["#fff","#c9d6d4"]);if(!l3.tinkTip){l3.tinkTip=true;sayToast("TINK!")}}
+        else if(f.type==="hermit"&&!(f.flip>0)){s.vy=-430;burst(f.x,top,6,["#fff","#c9d6d4"]);if(!l3.tinkTip){l3.tinkTip=true}}
         else{killFoe(f);s.vy=f.ride!=null?-320:-430}
       }else if(!(f.type==="hermit"&&f.flip>0))hurt3(f.x,f.type==="crab"?"Pinched by a Sidecrab! (-1 health)":"Ouch! (-1 health)");
     }
@@ -3556,14 +3570,14 @@ function gatherSave(){
   return{v:1,saved:Date.now(),level,scene:checkpointScene,x:checkpoint+s.w/2,feet:checkpointY!=null?checkpointY+s.h:G,
     cp:{scene:checkpointScene,x:checkpoint,y:checkpointY,shop:checkpointScene==="shop"?(checkpointShop||shopId):null,kilnRoom:checkpointKilnRoom},coins,maxHealth,health,xp,plv,journal,items:[...items],counts:{...counts},potUses:[...potUses],
     buddies:{hasDab,hasNib,hasReel,hasScoop,equipped,pinWorn,shield},
-    l1:{doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},
+    l1:{doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,paintingTaken,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},
     doodles:doodles.map(d=>d.found),smudges,treeFoes:JSON.parse(JSON.stringify(treeFoes)),treeHarvested:{...treeHarvested},l2:JSON.parse(JSON.stringify(l2)),l3:Object.fromEntries(L3_KEEP.map(k=>[k,l3[k]])),l4:Object.fromEntries(CL_KEEP.map(k=>[k,l4[k]])),l5:JSON.parse(JSON.stringify(l5))};
 }
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(gatherSave()))}catch(e){}}
 function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return d&&d.v===1?d:null}catch(e){return null}}
 function applySave(d){
   level=d.level;const L1=d.l1||{};
-  ({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk}=Object.assign({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},L1));
+  ({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,paintingTaken,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk}=Object.assign({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},L1));
   (d.doodles||[]).forEach((f,i)=>{if(doodles[i])doodles[i].found=f});smudges=d.smudges||[];treeFoes=d.treeFoes||[];treeShakes={};treeHarvested={...(d.treeHarvested||{})};
   items=[...d.items];for(const k in counts)delete counts[k];Object.assign(counts,d.counts);
   potUses=Array.from({length:count("Pot")},(_,i)=>clamp(Number(d.potUses?.[i])||5,1,5));
@@ -3717,14 +3731,14 @@ function returnHome(){
 }
 function hubInteract(){
   if(onF2()){
-    if(near(1050,40))return["Ride the elevator down",()=>{l2.hubStep=Math.max(l2.hubStep,1);goScene("festival",1050,G-s.h);camY=0;sayToast("Ding! Ground floor.")}];
+    if(near(1050,40))return["Ride the elevator down",()=>{l2.hubStep=Math.max(l2.hubStep,1);goScene("festival",1050,G-s.h);camY=0}];
     if(near(DOOR_X,44))return["Go back to the Watercolor Coast",()=>startLevel3(true)];
     if(near(DOOR2_X,44))return l2.clayErrand?["Go through the orange door",startLevel4]:["Try the orange door",()=>start([["Dab","Mrs. Maple was waving at us downstairs. Let's say hi before we go!"]])];
     for(let i=2;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
     return null;
   }
   if(!onFloor())return null;const T=(l,f)=>[l,f,true];
-  if(center()>1030&&near(1050,26))return["Ride the elevator up",()=>{goScene("festival",1050,FLOOR2.y-s.h);camY=clamp(s.y-150,FLOOR2.y-250,0);sayToast("Ding! Second floor.")}];
+  if(center()>1030&&near(1050,26))return["Ride the elevator up",()=>{goScene("festival",1050,FLOOR2.y-s.h);camY=clamp(s.y-150,FLOOR2.y-250,0)}];
   if(near(l2.maple,30))return T("Talk to Mrs. Maple",hubMaple);
   if(near(MUG_STAND_X,40)&&!(l2.town&&l2.town.mug))return has("Handmade Mug")?["Put your mug on the stand",placeMug]:["Look at the empty stand",()=>sayToast("An empty little stand. Something mug-shaped goes on the shelf.")];
   if(near(QUILL_X,30))return T("Talk to Quill",quill);
@@ -3987,7 +4001,7 @@ function clayGroundUnder(){let best=floorAt(center());if(best!=null&&best<s.y+s.
 function l4Pre(dt){
   const f=l4.fer;f.px=f.x;f.py=f.y;
   if(l4.ferryGo!=null){const sp=l4.pull!=null?.22:.42;l4.ferry+=Math.sign(l4.ferryGo-l4.ferry)*sp*dt;if(Math.abs(l4.ferry-l4.ferryGo)<sp*dt){l4.ferry=l4.ferryGo;l4.ferryGo=null;l4.hookT=0;l4.pull=null;
-    if(l4.ferry===1&&scene==="clay"&&s.plat===f&&!l4.ferried){l4.ferried=true;sayToast("The ferry bumps against the far bank. All ashore!")}}}
+    if(l4.ferry===1&&scene==="clay"&&s.plat===f&&!l4.ferried){l4.ferried=true}}}
   l4.hookT=Math.max(0,l4.hookT-dt);
   f.x=FERRY.a+(FERRY.b-FERRY.a)*l4.ferry;f.y=FERRY.y+Math.sin(time*2)*1.5;
   if(scene==="clay"&&s.ground&&s.plat===f){s.x+=f.x-f.px;s.y=f.y-s.h}
@@ -4033,7 +4047,7 @@ function updatePots(oldFeet){
 function updateTips(dt){
   for(const p of CL_PLATS){if(!p.tip)continue;const st=tipS(p);
     if(st.down>0){st.down-=dt;if(st.down<=0){st.down=0;st.t=0}continue}
-    if(s.ground&&s.plat===p){st.t+=dt;if(!l4.tipTip&&st.t>.2){l4.tipTip=true;sayToast("Whoa! This shelf is tipping!")}
+    if(s.ground&&s.plat===p){st.t+=dt;if(!l4.tipTip&&st.t>.2){l4.tipTip=true}
       if(st.t>1.05){st.down=2.4;s.plat=null;s.ground=false;s.vy=40;burst(p.x+p.w/2,p.y,10,["#c58a52","#fff"])}}
     else if(st.t>0)st.t=Math.max(0,st.t-dt*.6)}
 }
@@ -4163,7 +4177,7 @@ function gangTalk(){
   start([["Narrator","The big teapot and the two teacups standing in front of the Clay Store turn around with a rattle of china. They've been waiting for Sarah."]],()=>ask1(false));
 }
 function gangBeaten(){
-  if(l4.gang==="fight"){l4.gang="won";sayToast("The teapot gang is broken up!");return}
+  if(l4.gang==="fight"){l4.gang="won";return}
   if(l4.gang==="fight2"){l4.gang="won2";if(l4.doorGone)finishL4();else montyTakesDoor()}}
 function gangReturns(){
   l4.gang="talk2";l4.balls=[];s.face=1;
@@ -4200,9 +4214,8 @@ function updateClay(dt,oldFeet){
 function enterNook(){goScene("nook",150);s.face=1;
   if(!l4.nook){l4.nook=true;start([
     ["Narrator","Sarah crawls along the painted footprints, through a low, dusty passage… and pops out in a forgotten little pottery nook."],
-    ["Dab","Somebody used to work in here, a long time ago. Ooh, and I smell a doodle."]])}
-  else sayToast("Back in the hidden pottery nook.")}
-function leaveNook(){clayGo(CL_NOOK+50,floorAt(CL_NOOK+50));s.face=1;sayToast("Back out on the delivery road.")}
+    ["Dab","Somebody used to work in here, a long time ago. Ooh, and I smell a doodle."]])}}
+function leaveNook(){clayGo(CL_NOOK+50,floorAt(CL_NOOK+50));s.face=1}
 
 // ---- interactions ----
 function clayInteract(){
@@ -5251,8 +5264,7 @@ start([
   ["Narrator","Once upon a Tuesday, in a town made mostly of paper and optimism, there lived an artist named Sarah."],
   ["Narrator","Today was the Town Art Festival. Sarah had painted a painting for it. Herself. By hand."],
   ["Sarah","The paint's almost dry. It only smudged three times. Four, if you count my face."],
-  ["Narrator","Meanwhile, outside, the town fountain had started sending its water UP. Which is the wrong way."],
-  ["Sarah","Okay! Grab my things from the wardrobe, then out the door. What could possibly be weird today?"],
+  ["Sarah","Festival day! What could possibly be weird today?"],
   ["Narrator","(So many things.)"]
 ],null);
 requestAnimationFrame(frame);
