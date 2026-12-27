@@ -236,3 +236,7 @@ Scoop’s ground-pile and fossil animations now thrust downward; clay walls use 
 This snapshot includes the current Chapter 2-2 build, Scoop, cart routes, pottery, Burrower redesign and directional clay mine. The proposed replacement-Designer/rainbow-trials storyline remains a discussion proposal and has not been applied.
 
 [Play the game](https://ssukin.github.io/art_game/) · [Edit the game on GitHub](https://github.com/ssukin/art_game/edit/main/index.html)
+
+
+## Art pass (2026-12-27)
+The whole game now has softer, shaded paper art: wood grain floors and furniture, textured walls, layered soil and grass outside, detailed houses, stone and brick interiors, and a redrawn bedroom. Gameplay and where things stand are unchanged.
