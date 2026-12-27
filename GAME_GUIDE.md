@@ -135,6 +135,8 @@ A new seller must use this window (`openVendor` / `VENDORS`), not a dialogue men
 
 **Cooking and potions.** Chef Crumb and Madame Fizz use the same window in a recipe mode, with **All recipes** and **Can make** filters.
 
+**Breakfast Plate (recipe, Sarah 2026-12-27):** 2 Fresh Eggs + 1 Turkey Bacon, cooked by Chef Crumb, restores 6 health. The recipe card is found in 2-2 (see secrets). **Turkey Bacon isn't in the game yet**: it comes once Sarah starts **farming**, a planned future feature. Until then the cooking window shows the card as "Bacon comes later" and the ingredient as "Turkey Bacon (farm, later)" so it never looks like a bug.
+
 **Other trades**
 - Marina: 3 Seashells for the Shell Shield.
 - Waffles: Dog Food for 3 Fresh Eggs.
@@ -226,13 +228,14 @@ Paper craft, in the spirit of Super Paper Mario:
 
 ### Color
 - **The town is always in full color.** Never gray or desaturate the hub.
+- **No level or area is dulled as a whole** (Sarah, 2026-12-27: "for now it shouldn't be purposefully dulled in full"). Every level starts in full color. Gray is used *strategically*, on single things.
 - The only gray moments are:
   - the brief flash after the judging, when the color comes fully back;
   - things that are faded on purpose so Dab can restore them (one gray flower, one sign, steps, windows, a dock);
   - unopened rainbow doors.
 - Level palettes:
   - **Town:** sunny sky blue, green grass, pastel shops.
-  - **Level 1:** sunset and coral. It is faded pink-gray until the lamp is lit, then glowing orange with coral reefs.
+  - **Level 1:** sunset and coral, in full color from the start. Lighting the lamp is still the payoff: the lantern glows and the beam sweeps the coast. (It used to be faded pink-gray until the lamp; that was removed 2026-12-27.)
   - **2-1:** warm terracotta village under a peach sunset.
   - **2-2:** brick kilns, warm tiles, darker caves.
 - Common accents: yellow `#f4c84f`, pink `#e5577b`, cream `#fffdf6` / `#fff3d6`, sky `#7cc6f2`, teal `#17a398` / `#2fb3a7`, terracotta `#c8643c`, wood `#8d5a36` / `#a8714a`.
@@ -463,9 +466,9 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 4. Narrow passage with clay creatures.
 5. Rolling-ball road with shelters.
 6. Hidden nook (optional): the pot puzzle gives the Soup Recipe.
-7. Collection pit, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
+7. Collection pit, a **Save Block** on the near bank, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
 8. Crumbling uphill route, then the wide landing fight, then the uphill delivery lane.
-9. **Teapot gang.**
+9. **Teapot gang.** The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
 10. Clay Store: questions, shopping, the prepaid Clay Order and a Save Block.
 11. The return door fades to gray. "Chapter 2-1 complete!" The marked draft door leads into 2-2.
 
@@ -517,7 +520,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 - The hole down into **Undertown** (Town Map, shops, the fossil).
 - Library roof chest, then sky clouds, then the one-time fairy (+5 max health).
 - Arcade mini-game.
-- Cooking: Health Potion, Cheese, and Soup once the Soup Recipe is found.
+- Cooking: Health Potion, Cheese, Soup once the Soup Recipe is found, and Breakfast Plate once its recipe is found (needs Turkey Bacon, which comes with farming later).
 
 **Level 1**
 - Shell Shield trade.
@@ -528,6 +531,9 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 - Secret chest left of the landing.
 - The hidden nook pot puzzle.
 - The upper row of tipping shelves.
+
+**2-2**
+- **Breakfast Plate Recipe:** in The Clay Diggings, right after you come in, a low squeeze runs under a boulder. The recipe card glows inside the gap, so you can see it from the floor. Crawl in (hold Down and walk) to take it. You can't stand up inside; you can also hop on top of the boulder and walk past.
 - Coins under the canal steps.
 - Canal fishing.
 
@@ -563,8 +569,10 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | Gulls steal coins | Level 1 crates | 2-1 canal | Ferry ride |
 | Color or order puzzle | Registrar color quiz | Lighthouse gem order, 2-1 nook pots | Dab coloring |
 | Digging (Scoop) | 2-2 clay pile | Mine, Burrower tail, Undertown fossil | Cart routes |
-| Hide behind crates (Down) | Brie's chase | **One-off so far** (see ideas) | |
-| Crawl through low gaps (Down) | 2-1 nook passage | **One-off so far** (see ideas) | |
+| Hide behind crates (Down) | Brie's chase | **One-off so far.** Not in the teapot gang fight (Sarah: no hiding there). Still on the ideas list for a later level. | |
+| Crawl through low gaps (Down) | 2-1 nook passage | **2-2 Clay Diggings squeeze** with the Breakfast Plate Recipe visible inside (added 2026-12-27) | A low gap under a boulder you could also climb over; next: crawl under a hazard (vents, rolling balls) |
+| Save Block before a hard part | Every level | 2-1 near canal bank (added 2026-12-27) | |
+| Picture hints (no sentences) | Level 1 Dab sign | 2-2 cart (↓ leave, ↑ jump) and mine (arrows + Q = dig) | |
 | Balloon (higher jump) | Inka's stand | Library roof and sky clouds | |
 
 ## 8. Systems glossary (code names)
@@ -594,4 +602,5 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 3. **Chapter 2-2** is a draft by another assistant. Its pacing, length and story beats (gray glaze, the folded door, the Burrower) are waiting on her playtest.
 4. **The Grimy Grotto and the mysterious gate** have no plans yet.
 5. **The gray flash after judging:** she suggested it. Confirm she's happy that it's the only time the town goes gray.
-6. **The contest entry window:** can the painting still be fetched from home after the judging has started? It currently can't, because entries close at the results.
+6. **Farming** (planned, Sarah 2026-12-27): where it starts and what it grows. Turkey Bacon for the Breakfast Plate comes from it.
+7. **The contest entry window:** can the painting still be fetched from home after the judging has started? It currently can't, because entries close at the results.

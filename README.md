@@ -82,7 +82,7 @@ Hints come before the reveal: Gus says the floor above the elevator wasn't there
 
 The red door on the festival's second floor leads into Level 1. It's split into sub-levels, each with a title card.
 
-**1-1: The Watercolor Coast.** Sarah lands face-first on a beach that's still wet paint, with the colors running into the sea. The coast is a sunset-and-coral page: faded pinks and grays at first, then a glowing orange sunset with coral reefs under the water once the lighthouse is lit.
+**1-1: The Watercolor Coast.** Sarah lands face-first on a beach that's still wet paint, with the colors running into the sea. The coast is a sunset-and-coral page in full color, with coral reefs under the water. Lighting the lighthouse lamp makes the lantern glow and sends its beam across the coast.
 - **Marina**, a hermit crab who runs (and is) the Shell Shack, says the sand and sea are full of treasure. She trades **3 Seashells for her Shell Shield**: use it from Pockets and a bubble blocks the next **2 hits**, then breaks away.
 - With Dab equipped, **Q** paints hidden things in the sand back into view: Seashells, little piles of coins and a **Heart Necklace** with a big red heart-shaped gem (the **Red gem**). Walk over them to pick them up. There's no digging in Level 1.
 - Past the first stretch of beach are the **Tide Flats**. The tide goes out for about 6 seconds, then rolls in and stays in for a few seconds. Run across while it's out, or wait it out on one of the two tall rocks. Get caught on the flats when the water's up and the tide sweeps you back to the last safe spot (-1 health). There are four rocks along the way, and hidden treasure on the flats, too.
@@ -260,3 +260,8 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - Level 2 backgrounds are calmer: small pot stacks, a faded far village, softer brick walls. 2-2 room names fade after a moment.
 - **New in 2-1: the shelf drop.** Just before the delivery road, a pit is crossed only on shelves that swing down if you stand too long, ending on a cracked plank. A hanging pot with a coin sits above the third shelf.
 - Houses are redrawn with rounder shapes and less decoration (no flat shutters). The lighthouse, its doors and the shipwreck in Level 1 are redrawn, and the floating coral in the water is gone.
+- Level 1 is in full color from the start (no whole-scene graying anywhere; single gray things are still used on purpose). The lamp's glow and beam are the payoff.
+- The teapot gang fight fills exactly one screen in front of the Clay Store, with a brick pillar and flag marking each edge.
+- New Save Block in 2-1 on the near canal bank, before the ferry.
+- New secret in 2-2: a low squeeze under a boulder at the start of The Clay Diggings. The Breakfast Plate Recipe glows inside; crawl in (hold Down) to take it. Breakfast Plate = 2 Fresh Eggs + 1 Turkey Bacon (+6 health). Turkey Bacon comes later with farming, so the cooking window marks it "Bacon comes later".
+- 2-2's cart and mine hints are now picture cards (key caps and small drawings) instead of sentences.
