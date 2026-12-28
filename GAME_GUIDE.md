@@ -100,7 +100,7 @@ A pink **!** over Sarah means something nearby can be used with Space. The on-sc
 
 | Buddy | What it is | Where Sarah gets it | Q does |
 |---|---|---|---|
-| **Dab** | Paintbrush | Mrs. Maple's grandmother's chest (Level 0, Part 1) | Paints faded or hidden things back into view: signs, steps, dock, shells, gems, windows. Hidden doodles pop into coins. |
+| **Dab** | Paintbrush | Mrs. Maple's grandmother's chest (Level 0, Part 1) | Paints faded or hidden things back into view: signs, steps, dock, shells, gems. Hidden doodles pop into coins. |
 | **Nib** | The designer's pencil | Festival, above the art-supply stand (revealed by Dab) | Jab attack. It flips Hermit Smudges. |
 | **Reel** | Fishing pole | Shipwreck chest (Level 1) | Fishing, and hooking **any ring**, by the ring rules below |
 | **Scoop** | Shovel | Old toolbox in 2-2's Abandoned Spur | Digs down into red clay (floor patches, mine plugs, Burrower pits and pillar footings), the Undertown fossil, and strikes the Burrower |
@@ -255,7 +255,7 @@ Paper craft, in the spirit of Super Paper Mario:
 - **No level or area is dulled as a whole** (Sarah, 2026-12-27: "for now it shouldn't be purposefully dulled in full"). Every level starts in full color. Gray is used *strategically*, on single things.
 - The only gray moments are:
   - the brief flash after the judging, when the color comes fully back;
-  - things that are faded on purpose so Dab can restore them (one gray flower, one sign, steps, windows, a dock);
+  - things that are faded on purpose so Dab can restore them (one gray flower, one sign, steps, a dock);
   - unopened rainbow doors.
 - Level palettes:
   - **Town:** sunny sky blue, green grass, pastel shops.
@@ -493,7 +493,7 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 4. Fish up the Blue gem.
 5. Hoop swings, the mid-air pit hoop, the far-rock pull, the crates with gulls, then the drawbridge.
 6. Lighthouse climb:
-   - Three gray windows that Dab colors. Their order bottom to top is the lamp order, random each game.
+   - Three colored windows on the climb, always **green, red, blue** from the bottom up (Sarah, 2026-12-28). That order is the lamp order. They are in color from the start; no Dab step.
    - The Green gem.
 7. **The Blot.** Then gems in the lamp in window order lights the coast. A wrong order just pops the gems back out.
 8. The Red Star drops in when The Blot is beaten; light the lamp, then ride the beam home.
@@ -636,7 +636,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 | Mechanic | Introduced (safe) | Comes back | Combined with |
 |---|---|---|---|
 | Stomp | Level 0 road, Smudges | Every level | Nib jab (Prickles can't be stomped); hanging pots |
-| Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem, dock and windows, 2-1 fork sign and staircase | Lighthouse window colors set the lamp order |
+| Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem and dock, 2-1 fork sign and staircase | The lighthouse windows (green, red, blue, bottom to top) set the lamp order |
 | Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Stomp (flip, then stomp) |
 | Reel: swing ring (pendulum, let go with momentum) | Level 1 hoops | Mid-air pit hoop; **2-2 gallery: two rings per crossing** | Pull rings in the same run; torn floors below |
 | Reel: pull across | Level 1 far rock | 2-1 canal banks | Ferry ride |

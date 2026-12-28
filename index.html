@@ -2902,7 +2902,8 @@ const BEACH_SAVES=[8170];
 // past the swings: a ring on a far rock pulls Sarah across the sea (and a mooring post pulls her back); then crates and gulls; then a drawbridge whose ring pulls it down
 const PULL_RINGS=[{x:7282,y:G-112,landX:7345,landY:G-60,a:6540,b:7250,dir:1},{x:6742,y:G-112,landX:6700,landY:G,a:7262,b:7420,dir:-1}],BRIDGE3={x0:8400,x1:8700,len:300},SEA3=[[6760,8060],[8400,8700]],PULL_SIGN=6610;
 const CORALS=[[4180,"#ff7f6e"],[4420,"#f46b8a"],[4700,"#ffb36b"],[5230,"#ff9f80"],[5480,"#f46b8a"],[5720,"#ff7f6e"],[6880,"#ffb36b"],[7120,"#f46b8a"],[7560,"#ff7f6e"],[7820,"#ff9f80"],[8480,"#f46b8a"],[8620,"#ffb36b"]];
-// the three gray windows on the lighthouse climb (bottom to top). Dab colors them; their order is the lamp order.
+// the three colored windows on the lighthouse climb, always green, red, blue from the bottom up (Sarah, 2026-12-28). Their order is the lamp order.
+const WIN_ORDER=["Green","Red","Blue"];
 const WIN3=[150,-650,-1450],GEM_COL={Red:"#e5463f",Green:"#5fb35a",Blue:"#3b8fd6"},GEM_ITEM={Red:"Heart Necklace",Green:"Green Gem",Blue:"Blue Gem"};
 const LH_STATIC=[
   {x:560,y:355,w:150},{x:330,y:275,w:150},{x:700,y:115,w:150},{x:470,y:35,w:150},{x:250,y:-45,w:130},
@@ -2920,7 +2921,7 @@ const LH_SAVES=[[395,-1940]];
 const GEM_G={x:150,y:-850},SHIELD_CHEST={x:630,y:-1380},POTION_TOP={x:310,y:DY},LAMP_X=540;
 let l3={},shield=0,checkpointY=null,chapterCard=null;
 function resetL3(){
-  l3={t:0,winOrder:["Red","Green","Blue"].sort(()=>Math.random()-.5),wins:[false,false,false],bridgeDown:false,bridgeT:0,zip:null,lampTries:0,marina:false,marinaTalk:0,traded:false,dig:DIGS.map(()=>0),reel:false,blue:false,fishN:0,gemAt:1+Math.floor(Math.random()*5),lastCatch:"Sea Perch",
+  l3={t:0,winOrder:WIN_ORDER.slice(),wins:[true,true,true],bridgeDown:false,bridgeT:0,zip:null,lampTries:0,marina:false,marinaTalk:0,traded:false,dig:DIGS.map(()=>0),reel:false,blue:false,fishN:0,gemAt:1+Math.floor(Math.random()*5),lastCatch:"Sea Perch",
     inLH:false,green:false,shieldChest:false,potion:false,boss:null,bossDone:false,lit:false,litT:0,safe:{x:150,y:G-s.h},tinkTip:false,crabTip:false,necklace:false,
     movers:LH_MOVERS.map(m=>({...m,x:m.x0,y:m.y0,px:m.x0,py:m.y0,h:14,mover:1})),
     foes:[
@@ -3196,7 +3197,7 @@ function lamp(){
 }
 function lampSputter(){l3.lampTries=(l3.lampTries||0)+1;shake=.25;burst(LAMP_X,DY-40,18,["#9a958c","#fff",INK]);
   start([["Reel","Fzzt… it sputtered. The gems popped right back out."],
-    ["Dab",l3.wins.every(Boolean)?"The windows on the way up! Bottom to top. That has to be the order.":l3.wins.some(Boolean)?"Some windows on the way up are still gray. I should color the rest.":"Hmm. There were gray windows on the way up. I bet I could color them in."]],()=>{l3.placed=null})}
+    ["Dab","Remember the colored windows on the way up? Bottom to top. I bet that's the order."]],()=>{l3.placed=null})}
 function lightLamp(){
   removeItem("Heart Necklace");removeItem("Blue Gem");removeItem("Green Gem");
   start([["Reel","It's humming… it's WORKING!"]],()=>{l3.lit=true;l3.placed=null;flash=1;burst(LAMP_X,DY-110,40,["#e5463f","#5fb35a","#3b8fd6","#fff","#ffb36b"]);
@@ -3590,7 +3591,7 @@ function drawShieldBubble(){if(shield<=0)return;g.save();g.globalAlpha=.35+Math.
 function objectiveL3(){
   if(l3.replay)return scene==="lighthouse"&&s.y<DY+200?"Step into the lighthouse beam to ride home.":"Replaying the Watercolor Coast. When you're ready, climb the lighthouse and step into the beam to ride home.";
   if(l3.lit)return"Level 1 complete! The lighthouse shines again.";
-  if(l3.bossDone)return has("Green Gem")?(l3.wins.every(Boolean)?"Set the gems in the lamp, bottom to top, in the order of the colored windows.":"Set the three gems in the lamp. The order matters. Were there gray windows on the way up?"):"The lamp needs the Green Gem! It's hidden in the lighthouse — on the left side, above the big landing. (Drop down through the gap on the left of the deck.)";
+  if(l3.bossDone)return has("Green Gem")?"Set the gems in the lamp in the order of the colored windows you climbed past, bottom to top.":"The lamp needs the Green Gem! It's hidden in the lighthouse — on the left side, above the big landing. (Drop down through the gap on the left of the deck.)";
   if(l3.boss)return"Defeat The Blot! Jab its tentacles with Nib (Q) when they slam down, dodge the ink drops, and stomp its head when it peeks over the railing.";
   if(scene==="lighthouse")return"Climb to the top of the lighthouse — ride the moving platforms!"+(has("Green Gem")?"":" Keep an eye out for the Green Gem; it's somewhere hard to reach.");
   if(has("Heart Necklace")&&has("Blue Gem"))return center()>8060?"Hook the drawbridge's ring with Reel to pull it down.":center()>6300?"Reel hooks any ring. A ring across the water pulls you over.":"You have the Red and Blue gems! Head past the shipwreck to the lighthouse.";
@@ -3598,7 +3599,7 @@ function objectiveL3(){
   if(l3.marina)return"Equip Dab (E) and press Q to bring hidden things in the sand back into view, then walk over them. Check out the shipwreck offshore — hop across the rocks.";
   return"Say hi to the hermit crab waving from the shell shack.";
 }
-function beatsL3(){return[["Meet Marina",l3.marina],["Find the Heart Necklace (Red gem)",l3.necklace],["Open the shipwreck's treasure chest",l3.reel],["Fish up the Blue Gem",l3.blue],["Pull down the drawbridge",l3.bridgeDown],["Enter the lighthouse",l3.inLH],["Find the Green Gem",l3.green],["Color the three lighthouse windows",l3.wins.every(Boolean)],["Defeat The Blot",l3.bossDone],["Light the lighthouse",l3.lit]]}
+function beatsL3(){return[["Meet Marina",l3.marina],["Find the Heart Necklace (Red gem)",l3.necklace],["Open the shipwreck's treasure chest",l3.reel],["Fish up the Blue Gem",l3.blue],["Pull down the drawbridge",l3.bridgeDown],["Enter the lighthouse",l3.inLH],["Find the Green Gem",l3.green],["Defeat The Blot",l3.bossDone],["Light the lighthouse",l3.lit]]}
 // ---- level 3 cheats ----
 function cheat3(){cheatBase();hasNib=true;l2.nibMet=true;l2.done=true;startLevel3();dlg.on=false;equipped="Nib"}
 function cheatBeach(x,y){dlg.on=false;scene="beach";s.x=x-s.w/2;s.y=(y??G)-s.h;s.vy=0;camY=0;camera=clamp(s.x-350,0,BEACH_W-W);l3.marina=true}
@@ -3852,7 +3853,7 @@ function applySave(d){
   devNotice=null;pottery=null;
   if(d.scene==="kiln")kilnEnter(l5.room,d.x,{loading:true,feet:d.feet});else goScene(d.scene,d.x,d.feet-s.h);
   camY=scene==="clay"?clamp(s.y-(G-s.h),-640,240):scene==="festival"?clamp(s.y-150,FLOOR2.y-250,0):scene==="lighthouse"?clamp(s.y-300,DY-420,0):0;if(scene==="clay")l4.safe={x:s.x,y:s.y};
-  migrateStars();
+  migrateStars();l3.winOrder=WIN_ORDER.slice();l3.wins=[true,true,true];
   sayToast("Welcome back! You're at your last Save Block.");
 }
 function newGameFromTitle(){titleMenu=null}

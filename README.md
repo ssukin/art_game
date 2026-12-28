@@ -183,7 +183,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 1. **The climb.**
    - Moving platforms, and **cracked shelves** that crumble a second after you land (they grow back).
    - Ink drips fall from above. About 1 in 10 becomes a Smudge.
-2. **The windows.** Three gray windows line the climb. Dab colors each one red, green or blue. **Their bottom-to-top order is the lamp order**, and it changes every new game.
+2. **The windows.** Three colored windows line the climb: **green, red, blue** from the bottom up. **That bottom-to-top order is the lamp order**, the same every game.
 3. **The Green Gem.** Above the big landing, a painted-over nook on the left: ride the lift, cross a crumbling ledge, and stomp a path through the Smudges on the moving bar. Dab reveals the gem.
 4. **Before the boss:** a Health Potion and a **Save Block**.
 
