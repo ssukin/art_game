@@ -405,7 +405,7 @@ function getInteract(){
     if(near(TURKEY_PEN+90,80)&&onFloor())return T2("Talk to the turkey",gobble);
     if(near(1280))return["Talk to the flower",bonusFlower,true];
     if(near(2800)&&stormDone)return[hasDab&&!flowerRestored?"Restore color with Dab":"Talk to the flower",sadFlower,true];
-    if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10)}];
+    if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10);shakeTree(2993)}];
     if(near(2993,45)&&onFloor())return["Shake the tree",()=>shakeTree(2993)];
   }
   if(scene==="resident"){

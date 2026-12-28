@@ -154,7 +154,7 @@ A new seller must use this window (`openVendor` / `VENDORS`), not a dialogue men
 - Each water has its own fish: the lake, the sea and the canal. The README has the table.
 
 ### Trees
-- Space beside a tree shakes it. The first shake drops **exactly 2 apples**, and every tree shows 2.
+- Space beside a tree shakes it. Shaking is **always allowed**, from the very start; no tree waits for a later point in the story. On the first road, taking the ladder shakes the ladder tree too. The first shake drops **exactly 2 apples**, and every tree shows 2.
 - Later shakes have a 50% chance of a Branch, 10% of a falling Smudge, and 40% of nothing.
 
 ### Bottom-of-screen messages (strict)

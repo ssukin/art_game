@@ -52,6 +52,7 @@ Open `index.html` in a desktop browser. The published build lives on GitHub Page
 | **↑** while sliding on a wall | **Wall jump**: kick off to the opposite wall (from Chapter 2-1) |
 | **S** or **↓** | Climb down; crouch; **crawl** through low gaps (hold and walk) |
 | **Space** | Talk, open, read, go through doors (one press); advance dialogue |
+| **Space** beside an apple tree | Shake it, any time and from the very start. The first shake drops **2 Apples** (+2 health each); later shakes may drop a Branch, a Smudge, or nothing. Taking the ladder from the first tree shakes it too. |
 | **Q** | Use your equipped buddy |
 | **E** | Swap buddies |
 | **F** | Scoop's dig shortcut |
@@ -218,7 +219,6 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
   - **Lost & Found** (the Old Sketch).
   - **Arcade**: Stop the Smudge, 1 coin a game.
   - **Alchemy**: Madame Fizz's potions.
-- **Shake the trees.** The first shake drops **2 Apples** (+2 health each). Later shakes may drop a Branch, a Smudge, or nothing.
 - **Nutty Nancy**, a squirrel in a purple party hat, wanders the plaza between the bakery and the library. Say yes when she offers some truths. Every one of them is true.
 - **Secret: the Whisker Lounge.** In Polly's pet store, walk past the counter to the back door and knock. A voice asks for the password. (Hint: ask Nutty Nancy.) Inside are a cat on piano, a dog on drums, a goldfish bartender and a chest with **30 coins**.
 - Still closed: the Grimy Grotto and the mysterious gate.
