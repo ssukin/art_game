@@ -63,7 +63,6 @@
     <button class="button" data-cheat="fight">L0-2: Smudge fight</button>
     <h4>Back in town after Level 1</h4>
     <button class="button" data-cheat="homeL1">Return home from Chapter 1 (plays the scene)</button>
-    <button class="button" data-cheat="homeL2">Return home after Level 2 (barn errand, fossil bone, Potter)</button>
     <button class="button" data-cheat="hub">Hub: back in town after Level 1</button>
     <button class="button" data-cheat="shop">Hub: general store (fish + bait)</button>
     </section>
@@ -107,6 +106,8 @@
     <button class="button" data-cheat="c22gate">2-2: the Master Kiln door</button>
     <button class="button" data-cheat="c23">Start Chapter 2-3 (clay mine)</button>
     <button class="button" data-cheat="c22boss">2-3: the Kiln Burrower</button>
+    <h4>Back in town after Level 2</h4>
+    <button class="button" data-cheat="homeL2">Back in town after Level 2 (barn errand, fossil bone, Potter)</button>
     </section>
     <section class="cheat-group" aria-labelledby="cheats-general">
     <h3 id="cheats-general">General testing controls</h3>
@@ -5828,7 +5829,7 @@ const CHEATS={
   l3:()=>cheat3(),
   hub:()=>cheatHub(),
   homeL1:()=>cheatHomeL1(),
-  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");if(!has("Dog Food")&&!l2.wafflesFed)addItem("Dog Food");returnFromKiln();sayToast("Cheat: home after 2-2, with Scoop, the mug, the Pottery Degree and Dog Food.")},
+  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");if(!has("Dog Food")&&!l2.wafflesFed)addItem("Dog Food");returnFromKiln();sayToast("Cheat: back in town after Level 2, with Scoop, the mug, the Pottery Degree and Dog Food.")},
   shop:()=>{cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=3;enterShop("odds");s.x=COUNTER.x-20-s.w;addItem("Bait",3);addItem("Catfish");addItem("Golden Koi");addItem("Sea Bass",2);addItem("Seashell",2);coins+=10;sayToast("Cheat: hub, by the general store, with fish + bait.")},
   clearsave:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}sayToast("Saved game cleared.")},
   c21:()=>cheat4(),
