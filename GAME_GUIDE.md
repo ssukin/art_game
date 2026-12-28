@@ -484,7 +484,9 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 7. Gray Glaze Gallery: three hook crossings and two valves.
 8. Deep cart line, then the **Kiln Burrower**.
 9. Recover the folded door, then go home.
-10. Back in town: the Undertown fossil with Scoop.
+10. Back in town: the Undertown fossil with Scoop (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
+
+**Rewrite under review:** see `CHAPTER_2_2_REWRITE.md` (three directions; A recommended: keep Scoop, rebuild the boss as a digging fight).
 
 ---
 
@@ -512,6 +514,20 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 1. "That wasn't me!" or "Who's asking?" (which asks again), or "Yes, it was me. Sorry!", which means fight now.
 2. "Nope. Not me." or "Okay, okay. It was me.", which means fight now.
 3. "Then WHO was it?!" Answering **"It was the person at the beginning of the floor!"** sends them off to question the Villager. The fight then happens after Sarah leaves the Clay Store with the order, before the ending. Answering "It was me." means fight now.
+
+### The barn errand (Sarah, 2026-12-28)
+Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn or fed Waffles.
+1. **Visible early:** past the ladder tree on the first road there's a red barn with a locked door and **Gobble the turkey** in a pen. Gobble says the dog by the lake keeps the key.
+2. **Hub (after Level 1):** buy Dog Food from Polly and give it to **Waffles** at the lake coop. He gives 3 Fresh Eggs and asks for a giant bone.
+3. **After 2-2 (with Scoop):** dig the Undertown dinosaur fossil. It gives the Dinosaur Fossil keepsake, 30 coins and the **Dino Bone**.
+4. Give Waffles the bone (only after the dog food: "dinner before dessert"). He unlocks the barn.
+5. **Inside the barn:** chickens, hay, seeds and farm tools. It's a teaser for farming (not built yet).
+
+### The Pottery Degree (Sarah, 2026-12-28)
+- Beating the Kiln Burrower makes it cough up a **Pottery Degree** (Nib writes SARAH on it).
+- Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the mug stand. Show her the degree: it goes on the stall, she gives a Pot, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
+- Until then, the yellow door's locked message says to show the Potter the degree first.
+- Admin cheat: **Return home after Chapter 2-2** puts Sarah in town with Scoop, the mug, the degree and Dog Food.
 
 ### Optional areas and secrets
 **Level 0**
@@ -551,6 +567,12 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 
 ## 7b. Mechanics: where each starts, comes back and combines
 
+**The mechanics ledger (Sarah, 2026-12-28): keep building, every level.**
+- Each new chapter **reuses at least four mechanics** Sarah already knows, in new combinations.
+- Each level's new buddy brings **one star mechanic**: introduce it safely, then twist it twice.
+- **The boss is mostly the star mechanic**, plus one or two older ones. (2-2's boss must be a digging fight.)
+- When you add or reuse a mechanic, update the table below in the same change.
+
 **Sarah's rule (2026-12-27):** a mechanic is never one-and-done. Introduce it somewhere safe, bring it back where it matters, then combine it with other mechanics so puzzles and action build up, the way Link's Awakening reuses each item. When you add a mechanic, add a row here.
 
 | Mechanic | Introduced (safe) | Comes back | Combined with |
@@ -574,6 +596,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | Save Block before a hard part | Every level | 2-1 near canal bank (added 2026-12-27) | |
 | Picture hints (no sentences) | Level 1 Dab sign | 2-2 cart (↓ leave, ↑ jump) and mine (arrows + Q = dig) | |
 | Balloon (higher jump) | Inka's stand | Library roof and sky clouds | |
+| Errand chains (give X, get Y) | Waffles: dog food for eggs | **Barn errand:** dog food, then the Dino Bone dug from the Undertown fossil with Scoop, then Waffles opens the barn (added 2026-12-28) | Scoop digging; farming later |
 
 ## 8. Systems glossary (code names)
 
@@ -602,5 +625,5 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 3. **Chapter 2-2** is a draft by another assistant. Its pacing, length and story beats (gray glaze, the folded door, the Burrower) are waiting on her playtest.
 4. **The Grimy Grotto and the mysterious gate** have no plans yet.
 5. **The gray flash after judging:** she suggested it. Confirm she's happy that it's the only time the town goes gray.
-6. **Farming** (planned, Sarah 2026-12-27): where it starts and what it grows. Turkey Bacon for the Breakfast Plate comes from it.
+6. **Farming** (planned, Sarah 2026-12-27/28): the barn past the ladder tree is built and can be opened (see the barn errand), but farming itself isn't. Still open: what grows, how Scoop tills the field, and how Turkey Bacon is made (Gobble the turkey is a friend, so probably not from him).
 7. **The contest entry window:** can the painting still be fetched from home after the judging has started? It currently can't, because entries close at the results.

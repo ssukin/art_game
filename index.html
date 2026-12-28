@@ -63,6 +63,7 @@
     <button class="button" data-cheat="fight">L0-2: Smudge fight</button>
     <h4>Back in town after Level 1</h4>
     <button class="button" data-cheat="homeL1">Return home from Chapter 1 (plays the scene)</button>
+    <button class="button" data-cheat="homeL2">Return home after Chapter 2-2 (barn errand, fossil bone, Potter)</button>
     <button class="button" data-cheat="hub">Hub: back in town after Level 1</button>
     <button class="button" data-cheat="shop">Hub: general store (fish + bait)</button>
     </section>
@@ -123,7 +124,7 @@
 // ---------------------------------------------------------------------------
 // Setup
 // ---------------------------------------------------------------------------
-const c=document.querySelector("#game"),W=960,H=540,G=440,WORLD=3150;
+const c=document.querySelector("#game"),W=960,H=540,G=440,WORLD=3700;
 let g=c.getContext("2d");
 const actionBtn=document.querySelector("#activate"),invBtn=document.querySelector("#inventory"),live=document.querySelector("#message");
 const INK="#2b2540",FONT='"Trebuchet MS","Segoe UI",system-ui,sans-serif';
@@ -382,6 +383,7 @@ function getInteract(){
   if(scene==="shop")return shopInteract();
   if(scene==="clay")return clayInteract();
   if(scene==="nook")return nookInteract();
+  if(scene==="barn")return barnInteract();
   if(scene==="bedroom"){
     if(near(645,50)&&!closetOpen)return["Open the wardrobe",()=>{closetOpen=true;burst(645,360,10)}];
     if(near(527,26)&&!paintingTaken)return["Look at your painting",easel];
@@ -396,6 +398,8 @@ function getInteract(){
     if(near(720))return["Talk to the flower",guideFlower,true];
     if(near(850)&&!firstChestOpen)return[has("Road Chest Key")?"Unlock the chest":"Inspect the chest",roadChest];
     if(near(1201,40))return["Save at the Save Block",saveBlock];
+    if(near(BARN_X,56)&&onFloor())return l2.barnOpen?["Go inside the barn",()=>{goScene("barn",150);camera=0}]:["Try the barn door",()=>{l2.barnSeen=true;sayToast("Locked. The farm dog by the lake keeps the key.")}];
+    if(near(TURKEY_PEN+90,80)&&onFloor())return T2("Talk to the turkey",gobble);
     if(near(1280))return["Talk to the flower",bonusFlower,true];
     if(near(2800)&&stormDone)return[hasDab&&!flowerRestored?"Restore color with Dab":"Talk to the flower",sadFlower,true];
     if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10)}];
@@ -552,7 +556,7 @@ function triggerStorm(){
 // ---------------------------------------------------------------------------
 // Pockets (inventory)
 // ---------------------------------------------------------------------------
-const TABS=["Items","Key Items","Buddy","Journal","Hints"];const KEY_ITEMS=["Town Map","Recipe Card","Cheese Recipe","Soup Recipe","Breakfast Plate Recipe","Festival Pin","Heart Necklace","Blue Gem","Green Gem","Old Sketch"];
+const TABS=["Items","Key Items","Buddy","Journal","Hints"];const KEY_ITEMS=["Town Map","Recipe Card","Cheese Recipe","Soup Recipe","Breakfast Plate Recipe","Pottery Degree","Dino Bone","Festival Pin","Heart Necklace","Blue Gem","Green Gem","Old Sketch"];
 const inv={tab:0,sel:0,journalScroll:0};
 const INFO={
   "Health Potion":["Tastes like strawberries and courage. Restores all your health.","Use"],
@@ -690,6 +694,8 @@ function drawIcon(n,x,y,scale=1){
 function iconArt(n){
   if(n==="Shovel"){g.strokeStyle=INK;g.lineWidth=8;g.beginPath();g.moveTo(-12,23);g.lineTo(12,-20);g.stroke();g.strokeStyle="#b98555";g.lineWidth=5;g.stroke();cut(()=>rr(4,-28,18,11,4),"#b98555",{edge:2,shadow:false});cut(()=>{g.beginPath();g.moveTo(-19,8);g.lineTo(-3,17);g.lineTo(-15,29);g.quadraticCurveTo(-33,30,-26,16);g.closePath()},"#a6b6bb",{edge:2,shadow:false});return}
   if(n==="Handmade Mug"||n==="Unfired Mug"){g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.ellipse(17,0,12,12,0,0,7);g.stroke();cut(()=>rr(-20,-18,36,40,8),n==="Handmade Mug"?"#78b6ad":"#b48365",{edge:3,shadow:false});g.fillStyle="#655044";g.beginPath();g.ellipse(-2,-15,15,5,0,0,7);g.fill();return}
+  if(n==="Dino Bone"){g.save();g.rotate(-.5);g.fillStyle="#f3ead2";g.beginPath();g.moveTo(-16,-5);g.lineTo(16,-5);g.arc(20,-8,6,Math.PI*.9,Math.PI*.1+Math.PI*2,false);g.arc(20,8,6,-Math.PI*.1,Math.PI*1.1,false);g.lineTo(-16,5);g.arc(-20,8,6,Math.PI*.1,Math.PI*1.9,false);g.arc(-20,-8,6,Math.PI*.1,Math.PI*1.9,false);g.closePath();g.fill();g.stroke();g.restore();return}
+  if(n==="Pottery Degree"){g.fillStyle="#fffdf6";rr(-22,-16,44,32,3);g.fill();g.stroke();g.strokeStyle="#c8643c";g.lineWidth=2;rr(-18,-12,36,24,2);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(-12,-4);g.lineTo(12,-4);g.moveTo(-12,3);g.lineTo(6,3);g.stroke();g.fillStyle="#e5577b";g.beginPath();g.arc(13,10,6,0,7);g.fill();g.stroke();g.fillStyle="#e5577b";g.beginPath();g.moveTo(10,14);g.lineTo(8,22);g.lineTo(12,19);g.lineTo(14,23);g.lineTo(16,15);g.closePath();g.fill();g.stroke();g.lineWidth=2.5;return}
   if(n==="Dinosaur Fossil"){g.strokeStyle=INK;g.lineWidth=10;g.beginPath();g.moveTo(-15,-17);g.lineTo(12,14);g.moveTo(-13,14);g.lineTo(12,-15);g.stroke();g.strokeStyle="#f3ead2";g.lineWidth=7;g.stroke();return}
   if(n==="Folded Door"){cut(()=>rr(-16,-25,32,50,4),"#9561ac",{edge:3,shadow:false});g.strokeStyle="#ead4f3";g.lineWidth=2;g.beginPath();g.moveTo(-16,0);g.lineTo(16,0);g.stroke();g.fillStyle="#f4c84f";circle(8,9,3);g.fill();return}
 
@@ -789,6 +795,9 @@ function drawHints(px,py,pw,ph){
   const done=beats.filter(b=>b[1]);g.fillStyle="#17a398";g.font="bold 17px "+FONT;g.fillText("Done so far ("+done.length+"/"+beats.length+")"+(level===1&&roofItemCollected?"  ★ Roof secret found!":""),nx+74,ny+156);
   g.font="16px "+FONT;done.slice(-4).forEach((b,i)=>{g.fillStyle="#17a398";g.fillText("✔",nx+78,ny+184+i*28);g.fillStyle=INK;g.fillText(b[0],nx+102,ny+184+i*28)});
   if(!done.length){g.fillStyle="#8d8578";g.fillText("Nothing yet. The day is young.",nx+78,ny+184)}
+  if(l2.barnSeen||l2.boneAsked||l2.wafflesFed||l2.barnOpen){const steps=[["Feed Waffles dog food",l2.wafflesFed],["Find a giant bone",l2.boneGot||l2.barnOpen],["Give Waffles the bone",l2.barnOpen]],bx=nx+nw-250,by=ny+150;
+    cut(()=>rr(bx,by-26,236,120,10),"#fff3d6",{edge:4,shadow:false});g.fillStyle="#c8643c";g.font="bold 16px "+FONT;g.fillText("Errand: the barn",bx+14,by-4);
+    g.font="15px "+FONT;steps.forEach(([t,d],i)=>{g.fillStyle=d?"#17a398":"#8d8578";g.fillText(d?"✔":"○",bx+16,by+24+i*26);g.fillStyle=INK;g.fillText(t,bx+40,by+24+i*26)})}
 }
 function invClick(mx,my){
   if(mx>=820&&mx<=854&&my>=36&&my<=70){invOpen=false;return}
@@ -1262,6 +1271,53 @@ function drawMailbox(){cut(()=>rr(591,G-62,8,62,2),"#a8714a");woodGrain(591,G-62
   cut(()=>{g.beginPath();g.moveTo(576,G-62);g.lineTo(576,G-80);g.arc(595,G-80,19,Math.PI,0);g.lineTo(614,G-62);g.closePath()},"#e5577b",{edge:6});
   g.strokeStyle="rgba(120,30,50,.4)";g.lineWidth=1.5;g.beginPath();g.moveTo(580,G-66);g.lineTo(610,G-66);g.stroke();cut(()=>{g.beginPath();g.arc(578,G-82,9,0,7)},"#c94468",{edge:3,shadow:false,line:1.5});
   if(!mailRead){cut(()=>rr(612,G-92,5,22,2),"#f4c84f",{edge:3,shadow:false});cut(()=>rr(612,G-92,14,9,2),"#f4c84f",{edge:3,shadow:false})}}
+// ---- the barn past the ladder tree: locked until Waffles gets his bone (farming comes later) ----
+const BARN_X=3440,TURKEY_PEN=3110,T2=(l,f)=>[l,f,true];
+function gobble(){l2.barnSeen=true;const n=l2.gobbleTalk=(l2.gobbleTalk||0)+1;
+  if(l2.barnOpen){start([["Gobble","Gobble! The barn's open! Someday that field out back will grow again. I can feel it in my wattle."]]);return}
+  if(n===1)start([["Gobble","Gobble! A visitor! Nobody's farmed here since the designer left."],["Sarah","Is the barn yours?"],["Gobble","The barn is the FARM'S. The key is the dog's. Waffles, down by the lake coop. He'll want something tasty first."]]);
+  else start([["Gobble",["Waffles has the key. Waffles also has opinions about snacks.","Gobble. That means hello. And also goodbye. It's a flexible word."][n%2]]])}
+function drawTurkey(x,y,sc=1,face=1){g.save();g.translate(x,y);g.scale(sc*face,sc);g.strokeStyle=INK;g.lineWidth=2;
+  const fan=["#8d5a36","#c8643c","#e7a84f","#c8643c","#8d5a36"];for(let i=0;i<5;i++){const a=-2.3+i*.4;g.save();g.translate(-8,-26);g.rotate(a+Math.PI/2);g.fillStyle=fan[i];g.beginPath();g.ellipse(0,-22,8,22,0,0,7);g.fill();g.stroke();g.fillStyle="#fff3d6";g.beginPath();g.ellipse(0,-40,5,4,0,0,7);g.fill();g.restore()}
+  g.strokeStyle="#e08a3c";g.lineWidth=3;g.beginPath();g.moveTo(-4,-8);g.lineTo(-6,0);g.moveTo(6,-8);g.lineTo(7,0);g.stroke();g.strokeStyle=INK;g.lineWidth=2;
+  g.fillStyle="#7a4a2e";g.beginPath();g.ellipse(0,-20,17,14,0,0,7);g.fill();g.stroke();g.fillStyle="#9b6a45";g.beginPath();g.ellipse(-3,-20,9,7,-.3,0,7);g.fill();
+  const bob=Math.sin(time*4)*2;g.fillStyle="#c9d6e8";g.beginPath();g.moveTo(10,-28);g.quadraticCurveTo(14,-42+bob,18,-46+bob);g.arc(19,-48+bob,6,Math.PI*.8,Math.PI*2.6);g.quadraticCurveTo(18,-34,14,-24);g.closePath();g.fill();g.stroke();
+  g.fillStyle="#d9483b";g.beginPath();g.ellipse(23,-42+bob,2.6,5,0,0,7);g.fill();g.stroke();g.fillStyle="#f4c84f";g.beginPath();g.moveTo(24,-50+bob);g.lineTo(30,-48+bob);g.lineTo(24,-46+bob);g.closePath();g.fill();g.lineWidth=1;g.stroke();g.fillStyle=INK;circle(20,-50+bob,1.4);g.fill();g.restore()}
+function drawBarn(){const x=BARN_X,b=G;
+  // turkey pen with a low fence and a turkey strolling inside
+  const tx=TURKEY_PEN+90+Math.sin(time*.6)*55,tf=Math.cos(time*.6)>0?1:-1;groundShadow(tx,G+2,20);drawTurkey(tx,G,1,tf);
+  for(let px=TURKEY_PEN;px<=TURKEY_PEN+180;px+=45){cut(()=>rr(px-4,G-46,8,46,3),"#d9c3a0",{edge:3,shadow:false})}
+  for(const ry of[G-38,G-20])cut(()=>rr(TURKEY_PEN-6,ry,192,7,3),"#e8d6b6",{edge:3,shadow:false});
+  // the barn: rounded gambrel roof, flared walls, big arched doors
+  cut(()=>{g.beginPath();g.moveTo(x-128,b);g.quadraticCurveTo(x-122,b-70,x-118,b-150);g.lineTo(x+118,b-150);g.quadraticCurveTo(x+122,b-70,x+128,b);g.closePath()},"#c8553d",{edge:6});
+  g.save();g.strokeStyle="rgba(90,25,15,.18)";g.lineWidth=2;for(let yy=b-138;yy<b;yy+=18){g.beginPath();g.moveTo(x-120,yy);g.lineTo(x+120,yy);g.stroke()}g.restore();
+  cut(()=>{g.beginPath();g.moveTo(x-140,b-146);g.quadraticCurveTo(x-132,b-196,x-92,b-218);g.quadraticCurveTo(x,b-262,x+92,b-218);g.quadraticCurveTo(x+132,b-196,x+140,b-146);g.quadraticCurveTo(x,b-158,x-140,b-146);g.closePath()},"#7d3b34",{edge:6});
+  g.strokeStyle="rgba(255,240,220,.35)";g.lineWidth=3;g.beginPath();g.moveTo(x-112,b-196);g.quadraticCurveTo(x-40,b-238,x+10,b-238);g.stroke();
+  cut(()=>{g.beginPath();g.arc(x,b-190,20,0,7)},"#fff3d6",{edge:5,shadow:false});g.fillStyle="#e7c46a";g.beginPath();g.arc(x,b-190,15,0,Math.PI);g.fill();
+  archDoor(x,b,96,118,l2.barnOpen?"#8d5a36":"#a8443a","#fff3d6");
+  g.strokeStyle="#fff3d6";g.lineWidth=4;g.beginPath();g.moveTo(x-40,b-6);g.lineTo(x-4,b-70);g.moveTo(x+40,b-6);g.lineTo(x+4,b-70);g.stroke();
+  if(!l2.barnOpen){cut(()=>rr(x-9,b-64,18,15,4),"#f4c84f",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(x,b-64,6,Math.PI,0);g.stroke()}
+  for(const hx of[x+150,x+175]){cut(()=>rr(hx-14,b-26,28,26,8),"#e7c46a",{edge:4})}
+}
+function drawBarnInside(){
+  g.fillStyle="#c99a6a";g.fillRect(0,0,W,G);for(let x=0;x<W;x+=60){g.fillStyle=mixHex("#c99a6a",hash(x*.37)<.5?"#ffffff":"#6b3e1a",.06+hash(x*.11)*.06);g.fillRect(x+2,0,56,G);woodGrain(x+2,0,56,G,"rgba(90,45,20,.12)",x,true);g.fillStyle="rgba(80,40,20,.22)";g.fillRect(x,0,2,G)}
+  cut(()=>rr(-10,60,W+20,22,6),"#9a6a44",{edge:4,shadow:false});
+  for(const bx of[240,720]){cut(()=>{g.beginPath();g.moveTo(bx-12,82);g.lineTo(bx+12,82);g.lineTo(bx+12,G);g.lineTo(bx-12,G);g.closePath()},"#9a6a44",{edge:4,shadow:false})}
+  g.fillStyle="#d9b56a";g.fillRect(0,G,W,H-G);g.strokeStyle="rgba(140,100,40,.35)";g.lineWidth=2;for(let i=0;i<40;i++){const hx=(i*97)%W,hy=G+10+(i*37)%80;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx+14,hy-4);g.stroke()}
+  g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(0,G);g.lineTo(W,G);g.stroke();
+  archDoor(110,G,80,112,"#8d5a36","#fff3d6");
+  cut(()=>rr(300,G-150,170,12,5),"#a8714a",{edge:4});for(const [cx,p] of[[340,0],[425,1]])sprite(cx,G-150,40,40,()=>drawChicken(Math.max(0,Math.sin(time*3+p*2))),{sx:p?-1.1:1.1,sy:1.1,shadow:false});
+  for(const [hx,hy] of[[540,G-34],[612,G-34],[576,G-68]])cut(()=>rr(hx-34,hy,68,34,10),"#e7c46a",{edge:4});
+  g.save();g.translate(800,G);g.rotate(-.18);cut(()=>rr(-3,-150,7,150,3),"#a8714a",{edge:3,shadow:false});cut(()=>{g.beginPath();g.moveTo(-3,-150);g.lineTo(-26,-146);g.quadraticCurveTo(-30,-136,-22,-132);g.lineTo(-3,-138);g.closePath()},"#b9c0c8",{edge:3,shadow:false});g.restore();
+  cut(()=>{g.beginPath();g.moveTo(838,G);g.lineTo(842,G-40);g.quadraticCurveTo(860,G-48,878,G-40);g.lineTo(882,G);g.closePath()},"#7cc6f2",{edge:4});cut(()=>{g.beginPath();g.moveTo(880,G-34);g.lineTo(906,G-56);g.lineTo(910,G-52);g.lineTo(884,G-26);g.closePath()},"#7cc6f2",{edge:3,shadow:false});
+  g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(860,G-48,12,Math.PI,0);g.stroke();
+  for(const [sx2,col] of[[690,"#e9dcc0"],[740,"#d9c8a6"]]){cut(()=>{g.beginPath();g.moveTo(sx2-22,G);g.quadraticCurveTo(sx2-26,G-40,sx2-12,G-52);g.lineTo(sx2+12,G-52);g.quadraticCurveTo(sx2+26,G-40,sx2+22,G);g.closePath()},col,{edge:4})}
+  drawParticles();drawSarah();
+}
+function barnInteract(){if(!onFloor())return null;
+  if(near(110,46))return["Leave the barn",()=>goScene("outside",BARN_X)];
+  if(near(600,90))return T2("Look around the barn",()=>start([["Sarah","Seeds, a hoe, a watering can… This whole farm is just waiting for someone."],["Dab","Someday! The field out back has to wake up first."],["Nib","Gobble's going to be unbearable about it."]]));
+  return null}
 function drawLadderTree(){
   beginTreeShake(2993);
   tree(2993,G,1.65,"#58b56a",!treeHarvested["outside:2993"]);
@@ -1276,7 +1332,7 @@ function drawOutside(){
   sprite(1201,G-10+Math.sin(time*2)*3,50,50,drawSaveBody);groundShadow(1201,G+2,20);
   drawCrates();drawHouse(1430,300,170,140,"#e3f2ff","#3b8fd6","MRS. MAPLE'S",residentDoorOpen);
   if(!roofItemCollected)drawIcon("Festival Pin",1515,205+Math.sin(time*3)*4,.7);
-  drawLadderTree();drawFlowers();
+  drawLadderTree();drawBarn();drawFlowers();
   for(const m of smudges){if(m.alive){groundShadow(m.x,G+2,18);sprite(m.x,G+2,46,36,drawSmudgeBody,{sx:m.dir>0?-1:1,sy:1+Math.sin(time*10)*.06})}else if(m.flat<1){sprite(m.x,G+2,46,36,drawSmudgeBody,{sy:Math.max(.05,.2-m.flat*.2),sx:1.4,alpha:1-m.flat})}}
   drawLoot();drawDoodles();drawParticles();drawSarah();
   g.restore();
@@ -2230,7 +2286,7 @@ function drawFestival(){
       g.fillStyle=hp>.5?"#5fb35a":"#e5577b";rr(bx,by,bw*hp,10,4);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(bx+bw/2,by);g.lineTo(bx+bw/2,by+10);g.stroke();
       }}
   for(const m of fsm){if(m.alive){groundShadow(m.x,G+2,18);sprite(m.x,G+2,46,36,drawSmudgeBody,{sx:m.dir>0?-1:1,sy:1+Math.sin(time*10)*.06});if(m.key)drawIcon("Smudgy Key",m.x,G-52+Math.sin(time*5)*3,.5)}else if(m.flat<1){sprite(m.x,G+2,46,36,drawSmudgeBody,{sy:Math.max(.05,.2-m.flat*.2),sx:1.4,alpha:1-m.flat})}}
-  drawLoot();drawDoodles();drawParticles();drawSarah();
+  drawPotterStall();drawLoot();drawDoodles();drawParticles();drawSarah();
   const hs=hideSpot();if(hs)drawCrate(hs);
   if(l2.maple!=null){groundShadow(l2.maple,G+2,20);sprite(l2.maple,G+3,50,76,drawMapleBody,{sy:l2.hub?1:1+Math.abs(Math.sin(time*9))*.03});
     if(!dogOn&&!l2.dogUsed&&!(l2.dogXfer>=1&&l2.mapleDone)){const k=l2.dogXfer||0,e=k*k*(3-2*k),hx=l2.maple+14,hy=G-40,sx=center(),sy=s.y+30,ax=hx+(sx-hx)*e,ay=hy+(sy-hy)*e;
@@ -2599,7 +2655,7 @@ function underInteract(){
   if(near(770,34)||near(870,30))return T("Talk to the Bouncer",bouncer);
   {const hu=underHubInteract();if(hu)return hu}
   for(const [x,txt] of UNDER_SIGNS)if(!(l2.hub&&[1500,1900,2305].includes(x))&&near(x,34))return["Read the sign",()=>start([["Sign",l2.hub&&HUB_SIGNS[x]||txt]])];
-  if(near(2920,65))return[hasShovel()&&!l5.fossilDone?"Excavate the fossil (F)":"Inspect the fossil",()=>{if(hasShovel()&&!l5.fossilDone){digTownFossil();return}start([["Dab",l5.fossilDone?"A whole dinosaur! You really dug deep for this one.":"We need a shovel to uncover the rest of this fossil."]])}];
+  if(near(2920,65))return[hasShovel()&&!l5.fossilDone?"Excavate the fossil (F)":"Inspect the fossil",()=>{if(hasShovel()&&!l5.fossilDone){digTownFossil();return}if(l5.fossilDone&&!l2.boneGot){l2.boneGot=true;addItem("Dino Bone");sayToast("Got the Dino Bone!");return}start([["Dab",l5.fossilDone?"A whole dinosaur! You really dug deep for this one.":"We need a shovel to uncover the rest of this fossil."]])}];
   return null;
 }
 function bouncer(){
@@ -3396,7 +3452,8 @@ const VENDORS={
   clay:{title:"Clay Store",label:"FOR YOUR OWN POCKETS",back:"‹ Back to seller",stock:()=>CLAY_STOCK},
   villager:{title:"Pottery Village",label:"FOR YOUR OWN POCKETS",back:"‹ Back to villager",stock:()=>CLAY_STOCK},
   pet:{title:"Paws & Claws",label:"POLLY'S STOCK",back:"‹ Back to Polly",stock:()=>[...(!has("Dog Food")&&!l2.wafflesFed?[["Dog Food",4,1,1]]:[]),["Bait",5,3]]},
-  inka:{title:"Art Supplies",label:"INKA'S STOCK",back:"‹ Back to Inka",stock:()=>[["Balloon",5]]}};
+  inka:{title:"Art Supplies",label:"INKA'S STOCK",back:"‹ Back to Inka",stock:()=>[["Balloon",5]]},
+  potter:{title:"Pottery",label:"THE POTTER'S STOCK",back:"‹ Back to the Potter",stock:()=>CLAY_STOCK}};
 function openVendor(v,back){openTrade("buy");trade.vendor=v;trade.back=back}
 function openClaySupplies(back){openVendor("clay",back)}
 function tradeBack(){if(trade.vendor){const back=trade.back,v=trade.vendor;closeTrade();if(back)back();else if(v==="clay")clayKeeper()}else tally()}
@@ -3761,10 +3818,30 @@ function hubInteract(){
   if(center()>1030&&near(1050,26))return["Ride the elevator up",()=>{goScene("festival",1050,FLOOR2.y-s.h);camY=clamp(s.y-150,FLOOR2.y-250,0)}];
   if(near(l2.maple,30))return T("Talk to Mrs. Maple",hubMaple);
   if(near(MUG_STAND_X,40)&&!(l2.town&&l2.town.mug)&&has("Handmade Mug"))return["Put your mug on the stand",placeMug];
+  if(l5.done&&near(POTTER_X,40))return T("Talk to the Potter",townPotter);
   if(near(QUILL_X,30))return T("Talk to Quill",quill);
   {const d=shopDoorAt("pet")||shopDoorAt("odds");if(d)return d}
   if(near(HUB_CAT_X,34))return T("Greet Mr. Biscuits",()=>sayToast("Mr. Biscuits is sunning himself outside the pet store. He gives you one slow blink. In cat, that's a five-star review."));
   return null;
+}
+const POTTER_X=110;
+function townPotter(){
+  if(!l2.degreeShown){if(!has("Pottery Degree")){addItem("Pottery Degree");l2.degreeAuto=true}
+    removeItem("Pottery Degree");l2.degreeShown=true;burst(POTTER_X,G-100,26,["#c8643c","#fff","#f4c84f"]);start([
+    ["Potter","Sarah! I followed the clay all the way here. Is that… a Pottery Degree? With your name on it?"],
+    ["Sarah","The Burrower coughed it up. Nib filled in the name."],
+    ["Potter","Then it's official. I'm opening a little pottery shop right here, and your degree goes on the wall."],
+    ["Potter","Come by for clay and pots any time. And the yellow door upstairs? I hear it's been rattling."]],()=>{addItem("Pot");sayToast("Got a Pot!")});return}
+  openVendor("potter")}
+function drawPotterStall(){if(!(scene==="festival"&&l2.hub&&l5.done))return;const x=POTTER_X;
+  cut(()=>rr(x-70,G-58,140,58,10),"#e7b48c",{edge:5});woodGrain(x-68,G-56,136,54,"rgba(90,45,20,.15)",x);
+  [[x-46,"#c8643c"],[x-14,"#5aa9e6"],[x+20,"#a98ad8"],[x+50,"#c8643c"]].forEach(([vx,c],i)=>vase(vx,G-58,i%3,c,.5));
+  cut(()=>rr(x-6,G-150,12,92,4),"#a8714a",{edge:4,shadow:false});cut(()=>rr(x+60,G-150,12,92,4),"#a8714a",{edge:4,shadow:false});
+  cut(()=>{g.beginPath();g.moveTo(x-82,G-150);g.lineTo(x+82,G-150);g.lineTo(x+92,G-120);g.lineTo(x-92,G-120);g.closePath()},"#c8643c",{edge:5});
+  g.fillStyle="#fff3d6";for(let i=0;i<6;i++){g.beginPath();g.moveTo(x-92+i*32,G-120);g.lineTo(x-76+i*32,G-120);g.lineTo(x-78+i*32,G-150);g.lineTo(x-90+i*32,G-150);g.closePath();g.fill()}
+  cut(()=>rr(x-60,G-186,120,30,8),"#fffdf6",{edge:4});kt("POTTERY",x,G-165,15,"#c8643c","center");
+  if(l2.degreeShown){g.save();g.translate(x+42,G-104);drawIcon("Pottery Degree",0,0,.62);g.restore()}
+  npc("Potter",x-30);
 }
 function hubMaple(){
   if(!l2.clayErrand){l2.clayErrand=true;start([["Mrs. Maple","The orange door is next, dear. And if you pass the Clay Store over there, Inka's order is waiting. Already paid for."]]);return}
@@ -3795,7 +3872,13 @@ function wafflesHub(){
     ["Waffles","Is that… is that DOG FOOD?! For ME?! Oh happy day! Oh glorious, crunchy day!"],
     ["Narrator","Waffles inhales the entire bowl in four seconds. Then he trots into the coop and trots back out, very carefully, with a basket in his mouth."],
     ["Waffles","The chickens said you can have these. Actually they said \"bawk.\" But I know what they meant."]
-  ],()=>sayToast("Got 3 Fresh Eggs!"));return true}
+    ,["Waffles","Oh! And if you ever find a BONE. A big one. A really, truly enormous one. I'd open the barn up the road for you. I keep the key!"]
+  ],()=>{l2.boneAsked=true;sayToast("Got 3 Fresh Eggs!")});return true}
+  if(has("Dino Bone")&&!l2.barnOpen){if(!l2.wafflesFed){start([["Waffles","Is that a BONE?! …No. No. Dinner before dessert. Dog food first, please. Polly sells it."]]);return true}
+    useOne("Dino Bone");l2.barnOpen=true;burst(530,G-50,24,["#f3ead2","#fff","#c98a5a"]);start([
+    ["Waffles","THE BONE. The biggest bone. A DINOSAUR bone?! You're the best friend a dog ever had."],
+    ["Waffles","A deal's a deal. The barn by the ladder tree is unlocked. Gobble the turkey's been waiting for company."]]);return true}
+  if(l2.wafflesFed&&!l2.barnOpen){l2.boneAsked=true;const l=["The barn key stays with me until I get that bone. Rules are rules. Very important dog rules.","Somewhere under the town there's a GIANT bone. I can smell it. Too deep for paws, though."];start([["Waffles",l[(l2.wTalk=(l2.wTalk||0)+1)%2]]]);return true}
   if(l2.wafflesFed){const l=["Best. Day. Ever. Also yesterday was the best day ever. I have a lot of best days.","The chickens like you now. That's huge. They don't like anybody."];start([["Waffles",l[(l2.wTalk=(l2.wTalk||0)+1)%2]]]);return true}
   return false;
 }
@@ -4641,7 +4724,7 @@ function cheat4(x,feet){cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=Math.m
 SHOPS.clay={name:"THE CLAY STORE",keeper:"Shopkeeper",from:"clay",door:CL_STORE,wall:["#f6e3cf","#efd5bb","stripes"],floor:["#b5713f","#a8653a"],trim:"#c8643c"};
 SHOP_TALK.clay=()=>clayKeeper();
 function afterL4End(){showEndScreen=false;complete=false}
-function lockedDoor(){sayToast("Locked. The doors open in rainbow order.")}
+function lockedDoor(){sayToast(l5.done&&!l2.degreeShown&&near(DOOR_SLOTS[2],44)?"Locked. Show the Potter by the market your Pottery Degree first.":"Locked. The doors open in rainbow order.")}
 function drawFloorDoors(){const fy=FLOOR2.y;
   for(let i=1;i<6;i++){const x=DOOR_SLOTS[i];if(x<camera-80||x>camera+W+80)continue;drawRainbowDoor(x,fy,i,doorOpenState(i))}}
 function doorOpenState(i){if(i===1)return l2.door2?2:(l2.hub?1:0);if(i===2)return l2.door3?2:0;return 0}
@@ -4683,7 +4766,9 @@ Object.assign(INFO,{
  "Unfired Mug":["Your wheel-thrown mug, still soft. Trim the foot, add a handle, then take it to the studio kiln.",null],
  "Handmade Mug":["Your own handmade mug, fired in the studio kiln. Stamped on the bottom: a tiny striped awning over a little stand. It feels like it belongs somewhere back home.","Admire"],
  "Folded Door":["Your way home, folded up small while the page was gray. Its color came back when the kilns were fixed.",null],
- "Dinosaur Fossil":["The dinosaur fossil you uncovered in Undertown. A magnificent paper skeleton. It folds flat.","Admire"]
+ "Dinosaur Fossil":["The dinosaur fossil you uncovered in Undertown. A magnificent paper skeleton. It folds flat.","Admire"],
+ "Dino Bone":["One enormous bone from the Undertown dinosaur. Waffles would lose his mind.","Admire"],
+ "Pottery Degree":["The Kiln Burrower coughed this up. A real Pottery Degree, with SARAH written on the name line in Nib's best handwriting. The Potter in town will want to see it.","Admire"]
 });
 CREATURES.find(c=>c.name==="Prickles").tip+=" Moving kiln patrols take three Nib jabs and spit low fireballs after an orange-mouth warning. Jump the fire, or block it with a cart.";
 CREATURES.push({name:"Kiln Burrower",xp:12,where:"Beneath the kilns in the Chapter 2-2 draft",tip:"Equip Scoop and use Q on the yellow spade-shaped tail. It rests for four seconds after a bite. Watch the ground, jaws and glazed digging legs. Ride its raised back rails. The head and legs cannot be hurt.",draw:()=>{g.save();g.scale(.52,.52);drawWormHead(0,-25,1,0,8);g.restore()}});
@@ -4982,7 +5067,7 @@ function mugKiln(){
  if(l5.mugState==="fired"){l5.mugState="collected";addItem("Handmade Mug");start([["Potter","Your mug is ready! A "+l5.mugHandle+" handle and a personality all its own."]]);return}
  start([["Potter",l5.mugState==="firing"?"Still firing. Take a look around the caves, then come back.":l5.mugState==="collected"?"Keep that mug. You made it yourself.":"Pull your mug at the wheel, trim the foot, and add a handle first."]]);
 }
-function digTownFossil(){if(l5.fossilDone||!hasShovel())return;setScoopDig(0,1);l5.fossilDigs++;burst(2940,G-80,22,["#9d7955","#f3ead2","#fff"]);if(l5.fossilDigs>=3){l5.fossilDone=true;addItem("Dinosaur Fossil");coins+=30;start([["Dab","A whole dinosaur! And it folds flat. Of course it does."]])}}
+function digTownFossil(){if(l5.fossilDone||!hasShovel())return;setScoopDig(0,1);l5.fossilDigs++;burst(2940,G-80,22,["#9d7955","#f3ead2","#fff"]);if(l5.fossilDigs>=3){l5.fossilDone=true;l2.boneGot=true;addItem("Dinosaur Fossil");addItem("Dino Bone");coins+=30;start([["Dab","A whole dinosaur! And it folds flat. Of course it does."],["Sarah","One bone came loose. A really, really big one."],["Dab","Somebody we know would LOVE that."]],()=>sayToast("Got the Dino Bone!"))}}
 function recoverKilnDoor(){l5.done=true;l4.doorGone=false;addItem("Folded Door");start([["Sarah","Our door! It folded itself up back here."],["Dab","And look, its color's back! The gray tile line is stopped. We can get back to town."],["Potter","The service cart will take you back for your mug, if you left it firing.",["Go home","Visit the studio","Keep exploring the draft"],i=>{if(i===0)returnFromKiln();else if(i===1)kilnEnter("studio",1880)}]])}
 function returnFromKiln(){
  if(!l5.done)return;level=2;l2.hub=true;l2.hubStep=Math.max(3,l2.hubStep||0);complete=false;showEndScreen=false;kr={};keys.clear();goScene("festival",DOOR2_X,FLOOR2.y-s.h);checkpointScene="festival";checkpoint=700-s.w/2;checkpointY=null;checkpointShop=null;camY=clamp(s.y-150,FLOOR2.y-250,0);
@@ -5007,7 +5092,7 @@ function updateWorm(dt){
 function shovelWorm(){
  const w=kr.worm;if(w.hit||w.hurt>0)return;
  if(["burrow","tail","ride"].includes(w.phase)&&Math.abs(center()+s.face*35-w.tailX)<115&&Math.abs(s.y+s.h-w.tailY)<135){w.hp--;w.hit=true;w.hurt=.45;burst(w.tailX,w.tailY-8,28,["#f4cb57","#7bd6ca","#fff"]);shake=.2;
-  if(w.hp<=0){l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;burst(w.x,G-60,60,["#b78161","#e9b98c","#fff"])}
+  if(w.hp<=0){l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;burst(w.x,G-60,60,["#b78161","#e9b98c","#fff"]);if(!has("Pottery Degree")&&!l2.degreeShown)start([["Dab","It coughed something up! It's… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],()=>{addItem("Pottery Degree");sayToast("Got the Pottery Degree!")})}
  }else{burst(center()+s.face*50,s.y+35,5,["#b8b3b0","#fff"]);kr.tailHint=1.2}
 }
 
@@ -5289,6 +5374,7 @@ const CHEATS={
   l3:()=>cheat3(),
   hub:()=>cheatHub(),
   homeL1:()=>cheatHomeL1(),
+  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");if(!has("Dog Food")&&!l2.wafflesFed)addItem("Dog Food");returnFromKiln();sayToast("Cheat: home after 2-2, with Scoop, the mug, the Pottery Degree and Dog Food.")},
   shop:()=>{cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=3;enterShop("odds");s.x=COUNTER.x-20-s.w;addItem("Bait",3);addItem("Catfish");addItem("Golden Koi");addItem("Sea Bass",2);addItem("Seashell",2);coins+=10;sayToast("Cheat: hub, by the general store, with fish + bait.")},
   clearsave:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}sayToast("Saved game cleared.")},
   c21:()=>cheat4(),
@@ -5363,7 +5449,7 @@ function drawWorldFade(){const a=worldFadeAmount();
   if(level===2&&typeof drawTownObjects==="function"){g.save();g.translate(-camera,-camY);drawTownObjects();g.restore()}}
 function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
   g.save();if(shake>0)g.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*10*shake);
-  if(scene==="kiln")drawKiln();else if(scene==="bedroom")drawBedroom();else if(scene==="resident")drawResident();else if(scene==="festival")drawFestival();else if(scene==="orchard")drawOrchard();else if(scene==="lake")drawLake();else if(scene==="under")drawUnder();else if(scene==="shop")drawShop();else if(scene==="beach")drawBeach();else if(scene==="lighthouse")drawLighthouse();else if(scene==="clay")drawClay();else if(scene==="nook")drawNook();else drawOutside();
+  if(scene==="kiln")drawKiln();else if(scene==="bedroom")drawBedroom();else if(scene==="resident")drawResident();else if(scene==="festival")drawFestival();else if(scene==="orchard")drawOrchard();else if(scene==="lake")drawLake();else if(scene==="under")drawUnder();else if(scene==="shop")drawShop();else if(scene==="beach")drawBeach();else if(scene==="lighthouse")drawLighthouse();else if(scene==="clay")drawClay();else if(scene==="nook")drawNook();else if(scene==="barn")drawBarnInside();else drawOutside();
   if(treeFoes.some(m=>m.scene===scene)){g.save();g.translate(-camera,-camY);drawTreeFoes();g.restore()}
   drawWorldFade();
   g.restore();
@@ -5379,7 +5465,7 @@ start([
   ["Sarah","Festival day! What could possibly be weird today?"]
 ],null);
 requestAnimationFrame(frame);
-window.__game={get l5(){return l5},addItem:(n,k)=>addItem(n,k),openCraft:sh=>openCraft(sh),get trade(){return trade},crumple:()=>crumple(),get deadT(){return deadT},get titleMenu(){return titleMenu},saveGame,readSave,applySave,rollFish,tally,polly,get coins(){return coins},get items(){return items},count:n=>count(n),get scene(){return scene},get fish(){return fish},giveNib:()=>{hasNib=true;l2.nibMet=true},get fsm(){return fsm},teleY:(x,y)=>{s.x=x-s.w/2;s.y=y-s.h;s.vy=0},get l2(){return l2},get dlg(){return dlg},cheat:k=>CHEATS[k](),get s(){return s},get state(){return{scene,level,items,counts,coins,health,hasDab,hasNib,equipped,gateKey,complete,stormDone,flowerRestored,showEndScreen,dlg:dlg.on}},interact:()=>{const it=getInteract();if(it)it[1]();return it&&it[0]},advanceAll:()=>{let n=0;while(dlg.on&&n++<60){dlg.chars=1e9;advance()}},tele:(x,sc)=>{if(sc)scene=sc;s.x=x-s.w/2;s.y=G-s.h;s.vy=0},openInv:(t)=>{invOpen=true;inv.tab=t||0},get xp(){return{xp,plv,journal,lvlUp:!!lvlUp,maxHealth,health}},get l3(){return l3},get mini(){return mini},get book(){return book},returnHome:()=>returnHome(),endL2:()=>{level=2;l2.done=true;complete=true;showEndScreen=true;endT=2},get LH(){return LH_STATIC},spawnInklet:x=>spawnInklet(x),get shield(){return shield},get camY(){return camY},get l4(){return l4},enterNook:()=>enterNook(),floorAt:x=>floorAt(x),gainXP:(n)=>gainXP(n,center(),s.y)};
+window.__game={get l5(){return l5},go:(n,x)=>goScene(n,x),act:()=>{const a=getInteract();if(a)a[1]();return a&&a[0]},prompt:()=>{const a=getInteract();return a&&a[0]},addItem:(n,k)=>addItem(n,k),openCraft:sh=>openCraft(sh),get trade(){return trade},crumple:()=>crumple(),get deadT(){return deadT},get titleMenu(){return titleMenu},saveGame,readSave,applySave,rollFish,tally,polly,get coins(){return coins},get items(){return items},count:n=>count(n),get scene(){return scene},get fish(){return fish},giveNib:()=>{hasNib=true;l2.nibMet=true},get fsm(){return fsm},teleY:(x,y)=>{s.x=x-s.w/2;s.y=y-s.h;s.vy=0},get l2(){return l2},get dlg(){return dlg},cheat:k=>CHEATS[k](),get s(){return s},get state(){return{scene,level,items,counts,coins,health,hasDab,hasNib,equipped,gateKey,complete,stormDone,flowerRestored,showEndScreen,dlg:dlg.on}},interact:()=>{const it=getInteract();if(it)it[1]();return it&&it[0]},advanceAll:()=>{let n=0;while(dlg.on&&n++<60){dlg.chars=1e9;advance()}},tele:(x,sc)=>{if(sc)scene=sc;s.x=x-s.w/2;s.y=G-s.h;s.vy=0},openInv:(t)=>{invOpen=true;inv.tab=t||0},get xp(){return{xp,plv,journal,lvlUp:!!lvlUp,maxHealth,health}},get l3(){return l3},get mini(){return mini},get book(){return book},returnHome:()=>returnHome(),endL2:()=>{level=2;l2.done=true;complete=true;showEndScreen=true;endT=2},get LH(){return LH_STATIC},spawnInklet:x=>spawnInklet(x),get shield(){return shield},get camY(){return camY},get l4(){return l4},enterNook:()=>enterNook(),floorAt:x=>floorAt(x),gainXP:(n)=>gainXP(n,center(),s.y)};
 })();
 </script>
 </body>
