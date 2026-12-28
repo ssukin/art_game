@@ -2719,7 +2719,7 @@ function fishSpace(){
   if(fish.ph===4&&scene==="beach"){fish.ph=5;fish.t=0;fishCatchBeach();return}
   if(fish.ph===4&&scene==="clay"){fish.ph=5;fish.t=0;fishCatchCanal();return}
   if(fish.ph===4){fish.ph=5;fish.t=0;const n=rollFish("lake",fish.bait);fish.last=n;addItem(n);l2.fishCaught++;burst(fish.bx,G+14,18,["#7cc6f2","#fff","#f4c84f"]);
-    sayToast(l2.fishCaught===1?"You caught a "+n+"! Reel: \"Our first fish! I'm going to cry. Do fishing poles cry?\"":"You caught a "+fishLine(n)+" (That's "+count(n)+" now.)");return}
+    sayToast(n+"!");return}
   if(fish.ph===1)return;
   fish.ph=0;sayToast("Too soon! It swam off.");
 }
@@ -3060,8 +3060,7 @@ function fishCatchBeach(){
   if(!l3.blue&&l3.fishN>=l3.gemAt){l3.blue=true;l3.lastCatch="Blue Gem";addItem("Blue Gem");burst(fish.bx,G+10,26,["#3b8fd6","#7cc6f2","#fff"]);
     start([["Narrator","Something heavy is on the line… and it's glowing blue!"],["Reel","THE BLUE GEM! Fishing pole of the year, right here. Right here!"],["Dab",has("Heart Necklace")?"That's Red and Blue! Now to the lighthouse, past the shipwreck.":"That's Blue! Now we still need the Red one. Something buried on the beach, maybe?"]],()=>sayToast("Got the Blue Gem!"));return}
   l3.fishN++;const n=rollFish("sea",fish.bait);l3.lastCatch=n;addItem(n);burst(fish.bx,G+14,18,["#7cc6f2","#fff","#f4c84f"]);
-  const l=["You caught a Sea Perch! Reel: \"Not blue. But very handsome.\"","Another Sea Perch! Reel: \"The gem's down there. I can feel it in my reel.\"","A Sea Perch! Reel: \"Keep going! Third time's the… fourth time's the… keep going!\"","Sea Perch again! Reel: \"So close. I can smell it. Gems don't smell. But still.\""];
-  sayToast(l3.blue?"You caught a "+fishLine(n)+" (That's "+count(n)+" now.)":n!=="Sea Perch"?"You caught a "+fishLine(n)+" Reel: \"Still not blue… but WOW.\"":l[Math.min(l3.fishN-1,3)]);
+  sayToast(n+"!");
 }
 
 // ---- creatures ----
@@ -4707,7 +4706,7 @@ function montyTakesDoor(){
 }
 function keeperOutside(){start([["Shopkeeper","He went off past the kilns, that way. To the right! Good luck, dear. And don't drop that clay."]])}
 function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.lastCatch=n;addItem(n);burst(fish.bx,CL_WATER+6,18,["#7cc6f2","#fff","#f4c84f"]);
-  sayToast("You caught a "+fishLine4(n)+" (That's "+count(n)+" now.)")}
+  sayToast(n+"!")}
 
 // ---- objective + hints ----
 function objectiveL4(){
