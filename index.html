@@ -467,8 +467,7 @@ function getInteract(){
     if(near(720))return["Talk to the flower",guideFlower,true];
     if(near(850)&&!firstChestOpen)return[has("Road Chest Key")?"Unlock the chest":"Inspect the chest",roadChest];
     if(near(1201,40))return["Save at the Save Block",saveBlock];
-    if(near(BARN_X,56)&&onFloor())return l2.barnOpen?["Go inside the barn",()=>{goScene("barn",150);camera=0}]:["Try the barn door",()=>{l2.barnSeen=true;sayToast("Locked. The farm dog by the lake keeps the key.")}];
-    if(near(TURKEY_PEN+90,80)&&onFloor())return T2("Talk to the turkey",gobble);
+    if(near(BARN_X,56)&&onFloor())return l2.barnOpen?["Go inside the barn",()=>{goScene("barn",150);camera=0}]:["Try the barn door",()=>{l2.barnSeen=true;sayToast("Locked.")}];
     if(near(1280))return["Talk to the flower",bonusFlower,true];
     if(near(2800)&&stormDone)return[hasDab&&!flowerRestored?"Restore color with Dab":"Talk to the flower",sadFlower,true];
     if(near(2985,55)&&!ladderCollected)return["Take the ladder",()=>{ladderCollected=true;addItem("Wooden Ladder");burst(2985,G-60,10);shakeTree(2993)}];
@@ -864,7 +863,7 @@ function drawHints(px,py,pw,ph){
   const done=beats.filter(b=>b[1]);g.fillStyle="#17a398";g.font="bold 17px "+FONT;g.fillText("Done so far ("+done.length+"/"+beats.length+")"+(level===1&&roofItemCollected?"  ★ Roof secret found!":""),nx+74,ny+156);
   g.font="16px "+FONT;done.slice(-4).forEach((b,i)=>{g.fillStyle="#17a398";g.fillText("✔",nx+78,ny+184+i*28);g.fillStyle=INK;g.fillText(b[0],nx+102,ny+184+i*28)});
   if(!done.length){g.fillStyle="#8d8578";g.fillText("Nothing yet. The day is young.",nx+78,ny+184)}
-  if(l2.barnSeen||l2.boneAsked||l2.wafflesFed||l2.barnOpen){const steps=[["Feed Waffles dog food",l2.wafflesFed],["Find a giant bone",l2.boneGot||l2.barnOpen],["Give Waffles the bone",l2.barnOpen]],bx=nx+nw-250,by=ny+150;
+  if(l2.boneAsked||l2.wafflesFed||l2.barnOpen){const steps=[["Feed Waffles dog food",l2.wafflesFed],["Find a giant bone",l2.boneGot||l2.barnOpen],["Give Waffles the bone",l2.barnOpen]],bx=nx+nw-250,by=ny+150;
     cut(()=>rr(bx,by-26,236,120,10),"#fff3d6",{edge:4,shadow:false});g.fillStyle="#c8643c";g.font="bold 16px "+FONT;g.fillText("Errand: the barn",bx+14,by-4);
     g.font="15px "+FONT;steps.forEach(([t,d],i)=>{g.fillStyle=d?"#17a398":"#8d8578";g.fillText(d?"✔":"○",bx+16,by+24+i*26);g.fillStyle=INK;g.fillText(t,bx+40,by+24+i*26)})}
 }
@@ -1361,7 +1360,6 @@ function drawGate(x){
     g.fillStyle=INK;circle(x+81,G-80,5);g.fill();g.fillRect(x+79,G-80,4,9)}
   // arch frame
   cut(()=>{g.beginPath();g.moveTo(x-14,G);g.lineTo(x-14,top+20);g.quadraticCurveTo(x+81,top-50,x+176,top+20);g.lineTo(x+176,G);g.lineTo(x+150,G);g.lineTo(x+150,top+34);g.quadraticCurveTo(x+81,top-14,x+12,top+34);g.lineTo(x+12,G);g.closePath()},"#e9d79c",{edge:9});
-  g.fillStyle="#d4bf7d";for(let yy=top+60;yy<G;yy+=36){g.fillRect(x-8,yy,16,18);g.fillRect(x+154,yy,16,18)}
 }
 function drawFountain(){
   const x=fountain.x;
@@ -1397,14 +1395,10 @@ function drawCrates(){
   }}
 function drawMailbox(){cut(()=>rr(591,G-62,8,62,2),"#a8714a");woodGrain(591,G-62,8,62,"rgba(70,35,15,.3)",4,true);
   cut(()=>{g.beginPath();g.moveTo(576,G-62);g.lineTo(576,G-80);g.arc(595,G-80,19,Math.PI,0);g.lineTo(614,G-62);g.closePath()},"#e5577b",{edge:6});
-  g.strokeStyle="rgba(120,30,50,.4)";g.lineWidth=1.5;g.beginPath();g.moveTo(580,G-66);g.lineTo(610,G-66);g.stroke();cut(()=>{g.beginPath();g.arc(578,G-82,9,0,7)},"#c94468",{edge:3,shadow:false,line:1.5});
+  g.strokeStyle="rgba(120,30,50,.4)";g.lineWidth=1.5;g.beginPath();g.moveTo(580,G-66);g.lineTo(610,G-66);g.stroke();
   if(!mailRead){cut(()=>rr(612,G-92,5,22,2),"#f4c84f",{edge:3,shadow:false});cut(()=>rr(612,G-92,14,9,2),"#f4c84f",{edge:3,shadow:false})}}
 // ---- the barn past the ladder tree: locked until Waffles gets his bone (farming comes later) ----
 const BARN_X=3440,TURKEY_PEN=3110,T2=(l,f)=>[l,f,true];
-function gobble(){l2.barnSeen=true;const n=l2.gobbleTalk=(l2.gobbleTalk||0)+1;
-  if(l2.barnOpen){start([["Gobble","Gobble! The barn's open! Someday that field out back will grow again. I can feel it in my wattle."]]);return}
-  if(n===1)start([["Gobble","Gobble! A visitor! Nobody's farmed here since the designer left."],["Sarah","Is the barn yours?"],["Gobble","The barn is the FARM'S. The key is the dog's. Waffles, down by the lake coop. He'll want something tasty first."]]);
-  else start([["Gobble",["Waffles has the key. Waffles also has opinions about snacks.","Gobble. That means hello. And also goodbye. It's a flexible word."][n%2]]])}
 function drawTurkey(x,y,sc=1,face=1){g.save();g.translate(x,y);g.scale(sc*face,sc);g.strokeStyle=INK;g.lineWidth=2;
   const fan=["#8d5a36","#c8643c","#e7a84f","#c8643c","#8d5a36"];for(let i=0;i<5;i++){const a=-2.3+i*.4;g.save();g.translate(-8,-26);g.rotate(a+Math.PI/2);g.fillStyle=fan[i];g.beginPath();g.ellipse(0,-22,8,22,0,0,7);g.fill();g.stroke();g.fillStyle="#fff3d6";g.beginPath();g.ellipse(0,-40,5,4,0,0,7);g.fill();g.restore()}
   g.strokeStyle="#e08a3c";g.lineWidth=3;g.beginPath();g.moveTo(-4,-8);g.lineTo(-6,0);g.moveTo(6,-8);g.lineTo(7,0);g.stroke();g.strokeStyle=INK;g.lineWidth=2;
@@ -1444,7 +1438,7 @@ function drawBarnInside(){
 }
 function barnInteract(){if(!onFloor())return null;
   if(near(110,46))return["Leave the barn",()=>goScene("outside",BARN_X)];
-  if(near(600,90))return T2("Look around the barn",()=>start([["Sarah","Seeds, a hoe, a watering can… This whole farm is just waiting for someone."],["Dab","Someday! The field out back has to wake up first."],["Nib","Gobble's going to be unbearable about it."]]));
+  if(near(600,90))return T2("Look around the barn",()=>start([["Sarah","Seeds, a hoe, a watering can… This whole farm is just waiting for someone."],["Dab","Someday! The field out back has to wake up first."],["Nib","That turkey's going to be unbearable about it."]]));
   return null}
 function drawLadderTree(){
   beginTreeShake(2993);
@@ -4121,7 +4115,7 @@ function wafflesHub(){
   if(has("Dino Bone")&&!l2.barnOpen){if(!l2.wafflesFed){start([["Waffles","Is that a BONE?! …No. No. Dinner before dessert. Dog food first, please. Polly sells it."]]);return true}
     useOne("Dino Bone");l2.barnOpen=true;burst(530,G-50,24,["#f3ead2","#fff","#c98a5a"]);start([
     ["Waffles","THE BONE. The biggest bone. A DINOSAUR bone?! You're the best friend a dog ever had."],
-    ["Waffles","A deal's a deal. The barn by the ladder tree is unlocked. Gobble the turkey's been waiting for company."]]);return true}
+    ["Waffles","A deal's a deal. The barn by the ladder tree is unlocked. The turkey in the pen has been waiting for company."]]);return true}
   if(l2.wafflesFed&&!l2.barnOpen){l2.boneAsked=true;const l=["The barn key stays with me until I get that bone. Rules are rules. Very important dog rules.","Somewhere under the town there's a GIANT bone. I can smell it. Too deep for paws, though."];start([["Waffles",l[(l2.wTalk=(l2.wTalk||0)+1)%2]]]);return true}
   if(l2.wafflesFed){const l=["Best. Day. Ever. Also yesterday was the best day ever. I have a lot of best days.","The chickens like you now. That's huge. They don't like anybody."];start([["Waffles",l[(l2.wTalk=(l2.wTalk||0)+1)%2]]]);return true}
   return false;
@@ -5243,7 +5237,7 @@ function drawKilnPlat(p){const st=kr.tipS?.[p.key]||{t:0,down:0};
  const tilt=st.down>0?Math.min(1,(1.4-st.down)*6)*1.15:st.t>0?Math.sin(time*40)*.04*st.t/.55:0;
  cut(()=>{g.beginPath();g.moveTo(p.x+6,p.y+12);g.lineTo(p.x+24,p.y+12);g.lineTo(p.x+8,p.y+34);g.closePath()},"#8d5a36",{edge:3,shadow:false});
  g.save();g.translate(p.x+8,p.y+7);g.rotate(tilt);cut(()=>rr(-8,-7,p.w,14,4),"#d9a86a",{edge:4});g.strokeStyle="rgba(90,55,30,.35)";g.lineWidth=1.2;g.beginPath();g.moveTo(0,0);g.lineTo(p.w-20,0);g.stroke();g.restore()}
-function drawKilnBlock(b){if(b.plug){const hits=l5.flags["plugh:"+l5.room+":"+b.id]||0;cut(()=>rr(b.x,b.y,b.w,b.h,10),RED_CLAY,{edge:5});redClayFlecks(b.x,b.y,b.w,b.h,b.x);g.fillStyle="rgba(90,30,20,.35)";for(let i=0;i<4;i++){g.beginPath();g.arc(b.x+b.w*(.25+(i%2)*.5),b.y+b.h*(.2+i*.2),3,0,7);g.fill()}
+function drawKilnBlock(b){if(b.plug){const hits=l5.flags["plugh:"+l5.room+":"+b.id]||0;cut(()=>rr(b.x,b.y,b.w,b.h,10),RED_CLAY,{edge:5});redClayFlecks(b.x,b.y,b.w,b.h,b.x);
   for(let i=0;i<hits;i++){g.strokeStyle="#9c7557";g.lineWidth=2.6;g.beginPath();g.moveTo(b.x+b.w*.3+i*8,b.y+8);g.lineTo(b.x+b.w*.6+i*4,b.y+b.h*.45);g.lineTo(b.x+b.w*.35+i*6,b.y+b.h-8);g.stroke()}return}
  if(b.earth){cut(()=>rr(b.x,b.y,b.w,b.h,6),"#8a6a52",{edge:5});g.fillStyle="rgba(60,40,30,.28)";for(let x=b.x+14;x<b.x+b.w-8;x+=37){const h=hash(x*.37+b.y);g.beginPath();g.ellipse(x+h*12,b.y+14+h*(b.h-24),3+h*3,2+h*2,0,0,7);g.fill()}cut(()=>rr(b.x-1,b.y-3,b.w+2,8,4),"#a98767",{edge:3,shadow:false});return}
  // In rooms with diggable red clay, solid walls are gray stone so they never look like clay.
@@ -5943,7 +5937,7 @@ const lift=minePoint(24,12);g.strokeStyle="#86b4c0";g.lineWidth=4;for(const dx o
  if(l5.flags.mineHole){cut(()=>rr(472,G-8,96,12,3),"#8d765b",{edge:4});for(const x of[480,560]){g.fillStyle="#94775a";g.fillRect(x,G-90,8,90)}cut(()=>rr(474,G-96,98,12,3),"#af8e66",{edge:4})}
  else{cut(()=>rr(478,G-4,84,40,6),RED_CLAY,{edge:4,shadow:false});cut(()=>{g.beginPath();g.ellipse(520,G-2,46,18,0,Math.PI,0);g.closePath()},RED_CLAY,{edge:4});redClayFlecks(480,G-18,80,30,520)}
  // rock wall: solid, and looks it
- g.save();g.beginPath();g.rect(2100,0,104,G);g.clip();for(let y=G-50,k=0;y>-60;y-=58,k++)for(const dx of[0,1])cut(()=>{g.beginPath();g.ellipse(2122+dx*42+(k%2)*10,y,30,32,0,0,7)},k%3?"#708b93":"#7f9aa1",{edge:4});g.restore();
+ for(let y=G-31,k=0;y>-60;y-=58,k++)for(const dx of[0,1])cut(()=>{g.beginPath();g.ellipse(2128+dx*40+(k%2?6:-2),y,30,32,0,0,7)},k%3?"#708b93":"#7f9aa1",{edge:4});
  // lift headframe: two posts, a beam and a pulley wheel over the shaft
  g.fillStyle="#1d1926";g.fillRect(lift.x-40,G-2,80,14);for(const dx of[-40,40])cut(()=>rr(lift.x+dx-5,G-150,10,150,3),"#6fa9b8",{edge:3});cut(()=>rr(lift.x-52,G-160,104,14,4),"#5f95a3",{edge:3});cartWheel(lift.x,G-172,16,time*(kr.mine?.liftT!=null?6:0));
  kDoor(cfg.w-80,"","#718f88");sprite(220,G-10,50,50,drawSaveBody);
