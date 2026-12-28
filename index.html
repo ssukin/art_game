@@ -63,7 +63,7 @@
     <button class="button" data-cheat="fight">L0-2: Smudge fight</button>
     <h4>Back in town after Level 1</h4>
     <button class="button" data-cheat="homeL1">Return home from Chapter 1 (plays the scene)</button>
-    <button class="button" data-cheat="homeL2">Return home after Chapter 2-2 (barn errand, fossil bone, Potter)</button>
+    <button class="button" data-cheat="homeL2">Return home after Level 2 (barn errand, fossil bone, Potter)</button>
     <button class="button" data-cheat="hub">Hub: back in town after Level 1</button>
     <button class="button" data-cheat="shop">Hub: general store (fish + bait)</button>
     </section>
@@ -97,15 +97,16 @@
     <button class="button" data-cheat="c21upper">2-1: upper village</button>
     <button class="button" data-cheat="c21gang">2-1: before the teapot gang</button>
     <button class="button" data-cheat="c21store">2-1: Clay Store courtyard</button>
-    <h4>2-2: The kilns — development draft</h4>
-    <button class="button" data-cheat="c22">Start Chapter 2-2 (development draft)</button>
+    <h4>2-2: The Kilns · 2-3: The Master Kiln</h4>
+    <button class="button" data-cheat="c22">Start Chapter 2-2</button>
     <button class="button" data-cheat="c22scoop">2-2: discover Scoop</button>
     <button class="button" data-cheat="c22studio">2-2: pottery studio</button>
     <button class="button" data-cheat="c22staff">2-2: staff track</button>
     <button class="button" data-cheat="c22caves">2-2: digging caves</button>
-    <button class="button" data-cheat="c22mine">2-2: directional clay mine</button>
     <button class="button" data-cheat="c22gallery">2-2: glaze hook crossings</button>
-    <button class="button" data-cheat="c22boss">2-2: burrowing worm</button>
+    <button class="button" data-cheat="c22gate">2-2: the Master Kiln door</button>
+    <button class="button" data-cheat="c23">Start Chapter 2-3 (clay mine)</button>
+    <button class="button" data-cheat="c22boss">2-3: the Kiln Burrower</button>
     </section>
     <section class="cheat-group" aria-labelledby="cheats-general">
     <h3 id="cheats-general">General testing controls</h3>
@@ -863,7 +864,7 @@ window.addEventListener("keydown",e=>{
   if(scene==="kiln"&&kr.cart?.riding){if(k==="a"||k==="ArrowLeft"){s.face=kr.cart.direction=-1;kr.cart.rolling=true}if(k==="d"||k==="ArrowRight"){s.face=kr.cart.direction=1;kr.cart.rolling=true}}
   if(scene==="kiln"&&kr.cart?.riding&&kilnHasFork()&&k==="q"&&!e.repeat){kilnReel();return}
   if(k===" "&&!e.repeat){const it=getInteract();if(it)it[1]();return}
-  if((k==="ArrowUp"||k==="w")&&!e.repeat&&scene==="clay"&&!s.ground&&time-(s.wallAt??-9)<.22){s.vy=-560;s.kickV=-s.wallSide*280;s.kickT=.2;s.face=-s.wallSide;s.wallAt=-9;burst(center()+s.wallSide*20,s.y+30,6,["#fff","#e9b98c"])}
+  if((k==="ArrowUp"||k==="w")&&!e.repeat&&(scene==="clay"||(scene==="kiln"&&KROOMS[l5.room]?.blocks))&&!s.ground&&time-(s.wallAt??-9)<.22){s.vy=-560;s.kickV=-s.wallSide*280;s.kickT=.2;s.face=-s.wallSide;s.wallAt=-9;burst(center()+s.wallSide*20,s.y+30,6,["#fff","#e9b98c"])}
   if((k==="ArrowUp"||k==="w")&&s.ground&&!e.repeat&&!onLadder()){
     if(dogOn){l2.rising=true;s.vy=-240}else if(balloonOn){s.vy=-834;balloonOn=false;balloonsAway.push({scene,x:center()+8,y:s.y-40,t:0})}else s.vy=-590;s.ground=false}
   if(k==="q"&&!e.repeat){if(!hasDab){}else if(equipped==="Scoop"&&hasScoop)scoopPower();else if(equipped==="Nib"&&hasNib)nibJab();else if(equipped==="Reel"&&hasReel){if(scene==="beach"&&fishSpot()!=null&&fish.ph===0)castLine(fishSpot());else if(scene==="beach"&&tryHook3()){}else if(scene==="lake"&&near(DOCK.x+DOCK.w-40,50)&&fish.ph===0)castLine();else if(scene==="kiln"){kilnReel()}else if(scene==="clay"&&fish.ph===0&&clayReelQ()){}else sayToast("Reel: \"No water here. I'm a fishing pole, not a miracle worker.\"")}else dabPower()}
@@ -908,6 +909,7 @@ function update(dt){
   if(level===2&&l2.results){if(!l2.curtain&&dlg.on&&dlg.pages[dlg.page]&&/^The cloth/.test(dlg.pages[dlg.page][1]))l2.curtain=.001;
     if(l2.curtain>0)l2.curtain=Math.min(1,l2.curtain+dt/1.8);if(l2.finale)l2.curtain=1}
   if(dlg.on||invOpen||complete){updateAction();return}
+  if(scene==="clay"&&l4.gulp){updateGulp4(dt);updateParticles(0);updateAction();return}
   if(scene==="kiln"){updateKiln(dt);updateAction();return}
   if(fishScene()&&fish.ph>0){updateFishing(dt);updateAction();return}
   let dir=(keys.has("ArrowRight")||keys.has("d")?1:0)-(keys.has("ArrowLeft")||keys.has("a")?1:0);
@@ -4118,12 +4120,12 @@ function drawPuzzlePot(kind,x,base,sc=1,gray=false){const k=POT_KINDS[kind],c=gr
   g.fillStyle="rgba(255,255,255,.35)";g.fillRect(-4,-20,3,10);g.restore()}
 function potsMatch(){return l4.potNow&&l4.potGoal&&l4.potNow.every((v,i)=>v===l4.potGoal[i])}
 const NOOK_STAIRS=[{x:500,y:G-75,w:74},{x:590,y:G-150,w:74},{x:680,y:G-225,w:74}],NOOK_LEDGE={x:790,y:G-300,w:150},NOOK_CHEST=880;
-const CL_KEEP=["potGoal","potNow","potPic","started","sign","lchest","peek","villager","crossed","nook","nookStairs","nchest","hooked","ferried","ferry","stairs","order","monty","doorGone","done","keeperOut","fishN","lastCatch","pots","coins","dead","tipTip","rumbled","flipTip","inStore","cp","wdead","gang"];
+const CL_KEEP=["potGoal","potNow","potPic","started","sign","lchest","peek","villager","crossed","nook","nookStairs","nchest","hooked","ferried","ferry","stairs","order","monty","doorGone","done","keeperOut","fishN","lastCatch","pots","coins","dead","tipTip","rumbled","flipTip","inStore","cp","wdead","gang","bumps"];
 let l4={};
 function resetL4(){
   l4={potGoal:[2,0,1],potNow:[0,1,2],potPic:false,started:false,sign:false,lchest:false,peek:false,villager:0,crossed:false,nook:false,nookStairs:false,nchest:false,hooked:false,ferried:false,ferry:1,ferryGo:null,hookT:0,
     stairs:false,order:false,monty:0,doorGone:false,done:false,keeperOut:false,fishN:0,lastCatch:"Canal Minnow",pots:CL_POTS.map(()=>false),coins:CL_COINS.map(()=>false),dead:CL_FOES.map(()=>false),
-    tipTip:false,rumbled:[false,false],flipTip:false,inStore:false,cp:-1,wdead:CL_WARES.map(()=>false),gang:null,balls:[],sp:CL_SPAWN.map(()=>1.2),tips:new Map(),cracks:new Map(),pull:null,tearK:0,safe:{x:CL_START,y:G-s.h},fer:{x:FERRY.b,y:FERRY.y,w:FERRY.w,h:14,mover:1,ferry:1,px:FERRY.b,py:FERRY.y}};
+    tipTip:false,bumps:0,bump:null,gulp:null,rumbled:[false,false],flipTip:false,inStore:false,cp:-1,wdead:CL_WARES.map(()=>false),gang:null,balls:[],sp:CL_SPAWN.map(()=>1.2),tips:new Map(),cracks:new Map(),pull:null,tearK:0,safe:{x:CL_START,y:G-s.h},fer:{x:FERRY.b,y:FERRY.y,w:FERRY.w,h:14,mover:1,ferry:1,px:FERRY.b,py:FERRY.y}};
   buildFoes4();
 }
 function buildFoes4(){l4.foes=CL_FOES.map(([x,min,max,base],i)=>({x,min,max,base,alive:!l4.dead[i],flat:l4.dead[i]?1:0,t:0,dir:i%2?1:-1,speed:46,flip:0,i}));
@@ -4356,6 +4358,7 @@ function drawWare(f){const sc=f.sc,w=(f.w+8)*sc,h=(f.h+6)*sc,k=f.hpMax-f.hp,body
   groundShadow(f.x,f.base+2,f.w*sc*.4);
   let bob=0,sy=1,sxs=1;if(f.gang){if(f.st==="walk")bob=-Math.abs(Math.sin(f.t*5))*5;else if(f.st==="crouch"){sy=.82;sxs=1.12}else if(f.st==="slam"&&f.stT<.15){sy=.85;sxs=1.1}}
   sprite(f.x,f.base+2+f.hop+bob,w,h,body,{sx:(f.dir>0?1:-1)*sxs,sy,alpha:f.inv>0&&Math.floor(time*16)%2?.55:1});
+  if(scene==="clay"||scene==="kiln")glazeDrip(f.x,f.base+2+f.hop+bob-h*sy*.86,w*.5);
   if(f.gang||f.hp<f.hpMax){const bw=Math.max(48,f.w*sc),by=f.base+f.hop-f.h*sc-18;
     cut(()=>rr(f.x-bw/2,by,bw,8,4),"#fffdf6",{edge:2,shadow:false});g.fillStyle="#e5577b";rr(f.x-bw/2+2,by+2,Math.max(0,(bw-4)*f.hp/f.hpMax),4,2);g.fill();
     g.fillStyle=INK;g.font="bold 11px "+FONT;g.textAlign="center";g.fillText(f.hp+" / "+f.hpMax,f.x,by-5);g.textAlign="left";
@@ -4378,9 +4381,10 @@ function gangTalk(){
     ["Dab","…Sarah."],["Sarah","I know. I know."]],()=>{l4.gang="later"});
   start([["Narrator","The big teapot and the two teacups standing in front of the Clay Store turn around with a rattle of china. They've been waiting for Sarah."]],()=>ask1(false));
 }
+const GANG_GLAZE=[["Dab","Gray glaze. It was all over them, like the drips on the pots."],["Sarah","Everything that gray glaze touches gets cranky. Something's wrong at the kilns."]];
 function gangBeaten(){
-  if(l4.gang==="fight"){l4.gang="won";return}
-  if(l4.gang==="fight2"){l4.gang="won2";if(l4.doorGone)finishL4();else montyTakesDoor()}}
+  if(l4.gang==="fight"){l4.gang="won";start(GANG_GLAZE);return}
+  if(l4.gang==="fight2"){l4.gang="won2";start(GANG_GLAZE,()=>{if(l4.doorGone)finishL4();else montyTakesDoor()})}}
 function gangReturns(){
   l4.gang="talk2";l4.balls=[];s.face=1;
   start([
@@ -4389,6 +4393,48 @@ function gangReturns(){
       const go=()=>{l4.gang="fight2";l4.gangFoes=mkGang()};
       start([[ "Big Teapot",["Too late for sorry!","The villager doesn't fib. YOU fib.","Later? LATER?! We've waited all afternoon!"][k]],["Big Teapot","Teacups, GET HER!"]],go)}]]);
 }
+// Gray glaze: drips on pots and wares all through Level 2 (the Burrower is chewing the glaze lines)
+function glazeDrip(x,y,w){const d=[[.3,10],[.05,16],[-.25,8]];g.save();g.beginPath();g.moveTo(x-w/2,y+5);g.quadraticCurveTo(x-w/2,y-3,x,y-3);g.quadraticCurveTo(x+w/2,y-3,x+w/2,y+5);
+  for(const [f,l] of d){const dx=x+f*w;g.lineTo(dx+3.5,y+5);g.lineTo(dx+3.5,y+l);g.arc(dx,y+l,3.5,0,Math.PI);g.lineTo(dx-3.5,y+5)}g.closePath();
+  g.fillStyle="#a39fab";g.fill();g.strokeStyle="#6f6a7a";g.lineWidth=1.4;g.stroke();g.fillStyle="rgba(255,255,255,.7)";g.beginPath();g.ellipse(x-w*.22,y+1,Math.max(2,w*.12),1.6,0,0,7);g.fill();g.restore()}
+// The bump under the road: something big tunnels past Sarah three times on the way up.
+const BUMP_RUNS=[{at:1500,from:2560,to:700},{at:3750,from:4960,to:3380},{at:8760,from:8700,to:9640}];
+function updateBump4(dt){
+  if(!l4.bump&&(l4.bumps||0)<BUMP_RUNS.length&&!l4.order){const r=BUMP_RUNS[l4.bumps||0];if(center()>r.at+800)l4.bumps=(l4.bumps||0)+1;else if(center()>r.at){l4.bump={x:r.from,to:r.to,dir:Math.sign(r.to-r.from),i:l4.bumps||0};l4.bumps=(l4.bumps||0)+1}}
+  const b=l4.bump;if(!b)return;b.x+=b.dir*560*dt;const fy=floorAt(b.x);
+  if(fy!=null&&Math.random()<dt*30)burst(b.x-b.dir*16,fy-4,1,["#c9a27e","#e8cfae"]);
+  if(fy!=null&&s.ground&&!s.plat&&Math.abs(center()-b.x)<24&&Math.abs(s.y+s.h-fy)<8){s.vy=-470;s.ground=false;s.squash=.8;burst(b.x,fy-6,10,["#c9a27e","#fff"])}
+  if(Math.abs(center()-b.x)<520)shake=Math.max(shake,.05);
+  if(!b.said&&s.ground&&(center()-b.x)*b.dir<-60){b.said=true;
+    if(b.i===0)start([["Dab","Did the road just… move?"],["Nib","Something big is digging down there."]]);
+    else if(b.i===2)start([["Sarah","It's heading straight up toward the kilns."],["Dab","Whatever it is, it's in a hurry."]])}
+  if((b.to-b.x)*b.dir<=0)l4.bump=null;
+}
+function drawBump4(){const b=l4.bump;if(!b)return;const fy=floorAt(b.x);if(fy==null||CL_GAPS.some(gp=>b.x>gp.x0&&b.x<gp.x1))return;
+  cut(()=>{g.beginPath();g.moveTo(b.x-46,fy+1);g.quadraticCurveTo(b.x-30,fy-6,b.x-14,fy-20);g.quadraticCurveTo(b.x,fy-28+Math.sin(time*30)*2,b.x+16,fy-18);g.quadraticCurveTo(b.x+32,fy-5,b.x+46,fy+1);g.closePath()},"#c79a72",{edge:4,shadow:false});
+  g.strokeStyle="#8a5c3e";g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.moveTo(b.x+k*8,fy-20);g.lineTo(b.x+k*16,fy-11);g.lineTo(b.x+k*11,fy-4);g.stroke()}
+  for(let i=1;i<6;i++){const tx=b.x-b.dir*i*34,ty=floorAt(tx);if(ty==null)continue;g.fillStyle="rgba(140,95,62,"+(.45-i*.07)+")";g.beginPath();g.ellipse(tx,ty-2,14-i,4,0,Math.PI,0);g.fill()}}
+// The end of 2-1: the Burrower bursts up under the landing and swallows the door home.
+function updateGulp4(dt){const q=l4.gulp;q.t+=dt;const doorCam=clamp(CL_DOOR-W/2,worldMin(),worldW()-W),back=clamp(s.x-350,worldMin(),worldW()-W),backY=clamp(s.y-(G-s.h),-640,240);
+  const e=u=>u*u*(3-2*u);
+  if(q.t<1.3){const u=e(q.t/1.3);camera=back+(doorCam-back)*u;camY=backY*(1-u)}else if(q.t<4){camera=doorCam;camY=0}else{const u=e(Math.min(1,(q.t-4)/1.1));camera=doorCam+(back-doorCam)*u;camY=backY*u}
+  if(q.t>1.3&&q.t<2.1){shake=Math.max(shake,.12);if(Math.random()<dt*20)burst(CL_DOOR+(Math.random()-.5)*90,G-4,1,["#c9a27e","#e8cfae"])}
+  if(q.t>2.05&&!q.burst){q.burst=true;shake=.5;burst(CL_DOOR,G-10,34,["#c9a27e","#e8cfae","#fff"])}
+  if(q.t>3.35&&!q.dive){q.dive=true;burst(CL_DOOR,G-10,24,["#c9a27e","#e8cfae"])}
+  if(q.t>=5.1){l4.gulp=null;camera=back;camY=backY;start([
+    ["Sarah","Our door! That thing just ATE our door!"],
+    ["Dab","That was the bump from under the road!"],
+    ["Nib","So… we're stuck here?"],
+    ["Shopkeeper","That's the Burrower. It's been chewing through the glaze lines under the kilns. That's why every color I mix comes out gray."],
+    ["Sarah","Then we're going under the kilns, and we're getting our door back."]
+  ],()=>{l4.monty=2;l4.doorGone=true;finishL4()})}}
+function drawGulp4(){const q=l4.gulp;if(!q)return;const t=q.t,x=CL_DOOR+6;
+  if(t>1.3&&t<2.1){const u=(t-1.3)/.8;g.strokeStyle="#8a5c3e";g.lineWidth=2.4;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(x+i*24,G);g.lineTo(x+i*24+6*u,G-8*u);g.lineTo(x+i*24-4,G-14*u);g.stroke()}}
+  if(t<2.05||t>3.9)return;const rise=t<2.4?(t-2.05)/.35:t<3.35?1:Math.max(0,1-(t-3.35)/.5),bite=t<2.3?.2:t<2.75?1:t<2.95?.1:.3,hy=G+46-rise*190;
+  g.save();g.beginPath();g.rect(x-300,-2000,600,2000+G);g.clip();
+  cut(()=>rr(x-30,hy+10,60,G-hy+40,26),"#35b8b2",{edge:5,shadow:false});g.fillStyle="#8bddd0";for(let yy=hy+30;yy<G;yy+=28){g.beginPath();g.ellipse(x,yy,18,6,0,0,7);g.fill()}
+  drawWormHead(x,hy,1,bite,8);g.restore();
+  cut(()=>{g.beginPath();g.moveTo(x-70,G+1);g.quadraticCurveTo(x-40,G-16*rise,x,G-20*rise);g.quadraticCurveTo(x+40,G-16*rise,x+70,G+1);g.closePath()},"#c79a72",{edge:4,shadow:false})}
 function finishL4(){l4.done=true;flash=.4;setTimeout(()=>{complete=true;showEndScreen=true;endT=0},500)}
 function killFoe4(f){f.alive=false;l4.dead[f.i]=true;burst(f.x,f.base-20,16,["#c8643c","#e8a87c","#fff",INK]);coins++;gainXP("Clay Creature",f.x,f.base-60)}
 function l4Jab(hx){if(scene!=="clay")return false;let hit=false;
@@ -4405,6 +4451,7 @@ function updateClay(dt,oldFeet){
     if(gp.kind==="water"){burst(center(),CL_WATER,20,["#7cc6f2","#fff"]);clayHurt("SPLASH! Sarah fishes herself out of the canal. (-1 health)")}
     else clayHurt("Oof! Down into the collection pit. Sarah climbs back out, a little clay-colored. (-1 health)");return}
   updateTips(dt);updateCracks(dt);updatePots(oldFeet);updateBalls(dt);updateFoes4(dt,oldFeet);updateWares(dt,oldFeet);updateGulls4(dt,oldFeet);
+  updateBump4(dt);if(dlg.on)return;
   if(l4.gang==null&&!l4.order&&s.ground&&center()>9700&&scene==="clay"){gangTalk();return}
   if(!l4.crossed&&center()>5220)l4.crossed=true;
   CL_COINS.forEach(([x,y],i)=>{if(!l4.coins[i]&&Math.abs(center()-x)<22&&s.y<y+12&&s.y+s.h>y-12){l4.coins[i]=true;coins++;burst(x,y,8,["#f4c84f","#fff"])}});
@@ -4421,7 +4468,7 @@ function leaveNook(){clayGo(CL_NOOK+50,floorAt(CL_NOOK+50));s.face=1}
 // ---- interactions ----
 function clayInteract(){
   if(fish.ph>0||!s.ground)return null;const T=(l,f)=>[l,f,true];
-  if(l4.done&&near(K22_ENTRY,46))return["Enter Chapter 2-2 (development draft)",requestChapter22];
+  if(l4.done&&near(K22_ENTRY,46))return["Follow the Burrower under the kilns",()=>startLevel5()];
   if(s.plat===l4.fer&&l4.ferryGo==null)return[hasReel?"Hook the hoop on the "+(l4.ferry<.5?"far":"near")+" bank with Reel":"Look across the canal",ferryRide];
   if(s.plat)return null;
   const c=center();
@@ -4507,14 +4554,8 @@ function clayKeeper(){
 }
 function montyTakesDoor(){
   if(scene!=="clay"||l4.monty>0||l4.doorGone||!l4.order)return;
-  s.face=-1;l4.monty=1;l4.keeperOut=true;l4.inStore=false;camY=clamp(s.y-(G-s.h),-640,240);
-  start([
-    ["Sarah","Wait. Look down at the landing. Our door!"],
-    ["Dab","It's fading! The page is going gray, and it's taking our door with it!"],
-    ["Nib","So… we're stuck here?"],
-    ["Shopkeeper","It started at the kilns this morning. Everything past them has been going gray."],
-    ["Sarah","Then the trial must be past the kilns. If we bring this page's color back, our door comes back too."]
-  ],()=>{l4.monty=2;l4.doorGone=true;finishL4()});
+  s.face=-1;l4.monty=1;l4.keeperOut=true;l4.inStore=false;keys.clear();
+  start([["Sarah","The ground's shaking again…"],["Dab","It's coming from down by our door!"]],()=>{l4.gulp={t:0}});
 }
 function keeperOutside(){start([["Shopkeeper","He went off past the kilns, that way. To the right! Good luck, dear. And don't drop that clay."]])}
 function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.lastCatch=n;addItem(n);burst(fish.bx,CL_WATER+6,18,["#7cc6f2","#fff","#f4c84f"]);
@@ -4522,7 +4563,7 @@ function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.last
 
 // ---- objective + hints ----
 function objectiveL4(){
-  if(l4.done)return"Head past the kilns to finish the orange trial. The Chapter 2-2 door at the far right continues the level.";
+  if(l4.done)return"Follow the Burrower under the kilns. The door is at the far right, past the Clay Store.";
   if(scene==="shop")return l4.order?"The order is in your pockets. Shop, save, or use the EXIT door whenever you're ready.":"Pick up Mrs. Maple's clay order from the Shopkeeper. You can shop or save before leaving.";
   if(scene==="nook")return l4.nchest?"Crawl back out (far left) to the delivery road.":l4.nookStairs?"Climb the doodle staircase to the chest.":l4.potPic?"Set the pots on the low table to match the picture. Space swaps a pot.":"Use Dab (Q) to look around the nook.";
   if(l4.gang==="fight"||l4.gang==="fight2")return"Break up the teapot gang!";
@@ -4696,9 +4737,8 @@ function drawClay(){
   // the landing: balustrade + return door
   for(let x=CL_MIN;x<640;x+=30){if(x<camera-80||x>camera+W+80)continue;const bx=x+15;cut(()=>{g.beginPath();g.moveTo(bx-6,G);g.lineTo(bx-6,G-6);g.quadraticCurveTo(bx-9,G-18,bx-4,G-26);g.quadraticCurveTo(bx-8,G-40,bx-4,G-50);g.lineTo(bx+4,G-50);g.quadraticCurveTo(bx+8,G-40,bx+4,G-26);g.quadraticCurveTo(bx+9,G-18,bx+6,G-6);g.lineTo(bx+6,G);g.closePath()},"#efe4d2",{edge:3,shadow:false})}
   if(camera<700){cut(()=>rr(CL_MIN,G-62,1540,12,6),"#f6eddc",{edge:5});g.fillStyle="rgba(255,255,255,.6)";g.fillRect(Math.max(CL_MIN,camera-20),G-59,Math.min(1540,W+40),2.5);cut(()=>rr(CL_MIN,G-8,1540,8,3),"#e6d8c2",{edge:3,shadow:false})}
-  if(!l4.doorGone){const x=CL_DOOR;cut(()=>rr(x-38,G-150,76,150,8),"#2f2a4a",{edge:9});g.fillStyle="#0f0c1d";rr(x-28,G-140,56,140,5);g.fill();g.fillStyle="#f4c84f";for(let i=0;i<5;i++){g.globalAlpha=.5+Math.sin(time*3+i)*.4;star(x-18+(i*17)%40,G-120+i*22,3,1.2);g.fill()}g.globalAlpha=1;doorLabel(x,G-180,"TO TOWN","#3bb6c4")}
-  else{const x=CL_DOOR;g.save();g.strokeStyle="rgba(110,104,112,.7)";g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(x-38,G-150,76,150);g.restore();
-    g.fillStyle="rgba(43,37,64,.12)";rr(x-36,G-150,72,150,6);g.fill()}
+  if(!l4.doorGone&&!(l4.gulp&&l4.gulp.t>2.75)){const x=CL_DOOR,gs=l4.gulp&&l4.gulp.t>2.45?1-(l4.gulp.t-2.45)/.3:1;g.save();if(gs<1){g.translate(x+6,G-40);g.scale(gs,gs);g.translate(-x-6,-G+40)}cut(()=>rr(x-38,G-150,76,150,8),"#2f2a4a",{edge:9});g.fillStyle="#0f0c1d";rr(x-28,G-140,56,140,5);g.fill();g.fillStyle="#f4c84f";for(let i=0;i<5;i++){g.globalAlpha=.5+Math.sin(time*3+i)*.4;star(x-18+(i*17)%40,G-120+i*22,3,1.2);g.fill()}g.globalAlpha=1;if(gs>=1)doorLabel(x,G-180,"TO TOWN","#3bb6c4");g.restore()}
+  else if(l4.doorGone){const x=CL_DOOR;cut(()=>{g.beginPath();g.moveTo(x-60,G+1);g.quadraticCurveTo(x-30,G-12,x+6,G-14);g.quadraticCurveTo(x+40,G-12,x+70,G+1);g.closePath()},"#c79a72",{edge:4,shadow:false});g.fillStyle="#5a3c2c";g.beginPath();g.ellipse(x+6,G-3,26,6,0,0,7);g.fill()}
   // secret chest past the left edge of the landing
   drawChest(CL_LCHEST-29,G-38,l4.lchest,"#b9693c");if(!l4.lchest){g.fillStyle="#fff6a8";star(CL_LCHEST+22,G-50,5+Math.sin(time*6)*2,2);g.fill()}
   // the villager's drying rack
@@ -4757,6 +4797,7 @@ function drawClay(){
     g.restore()}
   // floor and platforms
   drawFloor4();
+  drawGulp4();drawBump4();
   for(const b of l4.balls)if(b.x>camera-60&&b.x<camera+W+60)drawBall(b);
   for(const p of CL_PLATS)if(p.x+p.w>camera-40&&p.x<camera+W+40&&!p.block)drawPlat4(p);
   for(const p of CL_BLOCKS)if(p.x+p.w>camera-40&&p.x<camera+W+40)drawPlat4(p);
@@ -4765,7 +4806,7 @@ function drawClay(){
     g.fillStyle="#c8643c";g.fillRect(sx-22,sy-90,6,32);g.fillRect(sx+16,sy-90,6,32);g.strokeStyle="#3b8fd6";g.lineWidth=2.5;g.beginPath();g.moveTo(sx-8,sy-58);g.lineTo(sx+12,sy-66);g.lineTo(sx-12,sy-74);g.lineTo(sx+12,sy-82);g.lineTo(sx-4,sy-90);g.stroke()}
   if(Math.abs(CL_CANAL_SAVE-camera-W/2)<W){groundShadow(CL_CANAL_SAVE,G+222,20);sprite(CL_CANAL_SAVE,G+210+Math.sin(time*2)*3,50,50,drawSaveBody)}
   drawHoops();if(l4.fer.x+l4.fer.w>camera-60&&l4.fer.x<camera+W+60)drawFerry();
-  CL_POTS.forEach((p,i)=>{if(!l4.pots[i]&&p.x>camera-40&&p.x<camera+W+40)drawPot(p,true)});
+  CL_POTS.forEach((p,i)=>{if(!l4.pots[i]&&p.x>camera-40&&p.x<camera+W+40){drawPot(p,true);if(i%3!==1)glazeDrip(p.x,p.y+1,17)}});
   CL_COINS.forEach(([x,y],i)=>{if(!l4.coins[i]&&x>camera-30&&x<camera+W+30)drawCoin(x,y+Math.sin(time*3+i)*3,9)});
   if(CL_VILL>camera-60&&CL_VILL<camera+W+60)npc("Villager",CL_VILL);
   if(l4.keeperOut){groundShadow(CL_KEEPER_OUT,G-618,18);npc("Shopkeeper",CL_KEEPER_OUT,undefined,-620)}
@@ -4773,7 +4814,7 @@ function drawClay(){
     if(!f.alive){if(f.flat<1)sprite(f.x,f.base+2,54,42,()=>drawClayBody(false),{sy:Math.max(.05,.2-f.flat*.2),sx:1.4,alpha:1-f.flat});continue}
     groundShadow(f.x,f.base+2,20);sprite(f.x,f.base+2,54,42,()=>drawClayBody(f.flip>0),{sx:f.dir>0?-1:1,sy:1+Math.sin(f.t*8)*.04})}
   for(const f of allWares())if(f.x>camera-80&&f.x<camera+W+80)drawWare(f);
-  if(l4.done){g.save();g.translate(0,floorAt(K22_ENTRY)-G);kDoor(K22_ENTRY,"2-2 DRAFT","#ad6040");g.restore()}
+  if(l4.done){g.save();g.translate(0,floorAt(K22_ENTRY)-G);kDoor(K22_ENTRY,"THE KILNS","#ad6040");g.restore()}
   drawGangBarriers();drawSteam();drawWaves();
   if(l4.gang==="talk"||l4.gang==="talk2"||(l4.gang==null&&!l4.order))GANG_X.forEach((x,i)=>drawWare({...mkWare(i===1?"pot":"cup",x,x,x,G-620,i===1?1.9:1.35,1,0),dir:-1,t:time}));
   for(const f of l4.gulls)if(f.x>camera-60&&f.x<camera+W+60)drawFoe(f);
@@ -4839,13 +4880,21 @@ const KROOMS={
  studio:{name:"The Pottery Studio",w:2700,style:"studio",save:320,back:"junction",next:"stafftrack",plats:[[880,350,160]],foes:[]},
  stafftrack:{name:"The Staff Freight Line",w:3000,style:"kiln",cart:true,back:"studio",next:"fork",plats:[[650,350,160],[1350,330,160]],foes:[["cup",1000],["cup",1760],["cup",2360]]},
  staffstore:{name:"The Studio Supply Room",w:1800,style:"studio",back:"stafftrack",next:"studio",returnTrack:"stafftrack",returnPos:1100,foes:[["cup",700]]},
- caves:{name:"The Clay Diggings",w:3400,style:"cave",save:220,back:"studio",next:"digmaze",crawl:[340,550],gaps:[[1200,1410],[2640,2860]],plats:[[1060,350,170],[1350,330,180],[2470,350,180],[2810,345,180]],foes:[["cup",900],["cup",1740],["cup",2250],["cup",3070]]},
- tiles:{name:"The Gray Glaze Gallery",w:4800,style:"kiln",save:240,back:"digmaze",next:"deep",vents:[680,2250,3400,4550],plats:[[510,350,170],[820,280,200],[1090,340,130],[2150,350,150],[3300,335,150],[4480,350,150]],foes:[["cup",1100],["cup",2300],["cup",3470]]},
+ caves:{name:"The Clay Diggings",w:3400,style:"cave",save:220,back:"studio",next:"tiles",crawl:[340,550],gaps:[[1200,1410],[2640,2860]],plats:[[1060,350,170],[1350,330,180],[2470,350,180],[2810,345,180]],foes:[["cup",900],["cup",1740],["cup",2250],["cup",3070]]},
+ tiles:{name:"The Gray Glaze Gallery",w:4800,style:"kiln",save:240,back:"caves",next:"gate",vents:[680,2250,3400,4550],plats:[[510,350,170],[820,280,200],[1090,340,130],[2150,350,150],[3300,335,150],[4480,350,150]],foes:[["cup",1100],["cup",2300],["cup",3470]]},
  deep:{name:"The Deep Cart Line",w:3300,style:"cave",back:"tiles",next:"ante",cart:true,gaps:[[2200,2420]],plats:[[1550,340,1100],[2140,345,340]],foes:[["cup",900],["prickle",1950],["cup",2720],["cup",3000]]},
  cache:{name:"The Freight Store",w:1500,style:"cave",back:"deep",next:"ante",plats:[[760,350,170]],foes:[["cup",970]]},
- ante:{name:"The Burrowers Approach",w:1900,style:"cave",save:240,back:"deep",next:"worm",plats:[[650,350,190],[1040,330,180]],foes:[["cup",700],["cup",1120],["cup",1450]]},
- worm:{name:"The Kiln Burrower",w:2400,style:"boss",back:"ante",next:"exit",plats:[[330,350,160],[980,330,190],[1760,350,170]],foes:[]},
- exit:{name:"The Door Storeroom",w:1400,style:"studio",save:250,back:"worm",next:null,foes:[]}
+ ante:{name:"The Burrower's Approach",w:1900,style:"cave",save:240,back:"flue",next:"worm",plats:[[650,350,190],[1040,330,180]],foes:[["cup",700],["cup",1120],["cup",1450]]},
+ worm:{name:"The Kiln Burrower",w:2400,style:"boss",back:"ante",next:"exit",top:-200,plats:[[420,G-100,150],[1680,G-100,150]],
+  blocks:[{x:2150,y:G-430,w:30,h:350,wall:1},{x:2250,y:G-420,w:30,h:420,wall:1},{x:2250,y:G-420,w:150,h:26}],plugs:[{id:"pC",x:2330,y:G-470,w:40,h:50,peg:1}],foes:[]},
+ exit:{name:"The Door Storeroom",w:1400,style:"studio",save:250,back:"worm",next:null,foes:[]},
+ gate:{name:"The Master Kiln",w:1700,style:"kiln",save:200,back:"tiles",next:null,foes:[]},
+ flue:{name:"The Kiln Flue",w:960,style:"flue",save:210,back:"digmaze",next:"ante",top:-880,exitAt:{x:350,y:G-1110},
+  plats:[[560,G-95,100,{tip:1}],[720,G-185,100,{tip:1}],[660,G-330,90,{crack:1}],[490,G-390,90,{crack:1}],[520,G-880,90,{tip:1}],[680,G-950,90,{tip:1}]],
+  blocks:[{x:0,y:G-1400,w:40,h:1400,wall:1},{x:830,y:G-270,w:130,h:26},{x:40,y:G-450,w:380,h:26},{x:118,y:G-800,w:36,h:270,wall:1},{x:118,y:G-800,w:330,h:26},{x:820,y:G-1030,w:140,h:26},{x:290,y:G-1110,w:430,h:26}],
+  plugs:[{id:"p1",x:118,y:G-530,w:36,h:80},{id:"p2",x:430,y:G-1200,w:40,h:90}],
+  coins:[[610,G-140],[770,G-230],[705,G-375],[535,G-435],[80,G-600],[80,G-700],[565,G-925],[725,G-995],[600,G-1160]],
+  foes:[["cup",470],["cup",300,G-800]]}
 };
 const GLAZE_CROSSINGS=[{a:1300,b:2050,hook:1675},{a:2450,b:3200,hook:2825},{a:3600,b:4350,hook:3975}],GLAZE_VALVE=4500;
 for(const [r,track,x]of[["delivery","rails",2200],["spur","rails",1000],["caves","stafftrack",2050],["ante","deep",1640],["cache","deep",1100]])Object.assign(KROOMS[r],{returnTrack:track,returnPos:x});
@@ -4858,16 +4907,16 @@ Object.assign(LOOKS,{"Potter":{...LOOKS["Potter Pat"],skin:"#edbd96",hair:"#6b49
 Object.assign(speakerColor,{"Potter":"#348a79","Kiln Clerk":"#b87439"});
 KEY_ITEMS.push("Shovel","Unfired Mug","Handmade Mug","Folded Door","Dinosaur Fossil");
 Object.assign(INFO,{
- Scoop:["Your shovel buddy. Equip with E or here, then Q to dig or swing. F also works. Most dirt is too gritty; about one dig in five yields workable clay.","Equip"],
+ Scoop:["Your shovel buddy. Equip with E, then Q to dig soft clay. Dab shows where the good clay is.","Equip"],
  "Unfired Mug":["Your wheel-thrown mug, still soft. Trim the foot, add a handle, then take it to the studio kiln.",null],
  "Handmade Mug":["Your own handmade mug, fired in the studio kiln. Stamped on the bottom: a tiny striped awning over a little stand. It feels like it belongs somewhere back home.","Admire"],
- "Folded Door":["Your way home, folded up small while the page was gray. Its color came back when the kilns were fixed.",null],
+ "Folded Door":["Your way home. The Burrower swallowed it and coughed it back up, folded small. Unfold it somewhere roomy.",null],
  "Dinosaur Fossil":["The dinosaur fossil you uncovered in Undertown. A magnificent paper skeleton. It folds flat.","Admire"],
  "Dino Bone":["One enormous bone from the Undertown dinosaur. Waffles would lose his mind.","Admire"],
  "Pottery Degree":["The Kiln Burrower coughed this up. A real Pottery Degree, with SARAH written on the name line in Nib's best handwriting. The Potter in town will want to see it.","Admire"]
 });
 CREATURES.find(c=>c.name==="Prickles").tip+=" Moving kiln patrols take three Nib jabs and spit low fireballs after an orange-mouth warning. Jump the fire, or block it with a cart.";
-CREATURES.push({name:"Kiln Burrower",xp:12,where:"Beneath the kilns in the Chapter 2-2 draft",tip:"Equip Scoop and use Q on the yellow spade-shaped tail. It rests for four seconds after a bite. Watch the ground, jaws and glazed digging legs. Ride its raised back rails. The head and legs cannot be hurt.",draw:()=>{g.save();g.scale(.52,.52);drawWormHead(0,-25,1,0,8);g.restore()}});
+CREATURES.push({name:"Kiln Burrower",xp:12,where:"Under the Master Kiln (Chapter 2-3)",tip:"Dig a pit with Scoop where it is tunneling. When it gets stuck, strike the yellow tail. Later, dig out the clay pillars and the peg up the chimney to drop the roof slab on it.",draw:()=>{g.save();g.scale(.52,.52);drawWormHead(0,-25,1,0,8);g.restore()}});
 function hasShovel(){return hasScoop}
 function scoopPower(){if(scene==="kiln")kilnShovel();else if(scene==="under"&&near(2920,85))digTownFossil()}
 function drawScoopBody(){
@@ -4875,13 +4924,13 @@ function drawScoopBody(){
 }
 function discoverScoop(){
  if(hasScoop){kilnChest("spur",2230);return}kilnChest("spur",2230);hasScoop=true;equipped="Scoop";l5.flags.scoopFound=true;burst(2230,G-75,48,["#f4c84f","#8acbb5","#fff"]);
- start([["Scoop","Fresh air! I thought I'd be in that toolbox forever. I'm Scoop."],["Sarah","A shovel with opinions. You'll fit right in."],["Scoop","Equip me with E, then press Q to dig. About one dig in five finds good clay. The rest is too gritty or the wrong blend."],["Dab","And there's still that dinosaur back in Undertown…"]]);
+ start([["Scoop","Fresh air! I thought I'd be in that toolbox forever. I'm Scoop."],["Sarah","A shovel with opinions. You'll fit right in."],["Scoop","Equip me with E, then press Q to dig. Most of this dirt is gritty, but Dab can spot the good clay."],["Dab","And there's still that dinosaur back in Undertown…"]]);
 }
 function staffEntry(){
  if(has("Ball of Clay")){l5.flags.ignoredSign=true;l5.flags.staffAdmitted=true;kilnEnter("studio",180);return}
- start([["Potter","You'll need a ball of workable clay to enter the pottery studio."],["Potter",hasScoop?"Scoop can dig that pile beside the entrance. Not every scoop is suitable, so try again if it's too gritty. Or buy clay at the Clay Store.":"You can buy clay at the Clay Store, or find Scoop in the old toolbox at the end of the abandoned spur. He can dig that pile beside this entrance."]]);
+ start([["Potter","You'll need a ball of workable clay to enter the pottery studio."],["Potter",hasScoop?"Scoop can dig that pile beside the entrance. Most of it's gritty, though. Look for the good seam. Or buy clay at the Clay Store.":"You can buy clay at the Clay Store, or find Scoop in the old toolbox at the end of the abandoned spur. He can dig that pile beside this entrance."]]);
 }
-function requirePotterMug(){if(has("Handmade Mug")||l5.mugState==="collected")return true;start([["Potter","The next door is for potters. Show me a finished mug: shape it at the wheel, trim the foot, add a handle, then fire it in the little kiln."]]);return false}
+function requirePotterMug(){if(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState))return true;start([["Potter","The next door is for potters. Make a mug first: shape it at the wheel, trim the foot, add a handle, then put it in the little kiln."]]);return false}
 function requestChapter22(){if(dlg.on||trade)return;keys.clear();devNotice={choice:0};updateAction()}
 function devNoticeChoose(){const go=devNotice.choice===0;devNotice=null;keys.clear();if(go)startLevel5();else updateAction()}
 function devNoticeKey(k,repeat){if(k==="Escape"){devNotice=null;updateAction();return}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","a","d","w","s"].includes(k))devNotice.choice=1-devNotice.choice;if((k===" "||k==="Enter")&&!repeat)devNoticeChoose()}
@@ -4897,17 +4946,17 @@ function drawDevNotice(){
 function startLevel5(){
  if(!l5.started){resetL5();l5.started=true}complete=false;showEndScreen=false;dogOn=false;balloonOn=false;invOpen=false;fish.ph=0;shopId=null;chapterCard=null;
  kilnEnter(l5.done?"exit":l5.room||"yard",180);checkpointScene="kiln";checkpointKilnRoom=l5.room;checkpoint=s.x;checkpointY=s.y;
- if(!l5.flags.arrived){l5.flags.arrived=true;start([["Dab","The kilns are this way. Let's find where the gray is coming from."]])}
+ if(!l5.flags.arrived){l5.flags.arrived=true;start([["Dab","Look, a fresh tunnel. It went right under the kilns."],["Sarah","Then so do we. That thing has our door."]],()=>{chapterCard={t:0,title:"Chapter 2-2",sub:"The Kilns"}})}
 }
 function kilnEnter(room,x=180,opts={}){
  if(!KROOMS[room])room="yard";kTitleT=time;l5.room=room;l5.seen[room]=true;level=5;scene="kiln";camY=0;complete=false;showEndScreen=false;fish.ph=0;keys.clear();
- SCENE_NPCS.kiln=room==="junction"?{"Potter":1120}:room==="studio"?{"Potter":600}:room==="waiting"?{"Kiln Clerk":440}:{};
- const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px],i)=>({kind,x:px,min:px-95,max:px+95,dir:i%2?1:-1,hp:kind==="prickle"?3:2,hpMax:kind==="prickle"?3:2,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:1,w:44,h:36,base:G,hop:0,flat:0})),cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
- if(room==="worm"&&!l5.bossDone){kr.worm={hp:8,max:8,phase:"burrow",t:0,cycle:0,dir:1,x:600,tailX:240,tailY:G-8,target:1100,hit:false,hurt:0,legs:[]};if(hasScoop)equipped="Scoop"}
+ SCENE_NPCS.kiln=room==="junction"?{"Potter":1120}:room==="studio"?{"Potter":600}:room==="gate"?{"Potter":560}:room==="waiting"?{"Kiln Clerk":440}:{};
+ const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px,base],i)=>({kind,x:px,min:px-95,max:px+95,dir:i%2?1:-1,hp:kind==="prickle"?3:2,hpMax:kind==="prickle"?3:2,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:1,w:44,h:36,base:base??G,hop:0,flat:0})),tipS:{},cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
+ if(room==="worm"&&!l5.bossDone){delete l5.dug["plug:worm:pC"];delete l5.flags["plugh:worm:pC"];kr.worm={hp:6,max:6,phase:"track",t:0,x:1800,dir:-1,pits:[],pillars:[{x:1000,hp:3},{x:1400,hp:3}],slabY:0,hit:false,hurt:0,cool:1.2,spit:1.5,tailX:0,tailY:G-24};if(hasScoop)equipped="Scoop"}
  s.x=clamp(x-s.w/2,30,cfg.w-s.w-30);s.y=(opts.feet??G)-s.h;s.vy=0;s.ground=true;s.plat=null;s.inv=0;camera=clamp(s.x-350,0,cfg.w-W);dab.x=center()-35;dab.y=s.y+20;
  if(!opts.loading&&room==="tiles"&&!l5.flags.montyKilns){l5.flags.montyKilns=true;start([["Dab","Gray glaze, pouring over every drawing on the wall."],["Reel","Those two pipes feed it. We can shut them off."]])}
  
- if(!opts.loading&&room==="worm"&&!l5.bossDone&&hasScoop&&!l5.flags.wormIntro){l5.flags.wormIntro=true;start([["Scoop","The yellow tail is still soft clay. Use me with Q when it surfaces. The glazed head and digging legs are too hard."]])}
+ if(!opts.loading&&room==="worm"&&!l5.bossDone&&hasScoop&&!l5.flags.wormIntro){l5.flags.wormIntro=true;start([["Sarah","There it is. Give back our door!"],["Scoop","It's a digger, like me. Dig a pit where it's heading, and it'll get stuck."],["Dab","Then that yellow tail is all yours."]])}
  if(!opts.loading){kr.entry={room,x:center()};if(l5.mugState==="firing"&&room!=="studio")l5.flags.mugExplored=true}
 }
 function kilnSave(x){checkpointScene="kiln";checkpointKilnRoom=l5.room;checkpoint=x-s.w/2;checkpointY=G-s.h;saveGame();burst(x,G-70,12,["#f4c84f","#fff"]);sayToast("Saved!")}
@@ -4923,9 +4972,9 @@ function kilnDoorBack(){const r=l5.room,to=KROOMS[r].back;if(to==="village"){kil
 function kilnCanLeave(){const r=l5.room;
  if(r==="digmaze"&&!mineState().done)return"The path continues through the clay mine. Use Scoop to dig toward the blue lift.";
  if(r==="rails"&&!l5.flags.track)return"Choose a track at the switch in the middle of the tunnel.";
- if(r==="studio"&&!(has("Handmade Mug")||l5.mugState==="collected"))return"Make a finished mug to prove you are a potter: shape, trim, add a handle, and fire it.";
+ if(r==="studio"&&!(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState)))return"Make a mug first. Shape it, trim it, add a handle, and put it in the kiln.";
  if(r==="tiles"&&!(l5.flags.valveA&&l5.flags.valveB))return"Stop both glaze feeds. Turn the first valve and use Reel to reach the final chain.";
- if(r==="worm"&&!l5.bossDone)return"The Burrower blocks the storeroom. Only its yellow tail is soft enough for the shovel.";
+ if(r==="worm"&&!l5.bossDone)return"Not while that Burrower is still down here.";
  if(r==="ante"&&!hasShovel())return"Find Scoop in the old toolbox at the end of the abandoned spur before going deeper.";
  return null;
 }
@@ -4958,10 +5007,25 @@ function kilnDab(){
  const r=l5.room;
  if(r==="spur"&&near(1330,320)){l5.flags.spurBridge=true;burst(1380,G-30,20);return}
  if(r==="tiles")return;
+ if(r==="junction"&&near(950,240)&&!l5.flags.seam){l5.flags.seam=true;burst(950,G-24,22,["#f4c84f","#fff","#e9b98c"]);return}
  const id=r+":doodle";if(!l5.chests[id]){l5.chests[id]=true;coins+=4;burst(center(),s.y,14,["#f4c84f","#fff"])}
 }
+function kilnBlocks(){const cfg=KROOMS[l5.room],b=[...(cfg.blocks||[])];for(const p of cfg.plugs||[])if(!l5.dug["plug:"+l5.room+":"+p.id])b.push({...p,plug:1});return b}
+function kilnPlugAt(){for(const p of KROOMS[l5.room].plugs||[]){if(l5.dug["plug:"+l5.room+":"+p.id])continue;const gap=s.face>0?p.x-(s.x+s.w):s.x-(p.x+p.w);if(gap>-6&&gap<46&&s.y<p.y+p.h-4&&s.y+s.h>p.y+4)return p}return null}
+function digPlug(p){if(p.peg&&kr.worm&&kr.worm.phase!=="roof"){burst(p.x+p.w/2,p.y+p.h/2,6,["#b8b3b0","#fff"]);return}const k="plugh:"+l5.room+":"+p.id;l5.flags[k]=(l5.flags[k]||0)+1;setScoopDig(s.face,0);burst(p.x+p.w/2,p.y+p.h/2,14,["#cfa57d","#f1d6b5","#fff"]);shake=.08;if(l5.flags[k]>=(p.hits||2)){l5.dug["plug:"+l5.room+":"+p.id]=true;burst(p.x+p.w/2,p.y+p.h/2,24,["#cfa57d","#e9b98c","#fff"])}}
+function kilnPlatState(p){return kr.tipS[p.key]||(kr.tipS[p.key]={t:0,down:0})}
+function updateKilnPlats(dt){for(const k in kr.tipS){const st=kr.tipS[k];if(st.down>0){st.down-=dt;if(st.down<=0){st.down=0;st.t=0}}else if(!(s.plat&&s.plat.key==k))st.t=Math.max(0,st.t-dt*.5)}
+ const p=s.plat;if(p&&(p.tip||p.crack)){const st=kilnPlatState(p);st.t+=dt;if(st.t>(p.tip?.55:.45)){st.down=p.tip?1.4:3.2;st.t=0;s.ground=false;s.plat=null;burst(p.x+p.w/2,p.y+4,p.crack?16:6,p.crack?["#c58a52","#8d5a36","#fff"]:["#fff","#cfa57d"])}}}
+function drawKilnPlat(p){const st=kr.tipS?.[p.key]||{t:0,down:0};
+ if(p.crack){if(st.down>0)return;const sh=st.t>0?Math.sin(time*60)*2.2*st.t/.45:0;g.save();g.translate(sh,0);cut(()=>rr(p.x,p.y,p.w,14,4),"#c58a52",{edge:5});g.strokeStyle="#8d5a36";g.lineWidth=1.6;g.beginPath();g.moveTo(p.x+p.w*.28,p.y+1);g.lineTo(p.x+p.w*.36,p.y+8);g.lineTo(p.x+p.w*.3,p.y+13);g.moveTo(p.x+p.w*.7,p.y+1);g.lineTo(p.x+p.w*.64,p.y+7);g.lineTo(p.x+p.w*.72,p.y+13);g.stroke();g.restore();return}
+ const tilt=st.down>0?Math.min(1,(1.4-st.down)*6)*1.15:st.t>0?Math.sin(time*40)*.04*st.t/.55:0;
+ cut(()=>{g.beginPath();g.moveTo(p.x+6,p.y+12);g.lineTo(p.x+24,p.y+12);g.lineTo(p.x+8,p.y+34);g.closePath()},"#8d5a36",{edge:3,shadow:false});
+ g.save();g.translate(p.x+8,p.y+7);g.rotate(tilt);cut(()=>rr(-8,-7,p.w,14,4),"#d9a86a",{edge:4});g.strokeStyle="rgba(90,55,30,.35)";g.lineWidth=1.2;g.beginPath();g.moveTo(0,0);g.lineTo(p.w-20,0);g.stroke();g.restore()}
+function drawKilnBlock(b){if(b.plug){const hits=l5.flags["plugh:"+l5.room+":"+b.id]||0;cut(()=>rr(b.x,b.y,b.w,b.h,10),"#d8b991",{edge:5});g.fillStyle="rgba(150,105,70,.35)";for(let i=0;i<4;i++){g.beginPath();g.arc(b.x+b.w*(.25+(i%2)*.5),b.y+b.h*(.2+i*.2),3,0,7);g.fill()}
+  for(let i=0;i<hits;i++){g.strokeStyle="#9c7557";g.lineWidth=2.6;g.beginPath();g.moveTo(b.x+b.w*.3+i*8,b.y+8);g.lineTo(b.x+b.w*.6+i*4,b.y+b.h*.45);g.lineTo(b.x+b.w*.35+i*6,b.y+b.h-8);g.stroke()}return}
+ cut(()=>rr(b.x,b.y,b.w,b.h,5),"#9a4a30",{edge:5});g.save();rr(b.x,b.y,b.w,b.h,5);g.clip();bricks(b.x,b.y,b.w,b.h,"#c8643c");g.restore();if(b.h<=30||b.w>80)cut(()=>rr(b.x-2,b.y-3,b.w+4,8,4),"#d9cbb8",{edge:3,shadow:false})}
 function kilnSolids(){
- const r=l5.room,solids=[];
+ const r=l5.room,solids=[];for(const b of kilnBlocks())solids.push(b);
  const cc=KROOMS[r].crawl;if(cc&&!s.duck)solids.push({x:cc[0],w:cc[1]-cc[0],y:G-112,h:68});
  if(r==="yard"&&!l5.flags.cartClear)solids.push({x:kr.cart.x-55,w:110,y:G-95,h:95});
  for(const d of kilnDigs())if(d.wall&&!l5.dug[d.id])solids.push({x:d.x-40,w:80,y:G-175,h:175});
@@ -4977,22 +5041,23 @@ function kilnDigs(){
 }
 function kilnDig(d){
  if(!hasShovel()){start([["Dab","Soft clay. A shovel would get through it."]]);return}
- if(d.repeatClay){l5.flags.clayAttempts=(l5.flags.clayAttempts||0)+1;burst(d.x,G-15,12,["#cfa57d","#b7ada0","#fff"]);if(Math.random()<.2){addItem("Ball of Clay");l5.dug[d.id]=true;sayToast("Workable clay! Added a Ball of Clay.")}else sayToast("Too gritty for pottery. There is more to dig here.");return}
+ if(d.repeatClay){l5.flags.clayAttempts=(l5.flags.clayAttempts||0)+1;burst(d.x,G-15,12,["#cfa57d","#b7ada0","#fff"]);if(l5.flags.seam){addItem("Ball of Clay");l5.dug[d.id]=true;sayToast("Got a Ball of Clay!")}else sayToast("Too gritty. Dab can spot the good clay.");return}
  const strikes=d.wall?3:1;l5.flags[d.id+":hits"]=(l5.flags[d.id+":hits"]||0)+1;burst(d.x,G-55,15,["#cfa57d","#f1d6b5","#fff"]);
- if(l5.flags[d.id+":hits"]>=strikes){l5.dug[d.id]=true;if(!d.wall){coins+=12;addItem("Turnip");if(d.id==="oldCache")addItem("Health Potion")}if(Math.random()<.2){addItem("Ball of Clay");sayToast("Found workable clay!")}}
+ if(l5.flags[d.id+":hits"]>=strikes){l5.dug[d.id]=true;if(!d.wall){coins+=12;addItem("Turnip");if(d.id==="oldCache")addItem("Health Potion")}}
 }
 function kilnShovel(){
  if(l5.room==="digmaze"){if(kr.mine){mineDig();return}if(near(520,90)){enterMine();return}}
  if(!hasShovel()||kr.shovelT>0)return;equipped="Scoop";kr.shovelT=.32;scoopSwingT=.32;scoopMode="strike";
- if(kr.worm){shovelWorm();return}
+ if(kr.worm&&shovelWorm())return;
+ const plug=kilnPlugAt();if(plug){digPlug(plug);return}
  const d=kilnDigs().find(d=>!l5.dug[d.id]&&Math.abs(d.x-center())<125&&s.y+s.h>G-100);if(d){if(d.wall)setScoopDig(Math.sign(d.x-center())||s.face,0);else setScoopDig(0,1);kilnDig(d)}else setScoopDig(0,1);
 }
-function kilnJab(){if(kr.mine){mineAttack(2);return}if(prizeWheelOn()&&Math.abs(center()+s.face*40-PW_X)<70&&popPrizeWheel())return;const hx=center()+s.face*55;for(const f of kr.foes||[])if(f.alive&&Math.abs(f.x-hx)<48&&s.y+s.h>G-(f.kind==="prickle"?100:75)&&s.y<G)hitKilnFoe(f)}
+function kilnJab(){if(kr.mine){mineAttack(2);return}if(kr.worm&&strikeWormTail())return;if(prizeWheelOn()&&Math.abs(center()+s.face*40-PW_X)<70&&popPrizeWheel())return;const hx=center()+s.face*55;for(const f of kr.foes||[])if(f.alive&&Math.abs(f.x-hx)<48&&s.y+s.h>(f.base??G)-(f.kind==="prickle"?100:75)&&s.y<(f.base??G))hitKilnFoe(f)}
 function hitKilnFoe(f){if(f.inv>0||!f.alive)return;const base=f.base??G;f.hp--;f.inv=.45;f.dir*=-1;burst(f.x,base-35,10,["#fff","#cfa57d"]);if(f.hp<=0){f.alive=false;l5.dead[l5.room+":"+f.i]=true;coins++;gainXP(f.kind==="prickle"?"Prickles":"Teacup Monster",f.x,base-65)}}
 function potterTalk(){
  const opts=[hasShovel()?"About Scoop":"Where can I find Scoop?","Ask about the gray tiles","Can I try the pottery wheel?","Buy clay or a pot","Goodbye"];
  start([["Potter","The gray is coming from down in the clay caves. What do you need?",opts,i=>{
-  if(i===0){start([["Potter",hasScoop?"Scoop digs soft ground. Most material is too gritty, but about one dig in five gives you workable clay.":"Scoop is in the old toolbox at the end of the abandoned spur. Take the spur at the freight fork; the return tunnels let you try another track."]]);return}
+  if(i===0){start([["Potter",hasScoop?"Scoop digs soft ground. The good clay runs in seams. Dab has a knack for spotting them.":"Scoop is in the old toolbox at the end of the abandoned spur. Take the spur at the freight fork; the return tunnels let you try another track."]]);return}
   if(i===1){l5.flags.tilesClue=true;start([["Potter","The kilns started firing gray tiles on their own this morning. They're covering the drawings underneath."],["Dab","Then we need to stop those kilns."]]);return}
   if(i===2){start([["Potter","Absolutely. The first lump of clay is on me. Pull up your mug on the pottery wheel, trim the foot, and add a handle. The little studio kiln can fire it."]]);return}
   if(i===3)openClaySupplies(()=>potterTalk());
@@ -5012,7 +5077,9 @@ function kilnInteract(){
  if(kr.cart?.riding){if(kilnHasFork()&&!kr.cart.locked)return["Switch track (Q)",kilnSwitch];return["Leave cart (Down)",()=>kilnLeaveCart(false)]}
  if(cfg.returnTrack&&at(cfg.returnPos,45))return["Explore the track-return tunnel",openTrackReturn];
  if(cfg.returnToTrack&&at(cfg.w-170,60))return["Bounce to the start of the track",startTrackReturnBounce];
- if(cfg.save&&at(cfg.save))return["Save at the Save Block",()=>kilnSave(cfg.save)];
+ if(cfg.save&&at(cfg.save)&&s.y+s.h>G-6)return["Save at the Save Block",()=>kilnSave(cfg.save)];
+ if(cfg.exitAt&&at(cfg.exitAt.x,50)&&Math.abs(s.y+s.h-cfg.exitAt.y)<6)return["Enter the tunnel",()=>kilnTravel(cfg.next)];
+ if(hasScoop&&kilnPlugAt())return["Dig the soft clay (Q / F)",kilnShovel];
  if(prizeWheelOn()&&!kr.wheelRoll&&at(PW_X,70))return["Spin the prize wheel (1 coin)",spinPrizeWheel];
  if(at(80)&&cfg.back)return["Back through the tunnel",kilnDoorBack];
  if(kr.cart&&kr.cart.tilt<.05&&at(kr.cart.x,85))return["Get in the cart",kilnBoardCart];
@@ -5037,17 +5104,21 @@ function kilnInteract(){
   if(at(900,80)&&!l5.flags.valveA)return["Close glaze feed A",()=>{l5.flags.valveA=true;burst(900,G-90,12)}];
   if(at(GLAZE_VALVE,100)&&!l5.flags.valveB)return["Pull the glaze-feed chain",()=>{equipped="Reel";kilnReel()}];
  }
+ if(r==="gate"){
+  if(at(560,70))return["Talk to the potter",gatePotter];
+  if(at(MASTER_X,95))return l5.flags.masterOpen?["Enter the Master Kiln",enterChapter23]:(has("Handmade Mug")?["Show the round door your mug",openMasterKiln]:["Look at the round door",()=>sayToast("A mug-shaped hollow. Only a potter's mug opens it.")]);
+ }
  if(r==="spur"&&at(2230))return[hasScoop?"Open old supply chest":"Open the old toolbox",discoverScoop];
  if((r==="cache"||r==="staffstore")&&at(550)&&!l5.chests[r+":freight"])return["Open the freight chest",()=>kilnChest(r+":freight",550)];
- if(r==="ante"&&at(800,70))return["Read the diggers sketch",()=>start([["Sign","BURROWER: glazed head and digging legs, yellow SPADE TAIL. Equip Scoop, then Q after it bites. Let the ground settle before moving in."]])];
+ if(r==="ante"&&at(800,70))return["Read the diggers sketch",()=>start([["Sign","BURROWER: dig a pit in its path. Stuck? Strike the yellow tail."]])];
  if(r==="exit"){
-  if(at(550)&&!l5.done)return["Recover the folded page door",recoverKilnDoor];
-  if(at(1100)&&l5.done)return["Take the restored door home",returnFromKiln];
+  if(at(550)&&!l5.done&&has("Folded Door"))return["Unfold the door",recoverKilnDoor];
+  if(at(550)&&l5.done)return["Take the door home",returnFromKiln];
   if(at(850))return["Studio service cart",()=>kilnEnter("studio",1880)];
  }
  if(cfg.pit!=null&&l5.flags["galleryPitWon"+cfg.pit]&&at(170,60))return["Bounce back up",()=>startGlazeBounce(cfg.pit)];
  const dig=kilnDigs().find(d=>!l5.dug[d.id]&&at(d.x,100));if(dig)return[hasShovel()?"Dig soft clay (Q / F)":"Inspect soft clay",()=>{if(hasScoop)kilnShovel();else kilnDig(dig)}];
- if(cfg.next&&!kilnHasFork()&&at(cfg.w-80,55))return["Enter the tunnel",()=>{const reason=kilnCanLeave();if(reason)start([["Dab",reason]]);else kilnTravel(cfg.next)}];
+ if(cfg.next&&!cfg.exitAt&&!kilnHasFork()&&at(cfg.w-80,55))return["Enter the tunnel",()=>{const reason=kilnCanLeave();if(reason)start([["Dab",reason]]);else kilnTravel(cfg.next)}];
  return null;
 }
 function drawCrawlRock(a,b){
@@ -5081,10 +5152,9 @@ function drawWheelDisc(x,y,ang,small){const R=small?24:52,n=PW_SLICES.length;g.s
     if(t==="coin")drawCoin(0,0,7);else if(t==="apple")drawIcon("Apple",0,0,.35);else if(t==="clay"){g.fillStyle="#b9734a";circle(0,0,7);g.fill();g.stroke()}else if(t==="cup"){g.fillStyle="#fffdf6";g.beginPath();g.moveTo(-7,-5);g.lineTo(7,-5);g.lineTo(5,6);g.lineTo(-5,6);g.closePath();g.fill();g.stroke()}else{g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.moveTo(-5,-5);g.lineTo(5,5);g.moveTo(5,-5);g.lineTo(-5,5);g.stroke()}g.restore()}
   g.fillStyle="#f4c84f";circle(0,0,small?5:9);g.fill();g.stroke();g.fillStyle="#8a8794";circle(0,0,small?2:3.5);g.fill();g.restore()}
 function kilnPlatforms(){
- const cfg=KROOMS[l5.room],p=(cfg.plats||[]).map(([x,y,w])=>({x,y,w}));
+ const cfg=KROOMS[l5.room],p=(cfg.plats||[]).map(([x,y,w,o],key)=>({x,y,w,...(o||{}),key})).filter(q=>!((q.tip||q.crack)&&kr.tipS&&(kr.tipS[q.key]?.down>0)));
  if(cfg.crawl)p.push({x:cfg.crawl[0]-6,y:G-112,w:cfg.crawl[1]-cfg.crawl[0]+12,rock:true});
  if(l5.room==="spur"&&l5.flags.spurBridge)p.push({x:1240,y:G,w:300});
- if(kr.worm?.phase==="ride")for(let i=0;i<3;i++)p.push({x:kr.worm.x-kr.worm.dir*(85+i*130)-60,y:G-112+Math.sin(kr.worm.t*2+i)*6,w:120,moving:true,dx:kr.worm.dx||0});
  return p;
 }
 function kilnVents(){return l5.room==="tiles"&&l5.flags.valveA&&l5.flags.valveB?[]:KROOMS[l5.room].vents||[]}
@@ -5138,33 +5208,36 @@ function updateKiln(dt){
   if(riding){const aim=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);if(aim)s.face=aim;s.x=cart.x-s.w/2;s.y=cart.y-18-s.h;s.vy=0;s.ground=true;s.plat=null;s.duck=false;s.walk=0}
   if(riding&&kilnHasFork()&&cart.x>=cfg.w-780&&!l5.flags.switchExplained){l5.flags.switchExplained=true;camera=clamp(s.x-200,0,cfg.w-W);start([["Reel","Two tracks, two doors! Press Q to hook the switch and change tracks while we're rolling. Pick before we reach the fork."]]);return}
  }
- if(!riding){let dir=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground;const oldX=s.x,cc=cfg.crawl,inCrawl=cc&&oldFeet>G-20&&oldX+s.w>cc[0]&&oldX<cc[1];if(inCrawl){s.duck=true;s.vy=Math.max(0,s.vy)}s.x=clamp(s.x+dir*(s.duck?90:245)*dt,15,cfg.w-s.w-15);
+ if(!riding){let dir=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground;const oldX=s.x,cc=cfg.crawl,inCrawl=cc&&oldFeet>G-20&&oldX+s.w>cc[0]&&oldX<cc[1];if(inCrawl){s.duck=true;s.vy=Math.max(0,s.vy)}if((s.kickT||0)>0){s.kickT-=dt;s.x=clamp(s.x+s.kickV*dt,15,cfg.w-s.w-15)}else s.x=clamp(s.x+dir*(s.duck?90:245)*dt,15,cfg.w-s.w-15);
   if(inCrawl&&!has("Breakfast Plate Recipe")&&Math.abs(center()-(cc[0]+cc[1])/2)<30){addItem("Breakfast Plate Recipe");sayToast("Got the Breakfast Plate Recipe!");burst(center(),G-30,22,["#f4c84f","#fff","#e7a84f"])}if(dir)s.face=dir;s.walk=dir&&s.ground?s.walk+dt*14:0;
   if(l5.room==="tiles"&&s.ground&&oldFeet>=G-3){const i=GLAZE_CROSSINGS.findIndex(c=>center()>c.a+8&&center()<c.b-8);if(i>=0&&!l5.flags["galleryFloor"+i]){l5.flags["galleryFloor"+i]=true;burst(center(),G,20,["#a57c59","#d8b991","#fff"])}}
-  for(const wall of kilnSolids())if(s.x+s.w>wall.x&&s.x<wall.x+wall.w&&s.y+s.h>wall.y+3){if(oldX+s.w<=wall.x+2)s.x=wall.x-s.w;else if(oldX>=wall.x+wall.w-2)s.x=wall.x+wall.w}
-  s.vy+=1450*dt;s.y+=s.vy*dt;s.ground=false;s.plat=null;
-  const ps=kilnPlatforms();if(kilnGround(center()))ps.push({x:s.x-30,y:G,w:s.w+60});
+  for(const wall of kilnSolids())if(s.x+s.w>wall.x&&s.x<wall.x+wall.w&&s.y+s.h>wall.y+3&&s.y<wall.y+(wall.h??999)){const side=oldX+s.w<=wall.x+2?1:oldX>=wall.x+wall.w-2?-1:0;if(side>0)s.x=wall.x-s.w;else if(side<0)s.x=wall.x+wall.w;if(side&&wall.wall&&!s.ground){s.wallAt=time;s.wallSide=side;if(s.vy>140)s.vy=140}}
+  const oldTop=s.y;s.vy+=1450*dt;s.y+=s.vy*dt;s.ground=false;s.plat=null;
+  for(const b of kilnBlocks())if(s.vy<0&&s.x+s.w>b.x+3&&s.x<b.x+b.w-3&&s.y<b.y+b.h&&oldTop>=b.y+b.h-6){s.y=b.y+b.h;s.vy=0}
+  const ps=kilnPlatforms();for(const b of kilnBlocks())ps.push({x:b.x,y:b.y,w:b.w,block:1});if(kilnGround(center()))ps.push({x:s.x-30,y:G,w:s.w+60});
   for(const p of ps)if(s.vy>=0&&s.x+s.w>p.x&&s.x<p.x+p.w&&oldFeet<=p.y+8&&s.y+s.h>=p.y){s.y=p.y-s.h;s.vy=0;s.ground=true;s.plat=p;if(p.moving)s.x+=p.dx}
   const cart=kr.cart;if(cart&&cart.tilt<.05&&cart.cooldown<=0&&s.vy>=0&&Math.abs(center()-cart.x)<48&&oldFeet<=cart.y-47&&s.y+s.h>=cart.y-52){kilnBoardCart();riding=true}
   if(s.y>G+160){if(l5.room==="tiles"){const i=GLAZE_CROSSINGS.findIndex(c=>center()>c.a&&center()<c.b);if(i>=0){kilnEnter("glazepit"+i,240,{feet:-20});s.ground=false;return}}kilnFall();return}
  }
+ if(kr.tipS)updateKilnPlats(dt);
+ if(cfg.coins)cfg.coins.forEach(([x,y],i)=>{const k=l5.room+":coin"+i;if(!l5.chests[k]&&Math.abs(center()-x)<24&&s.y<y+14&&s.y+s.h>y-14){l5.chests[k]=true;coins++;burst(x,y,8,["#f4c84f","#fff"])}});
  for(const [i,x] of(kilnVents()).entries()){const t=(time+i*1.9)%4.8;if(t>2.5&&t<4.1&&Math.abs(center()-x)<44&&s.y+s.h>G-105)kilnDamage()}
  for(const f of kr.foes){if(!f.alive){f.flat=Math.min(1,f.flat+dt*3);continue}f.inv=Math.max(0,f.inv-dt);f.t+=dt;f.x+=f.dir*(f.kind==="prickle"?46:65)*dt;if(f.x<f.min||f.x>f.max){f.x=clamp(f.x,f.min,f.max);f.dir*=-1}
   if(riding&&Math.abs(kr.cart.x-f.x)<70&&kr.cart.y+8>G-(f.kind==="prickle"?90:36)&&kr.cart.y-52<G){f.inv=0;f.hp=1;hitKilnFoe(f);continue}
   if(f.kind==="prickle"&&Math.abs(center()-f.x)<560){const prev=f.fireClock||0;f.fireClock=prev+dt;if(prev<2.7&&f.fireClock>=2.7)f.shootDir=Math.sign(center()-f.x)||f.dir;
    if(f.fireClock>=3.4){f.fireClock=0;const dir=f.shootDir||f.dir;kr.fireballs.push({x:f.x+dir*30,y:G-58,vx:dir*230,t:0})}
   }
-  const h=f.kind==="prickle"?90:34;if(Math.abs(center()-f.x)<(s.w/2+(f.kind==="prickle"?22:20))&&s.y+s.h>G-h&&s.y<G){if(f.kind!=="prickle"&&s.vy>0&&oldFeet<=G-h+16){s.vy=-450;hitKilnFoe(f)}else if(f.inv<=0)kilnDamage()}
+  const h=f.kind==="prickle"?90:34,fb=f.base??G;if(Math.abs(center()-f.x)<(s.w/2+(f.kind==="prickle"?22:20))&&s.y+s.h>fb-h&&s.y<fb){if(f.kind!=="prickle"&&s.vy>0&&oldFeet<=fb-h+16){s.vy=-450;hitKilnFoe(f)}else if(f.inv<=0)kilnDamage()}
  }
- for(const ball of kr.fireballs){ball.t+=dt;ball.x+=ball.vx*dt;
+ for(const ball of kr.fireballs){ball.t+=dt;ball.x+=ball.vx*dt;if(ball.arc){ball.vy+=900*dt;ball.y+=ball.vy*dt;if(ball.y>G-14){ball.y=G-14;ball.vy=0;ball.arc=0;ball.vx=Math.sign(ball.vx||1)*190;burst(ball.x,G-8,6,["#f6c15e","#e96537"])}}
   if(kr.cart?.riding&&Math.abs(ball.x-kr.cart.x)<62&&ball.y>kr.cart.y-53&&ball.y<kr.cart.y+12){ball.t=9;burst(ball.x,ball.y,6,["#f6c15e","#c4ac8b"])}
   else if(ball.x>s.x-9&&ball.x<s.x+s.w+9&&ball.y>s.y-9&&ball.y<s.y+s.h+9){ball.t=9;kilnDamage()}
- }kr.fireballs=kr.fireballs.filter(b=>b.t<2.8);
+ }kr.fireballs=kr.fireballs.filter(b=>b.t<(b.life||2.8));
  if(cfg.returnToTrack&&s.ground&&Math.abs(center()-(cfg.w-170))<48)startTrackReturnBounce();
  if(cfg.pit!=null){const key="galleryPitWon"+cfg.pit;if(!l5.flags[key]&&kr.foes.every(f=>!f.alive)){l5.flags[key]=true;burst(170,G-30,24,["#f4c84f","#7cc6f2","#fff"])}
   if(l5.flags[key]&&s.ground&&Math.abs(center()-170)<48)startGlazeBounce(cfg.pit);
  }
- if(kr.worm){const target=clamp((center()+kr.worm.tailX)/2-W/2,center()-W+140,center()-140);camera+=(clamp(target,0,cfg.w-W)-camera)*Math.min(1,dt*4)}else camera=clamp(s.x-(riding&&kilnHasFork()?200:350),0,cfg.w-W);camY=0;
+ camera=clamp(s.x-(riding&&kilnHasFork()?200:350),0,cfg.w-W);if(cfg.top!=null){const ty=clamp(s.y-260,cfg.top,0);camY+=(ty-camY)*Math.min(1,dt*6)}else camY=0;
 }
 function kilnDamage(){if(s.inv>0)return;hurtHP(1);s.inv=1.3;s.vy=-260;if(health<=0)crumple()}
 function beginMug(){
@@ -5186,39 +5259,76 @@ function potteryAction(){
  if(pottery.presses>=3){l5.mugTrim=pottery.hits;pottery=null;keys.clear();start([["Potter","A proper little foot! What kind of handle?",["Round handle","Heart handle","A gloriously crooked handle"],i=>{l5.mugHandle=["round","heart","crooked"][i];l5.mugState="trimmed"}]])}
 }
 function mugKiln(){
- if(l5.mugState==="trimmed"){removeItem("Unfired Mug");l5.mugState="firing";l5.mugHeat=0;l5.flags.mugExplored=false;start([["Potter","The little kiln takes a short while. Collect your fired mug here to show you are a potter."]]);return}
+ if(l5.mugState==="trimmed"){removeItem("Unfired Mug");l5.mugState="firing";l5.mugHeat=0;l5.flags.mugExplored=false;start([["Potter","Into the kiln it goes! It'll fire while you go on ahead. I'll bring it to you when it's done."]]);return}
  if(l5.mugState==="fired"){l5.mugState="collected";addItem("Handmade Mug");start([["Potter","Your mug is ready! A "+l5.mugHandle+" handle and a personality all its own."]]);return}
- start([["Potter",l5.mugState==="firing"?"Still firing. Take a look around the caves, then come back.":l5.mugState==="collected"?"Keep that mug. You made it yourself.":"Pull your mug at the wheel, trim the foot, and add a handle first."]]);
+ start([["Potter",l5.mugState==="firing"?"Still firing. Go on ahead, and I'll bring it to you.":l5.mugState==="collected"?"Keep that mug. You made it yourself.":"Pull your mug at the wheel, trim the foot, and add a handle first."]]);
 }
 function digTownFossil(){if(l5.fossilDone||!hasShovel())return;setScoopDig(0,1);l5.fossilDigs++;burst(2940,G-80,22,["#9d7955","#f3ead2","#fff"]);if(l5.fossilDigs>=3){l5.fossilDone=true;l2.boneGot=true;addItem("Dinosaur Fossil");addItem("Dino Bone");coins+=30;start([["Dab","A whole dinosaur! And it folds flat. Of course it does."],["Sarah","One bone came loose. A really, really big one."],["Dab","Somebody we know would LOVE that."]],()=>sayToast("Got the Dino Bone!"))}}
-function recoverKilnDoor(){l5.done=true;l4.doorGone=false;addItem("Folded Door");start([["Sarah","Our door! It folded itself up back here."],["Dab","And look, its color's back! The gray tile line is stopped. We can get back to town."],["Potter","The service cart will take you back for your mug, if you left it firing.",["Go home","Visit the studio","Keep exploring the draft"],i=>{if(i===0)returnFromKiln();else if(i===1)kilnEnter("studio",1880)}]])}
+const MASTER_X=1240;
+function gatePotter(){
+ if(l5.mugState!=="collected"&&!has("Handmade Mug")){start([["Potter","There you are! I brought your mug straight from the kiln. Still warm."],["Sarah","It's… actually really nice."],["Potter","Spoken like a real potter. The Master Kiln only opens for potters. Show it your mug."]],()=>{l5.mugState="collected";addItem("Handmade Mug");sayToast("Got the Handmade Mug!")});return}
+ start([["Potter",l5.flags.masterOpen?"Mind the Burrower down there. And mind your mug.":"The Master Kiln only opens for potters. Show that round door your mug."]]);
+}
+function openMasterKiln(){l5.flags.masterOpen=true;flash=.5;shake=.3;burst(MASTER_X,G-105,40,["#f4c84f","#fff","#e69a4e"]);
+ start([["Dab","It fits perfectly!"],["Potter","Nobody's opened that door since the glaze went gray. The Burrower lives down there."],["Sarah","Good. It has something of mine."]])}
+function enterChapter23(){l5.flags.ch23=true;kilnEnter("digmaze",180);checkpointScene="kiln";checkpointKilnRoom="digmaze";checkpoint=s.x;checkpointY=s.y;chapterCard={t:0,title:"Chapter 2-3",sub:"The Master Kiln"}}
+function drawMasterKiln(){const x=MASTER_X,open=l5.flags.masterOpen;g.save();g.translate(x,G);g.scale(1.7,1.7);g.translate(-x,-G);kKiln(x,open);g.restore();
+ const cy=G-105;if(!open){cut(()=>{g.beginPath();g.arc(x,cy,58,0,7)},"#8c6a7a",{edge:6,shadow:false});g.strokeStyle="#6b4d5c";g.lineWidth=3;g.beginPath();g.arc(x,cy,46,0,7);g.stroke();
+   g.fillStyle="#3c3048";rr(x-17,cy-22,34,40,7);g.fill();g.strokeStyle="#3c3048";g.lineWidth=7;g.beginPath();g.arc(x+19,cy-2,11,-1.4,1.4);g.stroke();
+   if(has("Handmade Mug")){g.save();g.globalAlpha=.4+Math.sin(time*3)*.25;g.strokeStyle="#f4c84f";g.lineWidth=3;g.beginPath();g.arc(x,cy,62,0,7);g.stroke();g.restore()}}
+ else{g.save();g.globalAlpha=.6+Math.sin(time*2)*.15;const gl=g.createRadialGradient(x,cy,6,x,cy,70);gl.addColorStop(0,"rgba(255,236,170,.95)");gl.addColorStop(1,"rgba(255,160,80,0)");g.fillStyle=gl;g.beginPath();g.arc(x,cy,70,0,7);g.fill();g.restore();
+   cut(()=>{g.beginPath();g.ellipse(x-72,cy,12,56,0,0,7)},"#8c6a7a",{edge:4,shadow:false})}}
+function recoverKilnDoor(){start([["Sarah","Here goes. Carefully…"],["Dab","It's working! Look at the color. That's our door, all right."]],()=>{l5.done=true;l4.doorGone=false;removeItem("Folded Door");burst(550,G-80,40,["#4a9a85","#f4c84f","#fff"])})}
 function returnFromKiln(){
  if(!l5.done)return;level=2;l2.hub=true;l2.hubStep=Math.max(3,l2.hubStep||0);complete=false;showEndScreen=false;kr={};keys.clear();goScene("festival",DOOR2_X,FLOOR2.y-s.h);checkpointScene="festival";checkpoint=700-s.w/2;checkpointY=null;checkpointShop=null;camY=clamp(s.y-150,FLOOR2.y-250,0);
  if(!l2.orangeDone){l2.orangeDone=true;start([["Dab","Orange, done! Two colors down."],["Nib","Four to go. The yellow door's still locked, though."],["Sarah","Then let's enjoy town for a bit. And maybe find a good spot for my mug."]])}
 }
-function objectiveL5(){if(l5.done)return"Chapter 2-2 draft complete. Collect your fired mug, explore, or use the storeroom door to go home. The shovel can uncover the fossil in Undertown.";if(kr.worm)return"The Kiln Burrower: equip Scoop and press Q to strike the yellow spade-shaped tail after it bites. Dodge the head and hard digging legs. Jump onto raised rails when its back lifts them.";if(l5.room==="digmaze")return kr.mine?"Dig up, down, left or right toward the blue lift. Hold a direction and Q with Scoop. Bedrock cannot be dug; Nib can jab cups in the tunnels.":mineState().done?"The mine lift is restored. Continue through the gallery door, or explore the tunnels again.":"Enter the clay mine with Scoop and find the lift on the far side.";if(l5.room==="tiles")return"Cross the fragile floors and stop both gray-glaze feeds supplying the kilns.";if(!hasShovel())return"Find Scoop in the old toolbox at the end of the abandoned spur. Bring a Ball of Clay to the Staff entrance.";if(l5.room==="studio"&&l5.mugState!=="collected")return"Make and fire a mug to prove you are a potter before entering the staff freight line.";return"Use F to dig the pale clay and follow the freight line deeper under the kilns. Watch for teacups, steam, and moving Prickles."}
-function beatsL5(){return[["Move the tipped cart with Reel",l5.flags.cartClear],["Choose a freight track",!!l5.flags.track],["Find the pottery studio",l5.seen.studio],["Discover Scoop",hasShovel()],["Make and fire a mug",l5.mugState==="collected"],["Stop both glaze feeds",l5.flags.valveA&&l5.flags.valveB],["Defeat the Kiln Burrower",l5.bossDone],["Recover the page door",l5.done]]}
+function objectiveL5(){
+ if(l5.done)return"Take the door home. The Pottery Degree is for the Potter in town.";
+ if(kr.worm)return"Beat the Kiln Burrower with Scoop.";
+ if(l5.flags.ch23){if(l5.room==="digmaze")return kr.mine?"Dig toward the blue lift.":mineState().done?"Head on toward the Burrower.":"Climb down into the clay mine.";return"Find the Burrower and win back the door."}
+ if(l5.room==="gate")return l5.flags.masterOpen?"Enter the Master Kiln.":has("Handmade Mug")?"Show the round door your mug.":"Talk to the Potter.";
+ if(!l5.flags.cartClear)return"Get the tipped cart rolling.";
+ if(!hasShovel())return"Find Scoop at the end of the abandoned spur.";
+ if(!["firing","fired","collected"].includes(l5.mugState))return l5.seen.studio?"Make a mug in the pottery studio.":"Bring a ball of good clay to the pottery studio.";
+ if(l5.room==="tiles")return"Shut off both gray glaze feeds.";
+ return"Follow the Burrower's tunnel to the Master Kiln.";
+}
+function beatsL5(){return[["Fix the cart",l5.flags.cartClear],["Choose a freight track",!!l5.flags.track],["Find Scoop",hasShovel()],["Dig good clay",l5.flags.seam||l5.mugState!=="none"],["Make a mug",["firing","fired","collected"].includes(l5.mugState)],["Shut off the gray glaze",l5.flags.valveA&&l5.flags.valveB],["Open the Master Kiln",l5.flags.masterOpen],["Dig through the clay mine",mineState().done],["Beat the Kiln Burrower",l5.bossDone],["Win back the door",l5.done]]}
 
+// The Kiln Burrower: Scoop's final exam.
+// 1) it tunnels toward Sarah; a pit dug in its path traps it and the tail pops up.
+// 2) it climbs onto the kiln roof slab and spits fire; dig out the two clay pillars and the peg up the wall-jump chimney.
+// 3) the slab comes down; strike the tail while it's dazed.
+const WORM_SLAB={x:950,w:500,y:G-250};
+function wormTail(w){return{x:clamp(w.x-w.dir*230,170,2230),y:G-24}}
 function updateWorm(dt){
- const w=kr.worm;w.t+=dt;w.hurt=Math.max(0,w.hurt-dt);const oldX=w.x;w.dx=0;
- if(w.phase==="burrow"||w.phase==="ride"){
-  const dur=w.phase==="ride"?6:4.8,start=w.dir>0?600:1800,end=w.dir>0?2100:300;w.x=start+(end-start)*Math.min(1,w.t/dur);w.tailX=w.x-w.dir*360;w.tailY=w.phase==="ride"?G-78:G-8;w.dx=w.x-oldX;
-  if(w.t>=dur){w.phase="warn";w.t=0;w.target=clamp(center(),480,1920);w.hit=false;if(w.cycle>0)w.legs.push({x:clamp(center()+w.dir*120,320,2080),anchor:w.target-w.dir*115,t:0})}
- }else if(w.phase==="warn"&&w.t>1.2){w.phase="bite";w.t=0}
- else if(w.phase==="bite"){
-  if(w.t>.25&&w.t<1.2&&Math.abs(center()-w.target)<64&&s.y+s.h>G-135)kilnDamage();
-  if(w.t>1.65){w.phase="tail";w.t=0;w.tailX=clamp(w.target-w.dir*260,240,2160);w.tailY=G-20;w.hit=false}
- }else if(w.phase==="tail"&&w.t>4){w.cycle++;w.dir*=-1;w.phase=w.cycle%3===0?"ride":"burrow";w.t=0;w.hit=false;w.x=w.dir>0?600:1800;w.tailX=w.x-w.dir*360;w.tailY=w.phase==="ride"?G-78:G-8}
- for(const leg of w.legs){leg.t+=dt;if(leg.t>.9&&leg.t<1.8&&Math.abs(center()-leg.x)<45&&s.y+s.h>G-95)kilnDamage()}w.legs=w.legs.filter(l=>l.t<2.25);
+ const w=kr.worm;w.t+=dt;w.hurt=Math.max(0,w.hurt-dt);w.cool=Math.max(0,(w.cool||0)-dt);
+ if(w.phase==="track"){const sp=200+(w.max-w.hp)*25,tx=clamp(center(),200,2100);if(Math.abs(tx-w.x)>4){w.dir=Math.sign(tx-w.x);w.x+=w.dir*Math.min(Math.abs(tx-w.x),sp*dt)}
+  if(Math.random()<dt*14)burst(w.x-w.dir*18,G-4,1,["#c9a27e","#e8cfae"]);
+  const pit=w.pits.find(p=>Math.abs(p.x-w.x)<20);if(pit){w.pits=w.pits.filter(p=>p!==pit);w.x=pit.x;w.phase="stuck";w.t=0;w.hit=false;const tl=wormTail(w);w.tailX=tl.x;w.tailY=tl.y;shake=.3;burst(w.x,G-20,26,["#c9a27e","#e8cfae","#fff"]);return}
+  if(w.cool<=0&&Math.abs(tx-w.x)<22&&s.y+s.h>G-150){w.phase="warn";w.t=0;w.target=w.x}}
+ else if(w.phase==="warn"){if(w.t>.75){w.phase="bite";w.t=0;shake=.25;burst(w.target,G-10,18,["#c9a27e","#e8cfae"])}}
+ else if(w.phase==="bite"){if(w.t>.2&&w.t<.95&&Math.abs(center()-w.target)<62&&s.y+s.h>G-150)kilnDamage();if(w.t>1.3){w.phase="track";w.t=0;w.cool=1.1}}
+ else if(w.phase==="stuck"){if((w.hit&&w.t>w.hitT+.7)||w.t>4.2){if(w.hp<=3&&!w.roofDone){w.phase="climb";w.t=0;shake=.4}else{w.phase="track";w.t=0;w.cool=1.4}}}
+ else if(w.phase==="climb"){if(w.t>1.6){w.phase="roof";w.t=0;w.x=WORM_SLAB.x+WORM_SLAB.w/2}}
+ else if(w.phase==="roof"){w.dir=center()<w.x?-1:1;w.spit-=dt;if(w.spit<=0){w.spit=2.3;kr.fireballs.push({x:w.x+w.dir*40,y:WORM_SLAB.y-30,vx:clamp((center()-w.x)/1.15,-430,430),vy:-240,arc:1,t:0,life:4.4})}
+  const pegGone=l5.dug["plug:worm:pC"];if(pegGone&&w.pillars.every(p=>p.hp<=0)){w.phase="fall";w.t=0;shake=.6}}
+ else if(w.phase==="fall"){w.slabY=Math.min(G-34-WORM_SLAB.y,900*w.t*w.t);if(w.t>.75){w.roofDone=true;w.phase="dazed";w.t=0;w.hp--;w.hurt=.5;shake=.8;w.slabY=G-34-WORM_SLAB.y;w.x=WORM_SLAB.x+WORM_SLAB.w/2;w.dir=center()<w.x?1:-1;const tl=wormTail(w);w.tailX=tl.x;w.tailY=tl.y;kr.fireballs=[];burst(w.x,G-20,50,["#c8643c","#e9b98c","#fff"]);if(w.hp<=0)defeatWorm()}}
+ else if(w.phase==="dazed"){if(w.t>6.5){w.phase="track";w.t=0;w.cool=1.5}}
 }
-
-function shovelWorm(){
- const w=kr.worm;if(w.hit||w.hurt>0)return;
- if(["burrow","tail","ride"].includes(w.phase)&&Math.abs(center()+s.face*35-w.tailX)<115&&Math.abs(s.y+s.h-w.tailY)<135){w.hp--;w.hit=true;w.hurt=.45;burst(w.tailX,w.tailY-8,28,["#f4cb57","#7bd6ca","#fff"]);shake=.2;
-  if(w.hp<=0){l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;burst(w.x,G-60,60,["#b78161","#e9b98c","#fff"]);if(!has("Pottery Degree")&&!l2.degreeShown)start([["Dab","It coughed something up! It's… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],()=>{addItem("Pottery Degree");sayToast("Got the Pottery Degree!")})}
- }else{burst(center()+s.face*50,s.y+35,5,["#b8b3b0","#fff"]);kr.tailHint=1.2}
-}
-
+function strikeWormTail(){const w=kr.worm;if(!w)return false;if(!["stuck","dazed"].includes(w.phase))return false;
+ if(Math.abs(center()+s.face*35-w.tailX)>115||Math.abs(s.y+s.h-w.tailY)>140)return false;
+ if(w.hurt>0||(w.phase==="stuck"&&w.hit))return true;
+ w.hp--;w.hit=true;w.hitT=w.t;w.hurt=.45;burst(w.tailX,w.tailY-8,28,["#f4cb57","#7bd6ca","#fff"]);shake=.2;if(w.hp<=0)defeatWorm();return true}
+function shovelWorm(){const w=kr.worm;if(strikeWormTail())return true;
+ if(w.phase==="roof"){const p=w.pillars.find(p=>p.hp>0&&Math.abs(center()+s.face*30-p.x)<58&&s.y+s.h>G-6);if(p){p.hp--;setScoopDig(s.face,0);shake=.12;burst(p.x,G-120,18,["#cfa57d","#f1d6b5","#fff"]);return true}}
+ if(kilnPlugAt())return false;
+ if(s.ground&&s.y+s.h>G-4){const x=clamp(center()+s.face*40,240,2080);if(w.pits.length<3&&!w.pits.some(p=>Math.abs(p.x-x)<80)&&!w.pillars.some(p=>Math.abs(p.x-x)<40&&p.hp>0)){w.pits.push({x,t:0});setScoopDig(0,1);burst(x,G-10,16,["#cfa57d","#e9b98c","#fff"])}else{setScoopDig(0,1);burst(x,G-6,5,["#cfa57d"])}return true}
+ return false}
+function defeatWorm(){const w=kr.worm;l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;kr.wormGone={x:w.x,t:0};kr.fireballs=[];burst(w.x,G-60,60,["#35b8b2","#e9b98c","#fff","#f4c84f"]);
+ start([["Dab","It's coughing something up!"],["Sarah","Our door! All folded up, but it's our door!"],["Dab","And… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Scoop","Look at the glaze lines. They're running in color again."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],
+  ()=>{if(!has("Folded Door"))addItem("Folded Door");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");sayToast("Got the Folded Door and the Pottery Degree!")})}
 // Drawing helpers keep the draft in the same paper-and-cardstock visual language.
 function kt(t,x,y,size=16,col=INK,align="left",max){g.fillStyle=col;g.font="bold "+size+"px "+FONT;g.textAlign=align;if(max)g.fillText(t,x,y,max);else g.fillText(t,x,y);g.textAlign="left"}
 function kbutton(t,x,y,w,h,col="#fffdf6",ink=INK){cut(()=>rr(x,y,w,h,10),col,{edge:3,shadow:false});kt(t,x+w/2,y+h/2+6,16,ink,"center",w-16)}
@@ -5266,23 +5376,28 @@ function kKiln(x,hot=true,small=false){const sc=small?.7:1;g.save();g.translate(
 function kilnHiddenSparkle(x,y){g.save();g.globalAlpha=.35+(Math.sin(time*2.4+x)+1)*.22;g.fillStyle="#fff3bd";star(x,y+Math.sin(time*1.4)*3,3.5,1.1);g.fill();g.restore()}
 function drawKiln(){
  if(l5.room==="digmaze"){drawMine();return}
- const cfg=KROOMS[l5.room],cave=cfg.style==="cave"||cfg.style==="boss",studio=cfg.style==="studio";
+ const cfg=KROOMS[l5.room],cave=cfg.style==="cave"||cfg.style==="boss",studio=cfg.style==="studio",flue=cfg.style==="flue";
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,cave?"#342c43":studio?"#f1d9b6":"#c88a71");bg.addColorStop(1,cave?"#80634f":"#f8e4c5");g.fillStyle=bg;g.fillRect(0,0,W,H);
  if(cave){g.save();g.globalAlpha=.3;for(let i=0;i<6;i++){const x=((i*290-camera*.2)%1740+1740)%1740-140;cut(()=>{g.beginPath();g.moveTo(x,90);g.quadraticCurveTo(x+60,70,x+110,110);g.quadraticCurveTo(x+140,220,x+130,330);g.quadraticCurveTo(x+60,360,x-15,350);g.quadraticCurveTo(x-30,200,x,90);g.closePath()},"#6b5365",{edge:0,shadow:false})}g.restore()}
- else{const off=(camera*.35)%60,bc=studio?"#e8c9a0":"#b9775c",mc=studio?"#f6e2c4":"#a0654e";g.fillStyle=mc;g.fillRect(0,60,W,G-60);
-  for(let y=60,r=0;y<G;y+=22,r++)for(let x=-off-60+(r%2)*30;x<W+60;x+=60){const h=hash(Math.floor((x+camera*.35)/60)*3.1+r*7.7);g.fillStyle=mixHex(bc,mc,.55+h*.15);g.beginPath();g.roundRect(x+2,y+2,56,18,4);g.fill()}
-  const sh=g.createLinearGradient(0,60,0,G);sh.addColorStop(0,"rgba(40,20,20,.3)");sh.addColorStop(.3,"rgba(40,20,20,0)");sh.addColorStop(1,"rgba(40,20,20,.18)");g.fillStyle=sh;g.fillRect(0,60,W,G-60);
-  for(const wx of[170,650]){const x=((wx-camera*.35)%960+960)%960-100;cut(()=>{g.beginPath();g.moveTo(x,250);g.lineTo(x,180);g.arc(x+40,180,40,Math.PI,0);g.lineTo(x+80,250);g.closePath()},studio?"#bfe6f5":"#ffcf8a",{edge:6,shadow:false});g.strokeStyle=studio?"#fff":"#8a4a32";g.lineWidth=3;g.beginPath();g.moveTo(x+40,140);g.lineTo(x+40,250);g.moveTo(x,200);g.lineTo(x+80,200);g.stroke()}}
- g.save();g.translate(-camera,0);
- if(cave){g.fillStyle="#282335";g.fillRect(0,0,cfg.w,75);for(let x=0;x<cfg.w;x+=140){cut(()=>{g.beginPath();g.moveTo(x,60);g.lineTo(x+35,135+(x%3)*7);g.lineTo(x+75,65);g.closePath()},"#574255",{edge:4,shadow:false})}}
- else{for(let x=0;x<cfg.w;x+=440){if(x<camera-240||x>camera+W+20)continue;cut(()=>rr(x,130,12,310,4),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,12,310,"rgba(60,30,15,.2)",x,true);cut(()=>rr(x,130,220,11,5),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,220,11,"rgba(60,30,15,.2)",x+1);g.strokeStyle="#a77a5b";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(x+12,170);g.lineTo(x+40,141);g.stroke()}}
+ else{const off=(camera*.35)%60,bc=studio?"#e8c9a0":"#b9775c",mc=studio?"#f6e2c4":"#a0654e",fy0=flue?-22+((-camY*.35)%22+22)%22:60,fy1=flue?H+22:G,fr0=flue?Math.floor(camY*.35/22):0;g.fillStyle=mc;g.fillRect(0,flue?0:60,W,flue?H:G-60);
+  for(let y=fy0,r=fr0;y<fy1;y+=22,r++)for(let x=-off-60+(r%2)*30;x<W+60;x+=60){const h=hash(Math.floor((x+camera*.35)/60)*3.1+r*7.7);g.fillStyle=mixHex(bc,mc,.55+h*.15);g.beginPath();g.roundRect(x+2,y+2,56,18,4);g.fill()}
+  if(!flue){const sh=g.createLinearGradient(0,60,0,G);sh.addColorStop(0,"rgba(40,20,20,.3)");sh.addColorStop(.3,"rgba(40,20,20,0)");sh.addColorStop(1,"rgba(40,20,20,.18)");g.fillStyle=sh;g.fillRect(0,60,W,G-60)}
+  if(!flue)for(const wx of[170,650]){const x=((wx-camera*.35)%960+960)%960-100;cut(()=>{g.beginPath();g.moveTo(x,250);g.lineTo(x,180);g.arc(x+40,180,40,Math.PI,0);g.lineTo(x+80,250);g.closePath()},studio?"#bfe6f5":"#ffcf8a",{edge:6,shadow:false});g.strokeStyle=studio?"#fff":"#8a4a32";g.lineWidth=3;g.beginPath();g.moveTo(x+40,140);g.lineTo(x+40,250);g.moveTo(x,200);g.lineTo(x+80,200);g.stroke()}}
+ g.save();g.translate(-camera,-camY);
+ if(flue){const gl=g.createLinearGradient(0,cfg.top-200,0,G);gl.addColorStop(0,"rgba(255,170,90,.35)");gl.addColorStop(1,"rgba(255,170,90,0)");g.fillStyle=gl;g.fillRect(0,cfg.top-300,cfg.w,G-cfg.top+300)}
+ else if(cave){const cy0=cfg.top||0;g.save();g.translate(0,cy0);g.fillStyle="#282335";g.fillRect(0,-400,cfg.w,475);for(let x=0;x<cfg.w;x+=140){cut(()=>{g.beginPath();g.moveTo(x,60);g.lineTo(x+35,135+(x%3)*7);g.lineTo(x+75,65);g.closePath()},"#574255",{edge:4,shadow:false})}g.restore()}
+ else if(!flue){for(let x=0;x<cfg.w;x+=440){if(x<camera-240||x>camera+W+20)continue;cut(()=>rr(x,130,12,310,4),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,12,310,"rgba(60,30,15,.2)",x,true);cut(()=>rr(x,130,220,11,5),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,220,11,"rgba(60,30,15,.2)",x+1);g.strokeStyle="#a77a5b";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(x+12,170);g.lineTo(x+40,141);g.stroke()}}
  for(let x=0;x<cfg.w;x+=80){if(!kilnGround(x+40))continue;const base=cave?"#a57c59":"#cda06f";g.fillStyle=mixHex(base,"#3a2010",.3);g.fillRect(x,G,80,110);
    for(let r=0;r<4;r++)for(let c=0;c<(r%2?3:2);c++){const tw=r%2?26:40,tx=x+c*tw+(r%2?1:0),ty=G+r*26+(r?2:0),h=hash(tx*.13+r*5.1);g.fillStyle=mixHex(base,h<.5?"#ffffff":"#5a3020",.04+h*.1);g.beginPath();g.roundRect(tx+1.5,ty+1.5,tw-3,23,5);g.fill();g.fillStyle="rgba(255,255,255,.25)";g.fillRect(tx+5,ty+3,tw-10,2)}
    g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(x,G);g.lineTo(x+80,G);g.stroke();g.strokeStyle=inkFor(base);g.lineWidth=1.8;g.beginPath();g.moveTo(x,G);g.lineTo(x+80,G);g.stroke();g.lineWidth=2}
  for(const [a,b] of(cfg.gaps||[])){g.fillStyle="#221e2c";g.fillRect(a,G,b-a,H-G)}
  if(["yard","delivery","tiles"].includes(l5.room))for(let x=350;x<cfg.w;x+=680)kKiln(x,l5.room!=="tiles"||!(l5.flags.valveA&&l5.flags.valveB));
  if(cfg.crawl)drawCrawlRock(cfg.crawl[0],cfg.crawl[1]);
- for(const p of kilnPlatforms()){if(p.rock)continue;if(!p.moving){for(const lx of[p.x+10,p.x+p.w-17]){cut(()=>rr(lx,p.y+12,7,G-p.y-12,3),"#7a5e4e",{edge:3,shadow:false});woodGrain(lx,p.y+12,7,G-p.y-12,"rgba(30,15,10,.2)",lx,true)}}plank4(p.x,p.y,p.w,14,p.moving?"#c7a16d":"#b99570");if(p.moving)kRail(p.x,p.x+p.w,p.y-5)}
+ for(const b of kilnBlocks())drawKilnBlock(b);
+ for(const [i,q] of(cfg.plats||[]).entries())if(q[3])drawKilnPlat({x:q[0],y:q[1],w:q[2],...q[3],key:i});
+ if(cfg.coins)cfg.coins.forEach(([x,y],i)=>{if(!l5.chests[l5.room+":coin"+i])drawCoin(x,y+Math.sin(time*3+i)*3,9)});
+ if(cfg.exitAt){g.save();g.translate(0,cfg.exitAt.y-G);kDoor(cfg.exitAt.x,"","#82608f");g.restore()}
+ for(const p of kilnPlatforms()){if(p.rock||p.tip||p.crack)continue;if(!p.moving){for(const lx of[p.x+10,p.x+p.w-17]){cut(()=>rr(lx,p.y+12,7,G-p.y-12,3),"#7a5e4e",{edge:3,shadow:false});woodGrain(lx,p.y+12,7,G-p.y-12,"rgba(30,15,10,.2)",lx,true)}}plank4(p.x,p.y,p.w,14,p.moving?"#c7a16d":"#b99570");if(p.moving)kRail(p.x,p.x+p.w,p.y-5)}
  if(kr.cart&&!kilnHasFork())kRail(l5.room==="yard"?625:100,cfg.w-220,G-12);
  if(l5.room==="spur"&&!l5.flags.spurBridge)kilnHiddenSparkle(1380,G-46);
  if(kilnHasFork())drawKilnFork();
@@ -5301,6 +5416,7 @@ function drawKiln(){
    g.strokeStyle="#88818b";g.lineWidth=5;g.beginPath();g.moveTo(c.hook,75);g.lineTo(c.hook,145);g.stroke();g.strokeStyle="#f4c84f";g.lineWidth=5;g.beginPath();g.arc(c.hook,160,16,0,7);g.stroke();
   }
  }
+ if(l5.room==="junction"&&!l5.dug.entryClay){if(l5.flags.seam){g.strokeStyle="#f4c84f";g.lineWidth=4;g.lineCap="round";g.beginPath();g.moveTo(920,G-6);g.quadraticCurveTo(940,G-20,955,G-14);g.quadraticCurveTo(968,G-8,982,G-20);g.stroke();g.fillStyle="#fff7c9";for(const [sx,sy] of[[930,G-16],[962,G-12],[978,G-24]]){g.globalAlpha=.6+Math.sin(time*4+sx)*.35;star(sx,sy,3,1.2);g.fill()}g.globalAlpha=1}else kilnHiddenSparkle(955,G-40)}
  for(const d of kilnDigs())if(!l5.dug[d.id]){if(d.wall){cut(()=>rr(d.x-40,G-175,80,175,16),"#d8b991",{edge:6});for(let i=0;i<(l5.flags[d.id+":hits"]||0);i++){g.strokeStyle="#9c7557";g.lineWidth=3;g.beginPath();g.moveTo(d.x-20+i*15,G-140);g.lineTo(d.x-8+i*15,G-90);g.lineTo(d.x-24+i*15,G-30);g.stroke()}}else{cut(()=>{g.beginPath();g.ellipse(d.x,G-8,44,18,0,Math.PI,0);g.closePath()},"#d8b991",{edge:4});kt("×",d.x,G-12,21,"#8a634e","center")}}
  for(const [i,x] of(kilnVents()).entries()){const active=(time+i*1.9)%4.8>2.5&&(time+i*1.9)%4.8<4.1;cut(()=>rr(x-28,G-8,56,10,3),"#69656c",{edge:3});if(active){g.save();g.globalAlpha=.5;g.fillStyle="#fff3dc";for(let j=0;j<4;j++){g.beginPath();g.ellipse(x+Math.sin(time*5+j)*9,G-30-j*22,18+j*4,24,0,0,7);g.fill()}g.restore()}else if((time+i*1.9)%4.8>1.8)kt("!",x,G-25,24,"#c94c36","center")}
  drawPrizeWheel();
@@ -5315,23 +5431,18 @@ function drawKiln(){
  if(cfg.returnToTrack)drawGlazeTrampoline(cfg.w-170);
  if(kr.cart&&!kilnHasFork()){const x=cfg.w-165;cut(()=>rr(x,G-57,10,57,3),"#aa7951",{edge:4});cut(()=>rr(x-16,G-57,42,13,3),"#b98c60",{edge:4})}
  if(cfg.save){groundShadow(cfg.save,G+2,20);sprite(cfg.save,G-10+Math.sin(time*2)*3,50,50,drawSaveBody)}
- if(l5.room==="exit"){if(!l5.done){drawIcon("Folded Door",550,G-70,1.4)}kCart(850,G-12);kt("STUDIO",850,G-80,16,INK,"center");if(l5.done)kDoor(1100,"HOME","#4a9a85")}
+ if(l5.room==="gate"){drawMasterKiln();npc("Potter",560)}
+ if(l5.room==="exit"){if(l5.done)kDoor(550,"HOME","#4a9a85");else{g.save();g.globalAlpha=.35+Math.sin(time*2)*.15;g.strokeStyle="#4a9a85";g.lineWidth=3;g.setLineDash([7,6]);g.strokeRect(514,G-145,72,145);g.restore()}kCart(850,G-12);kt("STUDIO",850,G-80,16,INK,"center")}
  if(KROOMS[l5.room].pit!=null&&l5.flags["galleryPitWon"+KROOMS[l5.room].pit])drawGlazeTrampoline(170);
  if(kr.grapple){const c=GLAZE_CROSSINGS[kr.grapple.i];g.strokeStyle="#fff4d5";g.lineWidth=3;g.beginPath();g.moveTo(center()+s.face*16,s.y+34);g.lineTo(c.hook,160);g.stroke()}
- if(kr.worm)drawWorm();drawParticles();drawSarah();
+ if(l5.room==="worm")drawWormSlab();if(kr.worm)drawWorm();drawParticles();drawSarah();
  if(kr.cart?.riding){const c=kr.cart;cut(()=>{g.beginPath();g.moveTo(c.x-48,c.y-47);g.lineTo(c.x+48,c.y-47);g.lineTo(c.x+36,c.y-10);g.lineTo(c.x-36,c.y-10);g.closePath()},"#c99561",{edge:4,shadow:false})}
 
  g.restore();
- if(kr.worm){const b=kr.worm;cut(()=>rr(260,132,440,38,12),"#fff3d6",{edge:5});kt("THE KILN BURROWER · "+b.hp+" / "+b.max,480,148,14,INK,"center");g.fillStyle="#d4c5b3";rr(280,154,400,8,4);g.fill();g.fillStyle="#35b8b2";rr(280,154,400*b.hp/b.max,8,4);g.fill()}
+ if(kr.worm){const b=kr.worm;cut(()=>rr(528,20,288,42,12),"#fff3d6",{edge:5});kt("THE KILN BURROWER",672,37,13,INK,"center");g.fillStyle="#d4c5b3";rr(546,45,252,8,4);g.fill();g.fillStyle="#35b8b2";rr(546,45,252*b.hp/b.max,8,4);g.fill()}
 }
 function drawGlazeTrampoline(x){for(const dx of[-35,35]){g.strokeStyle="#a7abb3";g.lineWidth=4;g.beginPath();for(let j=0;j<4;j++){const xx=x+dx+(j%2?5:-5),yy=G-j*6;if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy)}g.stroke()}cut(()=>{g.beginPath();g.ellipse(x,G-25,53,12,0,0,7)},"#7cc6f2",{edge:5});g.strokeStyle="#f3ca69";g.lineWidth=3;g.beginPath();g.ellipse(x,G-25,42,6,0,0,7);g.stroke()}
 function drawKilnHealth(x,y,hp,max){cut(()=>rr(x-25,y,50,8,4),"#fff",{edge:2,shadow:false});g.fillStyle="#e5577b";rr(x-23,y+2,46*hp/max,4,2);g.fill()}
-function wormBodyPoints(w){
- const moving=w.phase==="burrow"||w.phase==="ride",headX=moving?w.x:w.target;
- const headY=w.phase==="ride"?G-65:w.phase==="bite"?G-22-Math.sin(Math.min(1,w.t/1.65)*Math.PI)*145:w.phase==="tail"?G-30:G+17;
- const tailX=moving?w.tailX:clamp(w.target-w.dir*260,240,2160),tailY=w.phase==="tail"?G-30:moving?w.tailY-8:G+34;
- return Array.from({length:13},(_,i)=>{const u=i/12;return{x:headX+(tailX-headX)*u,y:headY+(tailY-headY)*u-Math.sin(u*Math.PI)*(w.phase==="bite"?25:w.phase==="tail"?30:10)+Math.sin(time*4-u*7)*3}});
-}
 function drawWormHead(x,y,dir,bite=0,hp=8){
  g.save();g.translate(x,y);g.scale(dir,1);
  cut(()=>{g.beginPath();g.moveTo(-37,-20);g.lineTo(-16,-38);g.lineTo(27,-32);g.lineTo(48,-10);g.lineTo(42,22);g.lineTo(13,34);g.lineTo(-24,25);g.closePath()},"#239da6",{edge:5,shadow:false});
@@ -5345,28 +5456,36 @@ function drawWormHead(x,y,dir,bite=0,hp=8){
  g.restore();
 }
 
+function drawWormTail(x,y,dir,hurt){g.save();g.translate(x,y);g.scale(-dir,1);
+ cut(()=>{g.beginPath();g.moveTo(-21,-12);g.lineTo(4,-23);g.lineTo(35,0);g.lineTo(4,23);g.lineTo(-21,12);g.lineTo(-13,0);g.closePath()},hurt>0?"#fff7d1":"#f4cb57",{edge:5,shadow:false});
+ g.strokeStyle="#c68f31";g.lineWidth=3;g.beginPath();g.moveTo(-8,0);g.lineTo(23,0);g.moveTo(0,-12);g.lineTo(12,0);g.lineTo(0,12);g.stroke();g.restore()}
+function wormSegments(x0,y0,x1,y1,arch,n=9){g.lineCap="round";g.strokeStyle="#176c7b";g.lineWidth=30;g.beginPath();for(let i=0;i<=n;i++){const u=i/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*arch;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ for(let i=n-1;i>=1;i--){const u=i/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*arch;cut(()=>{g.beginPath();g.ellipse(x,y,22,20,0,0,7)},i%2?"#35b8b2":"#279faf",{edge:4,shadow:false});g.fillStyle="#8bddd0";g.beginPath();g.ellipse(x-4,y-7,10,5,0,0,7);g.fill()}}
+function dazedStars(x,y){g.fillStyle="#f4c84f";for(let i=0;i<3;i++){const a=time*4+i*2.1;star(x+Math.cos(a)*26,y+Math.sin(a)*8,5,2);g.fill()}}
+function drawWormSlab(){const w=kr.worm,sl=WORM_SLAB,dy=w?w.slabY:(l5.bossDone?G-34-sl.y:0),fallen=!w||w.roofDone||w.phase==="fall";
+ if(!l5.bossDone||!fallen){const peg=l5.dug["plug:worm:pC"];g.strokeStyle="#8c8794";g.lineWidth=4;g.setLineDash(peg?[]:[9,5]);if(!peg){g.beginPath();g.moveTo(sl.x+sl.w/2,sl.y+dy);g.lineTo(sl.x+sl.w/2,-90);g.lineTo(2350,-90);g.lineTo(2350,G-470);g.stroke()}else{g.beginPath();g.moveTo(sl.x+sl.w/2,sl.y+dy);g.lineTo(sl.x+sl.w/2,sl.y+dy-60);g.stroke()}g.setLineDash([]);
+  cut(()=>{g.beginPath();g.arc(sl.x+sl.w/2,-90,13,0,7)},"#b8b2c0",{edge:3,shadow:false});cut(()=>{g.beginPath();g.arc(2350,-90,13,0,7)},"#b8b2c0",{edge:3,shadow:false})}
+ if(w)for(const p of w.pillars){const h=G-sl.y,left=p.hp/3;if(p.hp>0&&!w.roofDone){cut(()=>rr(p.x-23,sl.y+34,46,h-34,10),"#d8b991",{edge:5});g.strokeStyle="rgba(150,105,70,.45)";g.lineWidth=2;for(let y=sl.y+60;y<G-10;y+=34){g.beginPath();g.moveTo(p.x-20,y);g.quadraticCurveTo(p.x,y+5,p.x+20,y);g.stroke()}
+   for(let k=0;k<3-p.hp;k++){g.strokeStyle="#9c7557";g.lineWidth=3;g.beginPath();g.moveTo(p.x-12+k*10,G-150);g.lineTo(p.x-2+k*10,G-95);g.lineTo(p.x-14+k*10,G-40);g.stroke()}}
+  else{cut(()=>{g.beginPath();g.moveTo(p.x-26,G);g.lineTo(p.x-18,G-22);g.lineTo(p.x+4,G-14);g.lineTo(p.x+22,G-26);g.lineTo(p.x+28,G);g.closePath()},"#d8b991",{edge:4,shadow:false})}}
+ g.save();if(fallen&&dy>0){g.translate(sl.x+sl.w/2,sl.y+dy+17);g.rotate(.03);g.translate(-(sl.x+sl.w/2),-(sl.y+dy+17))}
+ cut(()=>rr(sl.x,sl.y+dy,sl.w,34,6),"#9a4a30",{edge:6});g.save();rr(sl.x,sl.y+dy,sl.w,34,6);g.clip();bricks(sl.x,sl.y+dy,sl.w,34,"#c8643c");g.restore();cut(()=>rr(sl.x-3,sl.y+dy-3,sl.w+6,8,4),"#d9cbb8",{edge:3,shadow:false});g.restore()}
 function drawWorm(){
- const w=kr.worm,pts=wormBodyPoints(w),buried=w.phase==="burrow"||w.phase==="warn",path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y))};
- // Overlapping folded-paper scales join a teal body to matching blue ceramic armor.
- g.save();if(buried){g.beginPath();g.rect(0,0,KROOMS.worm.w,G+2);g.clip()}
- g.lineCap="round";g.lineJoin="round";g.strokeStyle="#176c7b";g.lineWidth=32;path();g.stroke();
- for(let i=11;i>=1;i--){const p=pts[i],before=pts[i-1],after=pts[Math.min(12,i+1)],angle=Math.atan2(after.y-before.y,after.x-before.x);g.save();g.translate(p.x,p.y);g.rotate(angle);
-  cut(()=>{g.beginPath();g.moveTo(-23,-10);g.lineTo(-12,-27);g.lineTo(14,-25);g.lineTo(24,-8);g.lineTo(18,22);g.lineTo(-13,26);g.lineTo(-24,10);g.closePath()},i%2?"#35b8b2":"#279faf",{edge:4,shadow:false});
-  g.fillStyle="#8bddd0";g.beginPath();g.moveTo(-16,-9);g.lineTo(-9,-20);g.lineTo(11,-19);g.lineTo(4,-6);g.closePath();g.fill();g.strokeStyle="#197b89";g.lineWidth=2;g.beginPath();g.moveTo(13,-17);g.lineTo(18,-6);g.lineTo(13,16);g.stroke();g.restore();
- }
- const head=pts[0];drawWormHead(head.x,head.y,w.dir,w.phase==="bite"?Math.sin(Math.min(1,w.t/1.65)*Math.PI):0,w.hp);g.restore();
- if(w.phase==="warn"){g.strokeStyle="#d8b78a";g.lineWidth=3;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(w.target+i*22-9,G-4);g.lineTo(w.target+i*22,G-13);g.lineTo(w.target+i*22+8,G-5);g.stroke()}}
- if(["burrow","tail","ride"].includes(w.phase)){const end=pts[12];g.save();g.translate(end.x,end.y);g.scale(-w.dir,1);
-  cut(()=>{g.beginPath();g.moveTo(-21,-12);g.lineTo(4,-23);g.lineTo(35,0);g.lineTo(4,23);g.lineTo(-21,12);g.lineTo(-13,0);g.closePath()},w.hurt>0?"#fff7d1":"#f4cb57",{edge:5,shadow:false});
-  g.strokeStyle="#c68f31";g.lineWidth=3;g.beginPath();g.moveTo(-8,0);g.lineTo(23,0);g.moveTo(0,-12);g.lineTo(12,0);g.lineTo(0,12);g.stroke();g.restore();
-  if(!w.hit&&(w.phase==="tail"||w.cycle===0)){g.fillStyle="#ffe5ab";g.beginPath();g.moveTo(end.x-6,end.y-43);g.lineTo(end.x+6,end.y-43);g.lineTo(end.x,end.y-32);g.fill()}
- }
- for(const leg of w.legs){if(leg.t<.9){g.fillStyle="rgba(237,174,87,.35)";g.beginPath();g.ellipse(leg.x,G-3,35,8,0,0,7);g.fill();continue}const rise=Math.min(1,(leg.t-.9)/.22,Math.max(0,(2.25-leg.t)/.35)),jointX=(leg.anchor+leg.x)/2,jointY=G-100*rise;
-  g.lineJoin="round";g.lineCap="round";for(const [width,col]of[[24,"#fff"],[18,INK],[13,"#248f9e"]]){g.strokeStyle=col;g.lineWidth=width;g.beginPath();g.moveTo(leg.anchor,G-8);g.lineTo(jointX,jointY);g.lineTo(leg.x,G-70*rise);g.stroke()}
-  cut(()=>{g.beginPath();g.moveTo(leg.x-26,G-85*rise);g.lineTo(leg.x+23,G-85*rise);g.lineTo(leg.x+34,G-55*rise);g.lineTo(leg.x-28,G-60*rise);g.closePath()},"#548dc4",{edge:4,shadow:false});
- }
+ const w=kr.worm;
+ for(const p of w.pits){cut(()=>{g.beginPath();g.ellipse(p.x,G+2,34,9,0,0,7)},"#3a2a24",{edge:3,shadow:false});cut(()=>{g.beginPath();g.moveTo(p.x+30,G+1);g.quadraticCurveTo(p.x+46,G-16,p.x+62,G+1);g.closePath()},"#c79a72",{edge:3,shadow:false})}
+ if(w.phase==="track"){const x=w.x;cut(()=>{g.beginPath();g.moveTo(x-50,G+1);g.quadraticCurveTo(x-30,G-8,x-14,G-22);g.quadraticCurveTo(x,G-30+Math.sin(time*30)*2,x+16,G-20);g.quadraticCurveTo(x+32,G-6,x+50,G+1);g.closePath()},"#c79a72",{edge:4,shadow:false});
+  g.strokeStyle="#8a5c3e";g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*8,G-22);g.lineTo(x+k*16,G-12);g.lineTo(x+k*11,G-4);g.stroke()}}
+ if(w.phase==="warn"){g.strokeStyle="#8a5c3e";g.lineWidth=3;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(w.target+i*20-8,G-2);g.lineTo(w.target+i*20,G-14);g.lineTo(w.target+i*20+7,G-4);g.stroke()}}
+ if(w.phase==="bite"){const r=Math.sin(Math.min(1,w.t/1.3)*Math.PI),hy=G+40-r*175;g.save();g.beginPath();g.rect(w.target-200,-200,400,G+200);g.clip();cut(()=>rr(w.target-30,hy+10,60,G-hy+40,26),"#35b8b2",{edge:5,shadow:false});drawWormHead(w.target,hy,w.dir,r>.5?1:.3,w.hp+2);g.restore()}
+ if(w.phase==="stuck"||w.phase==="dazed"){const hx=w.x,hy=w.phase==="stuck"?G-34:G-30;
+  g.save();g.beginPath();g.rect(0,-200,KROOMS.worm.w,G+202);g.clip();wormSegments(hx,G+40,w.tailX,G+30,-26);
+  if(w.phase==="dazed")wormSegments(hx,G-20,w.tailX,w.tailY,40,8);g.restore();
+  drawWormHead(hx,hy,w.dir,.15,w.hp+2);dazedStars(hx,hy-58);
+  const pop=Math.min(1,w.t/.35);drawWormTail(w.tailX,G-(G-w.tailY)*pop,w.dir,w.hurt);
+  if(!(w.phase==="stuck"&&w.hit)){g.fillStyle="#ffe5ab";g.beginPath();g.moveTo(w.tailX-6,w.tailY-46);g.lineTo(w.tailX+6,w.tailY-46);g.lineTo(w.tailX,w.tailY-35);g.fill()}}
+ if(w.phase==="climb"){const u=Math.min(1,w.t/1.6),cx=WORM_SLAB.x+WORM_SLAB.w/2,hy=G+40-(G+40-(WORM_SLAB.y-30))*u;g.save();g.beginPath();g.rect(cx-200,-200,400,G+200);g.clip();cut(()=>rr(cx-30,hy+10,60,G-hy+40,26),"#35b8b2",{edge:5,shadow:false});drawWormHead(cx,hy,w.dir,.4,w.hp+2);g.restore()}
+ if(w.phase==="roof"||w.phase==="fall"){const sy=WORM_SLAB.y+w.slabY,cx=w.x;wormSegments(cx-170,sy-14,cx+150,sy-14,30,8);const open=w.spit<.5?1:.2;drawWormHead(cx,sy-40,w.dir,open,w.hp+2)}
 }
-
 function drawMugWheel(x){cut(()=>rr(x-55,G-48,110,12,4),"#b78b63",{edge:5});cut(()=>rr(x-36,G-36,72,36,5),"#9b7557",{edge:4});g.fillStyle="#d7c2a7";g.beginPath();g.ellipse(x,G-50,42,10,0,0,7);g.fill();g.stroke();if(l5.mugState==="none")drawIcon("Ball of Clay",x,G-74,.65);else if(l5.mugState==="pulled")drawPersonalMug(x,G-70,.7);kt("POTTERY WHEEL",x,G-120,14,INK,"center")}
 function drawTrimBench(x){cut(()=>rr(x-65,G-52,130,12,4),"#a67a54",{edge:5});for(const dx of[-50,44]){g.fillStyle="#795d4b";g.fillRect(x+dx,G-40,6,40)}g.fillStyle="#d2b68f";g.beginPath();g.ellipse(x,G-56,40,8,0,0,7);g.fill();g.stroke();if(l5.mugState==="pulled"||l5.mugState==="trimmed")drawPersonalMug(x,G-75,.65);kt("TRIM THE FOOT",x,G-120,14,INK,"center")}
 function drawPersonalMug(x,y,sc=1){g.save();g.translate(x,y);g.scale(sc,sc);const lean=l5.mugHeight>95?.15:0;g.rotate(lean);g.scale(1,clamp(l5.mugHeight/75,.65,1.4));cut(()=>rr(-23,-42,46,50,8),l5.mugState==="collected"?"#79b3a2":"#c18e6d",{edge:4});g.strokeStyle="#9a684e";g.lineWidth=7;g.beginPath();if(l5.mugHandle==="heart"){g.moveTo(25,-27);g.bezierCurveTo(45,-50,56,-18,26,-6)}else if(l5.mugHandle==="crooked"){g.moveTo(24,-29);g.lineTo(44,-20);g.lineTo(31,3);g.lineTo(24,-3)}else g.arc(26,-17,16,-1.5,1.5);g.stroke();g.fillStyle="#70594c";g.beginPath();g.ellipse(0,-40,21,6,0,0,7);g.fill();g.restore()}
@@ -5379,7 +5498,7 @@ function drawPottery(){
  if(p.stage==="pull"){kt("Height: "+Math.round(p.height),655,230,22,INK,"center");kt("Aim for 70–85",655,265,17,"#8c634b","center");kt("Hold Space to pull up the walls.",480,395,19,INK,"center");kt("Enter or click to finish. A wonky mug is still a mug.",480,427,17,"#725749","center")}
  else{kt("Trims: "+p.presses+" / 3",655,235,22,INK,"center");kt("Clean trims: "+p.hits,655,270,17,"#348b78","center");kt("Space / click as the marker reaches the golden edge.",480,395,18,INK,"center");kt("Three trims, then choose a handle. Esc leaves the bench.",480,427,16,"#725749","center")}
 }
-function drawKilnHud(){const ta=clamp(1-(time-kTitleT-2.5)/.6,0,1);if(l5.room!=="tiles"&&ta>0){g.save();g.globalAlpha=ta;kt(KROOMS[l5.room].name,480,116,19,KROOMS[l5.room].style==="studio"?INK:"#fff3d9","center",520);g.restore()}cut(()=>rr(755,98,190,24,7),"#a84e3d",{edge:3,shadow:false});kt("2-2 DEVELOPMENT DRAFT",850,115,12,"#fff","center");if(kr.cart?.riding)kPicHint("cart");}
+function drawKilnHud(){const ta=clamp(1-(time-kTitleT-2.5)/.6,0,1);if(l5.room!=="tiles"&&ta>0){g.save();g.globalAlpha=ta;kt(KROOMS[l5.room].name,480,116,19,KROOMS[l5.room].style==="studio"?INK:"#fff3d9","center",520);g.restore()}if(kr.cart?.riding)kPicHint("cart");}
 // Picture hints: key caps plus a small drawing, no sentences.
 function kKey(x,y,glyph){cut(()=>rr(x-15,y-15,30,30,7),"#fffdf6",{edge:3,shadow:false});g.fillStyle="#d8ccb8";g.fillRect(x-12,y+9,24,3);kt(glyph,x,y+6,16,INK,"center")}
 function kPicHint(kind){
@@ -5398,12 +5517,12 @@ function kPicHint(kind){
 }
 function kilnCheat(room="yard"){
  cheat4(K22_ENTRY-90,floorAt(K22_ENTRY));l4.done=true;l4.order=true;l4.doorGone=true;complete=false;showEndScreen=false;dlg.on=false;
- if(room==="yard"){requestChapter22();return}
+ if(room==="yard"){l5.started=false;startLevel5();return}
  if(!l5.started){resetL5();l5.started=true}hasDab=hasNib=hasReel=true;hasScoop=true;if(!has("Ball of Clay"))addItem("Ball of Clay");l5.flags.cartClear=true;l5.flags.cartWheel=true;l5.flags.track="delivery";kilnEnter(room,room==="worm"?250:400);checkpointScene="kiln";checkpointKilnRoom=room;checkpoint=s.x;checkpointY=s.y;
 }
 
 // Directional cutaway mine: clay is removed cell by cell; cleared tunnels persist.
-KROOMS.digmaze={name:"The Clay Mine",w:2600,style:"cave",save:220,back:"caves",next:"tiles",foes:[]};
+KROOMS.digmaze={name:"The Clay Mine",w:2600,style:"cave",save:220,back:"gate",next:"flue",foes:[]};
 const MINE={x:320,y:440,size:80,cols:26,rows:14,start:{c:2,r:0},lift:{c:24,r:12},treasures:[{c:5,r:11},{c:22,r:2}],deposits:[{c:5,r:5},{c:11,r:7},{c:15,r:10},{c:21,r:11}]};
 const mineKey=(c,r)=>c+","+r;
 const minePoint=(c,r)=>({x:MINE.x+(c+.5)*MINE.size,y:MINE.y+(r+.5)*MINE.size});
@@ -5488,7 +5607,7 @@ function cheatBase(){items=[];for(const k in counts)delete counts[k];addItem("Tu
   dlg.on=false;loot=[];startLevel2()}
 function cheatTele(x){dlg.on=false;scene="festival";l2.festReg=true;l2.registered=true;l2.intro=true;s.x=x-s.w/2;s.y=G-s.h;s.vy=0;camera=clamp(s.x-350,FEST_MIN,FEST_W-W)}
 const CHEATS={
-  c22:()=>kilnCheat(),c22scoop:()=>{kilnCheat("spur");hasScoop=false;equipped="Reel";s.x=2140-s.w/2},c22studio:()=>kilnCheat("studio"),c22staff:()=>kilnCheat("stafftrack"),c22caves:()=>kilnCheat("caves"),c22mine:()=>{kilnCheat("digmaze");s.x=520-s.w/2},c22gallery:()=>kilnCheat("tiles"),c22boss:()=>kilnCheat("worm"),
+  c22:()=>kilnCheat(),c22scoop:()=>{kilnCheat("spur");hasScoop=false;equipped="Reel";s.x=2140-s.w/2},c22studio:()=>kilnCheat("studio"),c22staff:()=>kilnCheat("stafftrack"),c22caves:()=>kilnCheat("caves"),c22mine:()=>{kilnCheat("digmaze");l5.flags.ch23=true;s.x=520-s.w/2},c22gallery:()=>kilnCheat("tiles"),c22gate:()=>{kilnCheat("gate");l5.mugState="fired"},c23:()=>{kilnCheat("gate");l5.mugState="collected";if(!has("Handmade Mug"))addItem("Handmade Mug");l5.flags.masterOpen=true;l5.flags.valveA=l5.flags.valveB=true;enterChapter23()},c22boss:()=>{kilnCheat("worm");l5.flags.ch23=true},
   l2:()=>cheatBase(),
   plaza:()=>{cheatBase();cheatTele(FEST_MIN+200)},
   nib:()=>{cheatBase();l2.intro=true;l2.catSeen=l2.butterTaken=l2.catFreed=l2.chaseDone=true;l2.chase=2;l2.catState="judge";addItem("Butter Pat",2);cheatTele(2400)},

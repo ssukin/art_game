@@ -1,6 +1,6 @@
 # Chapter 2-2: review and rewrite pitch
 
-*Written 2026-12-28 for Sarah. Nothing in 2-2 itself has been rebuilt yet. Pick a direction (section 5) and the build follows it. The older `CHAPTER_2_2_REVIEW.md` is the previous assistant's bug-fix log. This file is the design review.*
+*Written 2026-12-28 for Sarah. **Decided 2026-12-28:** Direction A, spread across Chapters 2-1, 2-2 and a new 2-3, with the Burrower swallowing the door at the end of 2-1. It is built; see GAME_GUIDE.md section 6 for the final structure. The rest of this file is the original pitch, kept for reference. The older `CHAPTER_2_2_REVIEW.md` is the previous assistant's bug-fix log. This file is the design review.*
 
 ---
 

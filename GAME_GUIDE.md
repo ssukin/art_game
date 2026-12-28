@@ -45,6 +45,11 @@ Sarah (GitHub `ssukin`) owns the game. Her latest stated decision always wins ov
 - Link's Awakening (Switch) for puzzles and item-gated exploration.
 - No Nintendo characters, names, art, music or levels. Every design must be original.
 
+**Puzzles (Sarah, 2026-12-28)**
+- The game should feel AAA. Puzzles must be fun to figure out, like Mario, not only fetch-and-return errands.
+- Good puzzles here: put things in the right order (rainbow blocks), use a tool on something in an unexpected way (break the prize wheel off for the cart), read the environment (a pit in the Burrower's path), climb with a skill (wall jumps).
+- Hints are pictures or a character's line, set up earlier where possible (the Dab-revealed rainbow sign before the rainbow blocks; Nutty Nancy before the speakeasy password).
+
 ---
 
 ## 1. The game in one paragraph
@@ -366,6 +371,8 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 - **Prickles:** a spiky creature blocking the stage.
 - **Waffles:** the lake dog who wants Dog Food.
 - **Quill:** at the library; shows the Great Sketchbook.
+- **Nutty Nancy:** a squirrel in a purple party hat who wanders the plaza between the bakery and the library. "Do you want to hear some truths?" Yes: "The password is the password." and "Turkey bacon is made of turkey." (Both are true.)
+- **The Whisker Lounge** (speakeasy behind Polly's pet store): a cat on piano, a dog drummer and a goldfish bartender. The **Voice** behind the peephole asks for the password.
 
 ### Shops
 - **Polly:** pet store.
@@ -380,7 +387,8 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 
 ### Chapter 2
 - **2-1:** the **Villager** at her drying rack, and the **Clay Store Shopkeeper**.
-- **2-2 (draft):** the **Potter** in the studio and the **Kiln Clerk**.
+- **2-2:** the **Potter** (studio, then she brings Sarah's mug to the Master Kiln) and the **Kiln Clerk**.
+- **The Kiln Burrower:** the villain of all of Level 2. It has been chewing through the glaze lines under the kilns, which is why every glaze comes out gray and why everything the gray glaze touches (the teacups, the teapot gang) gets cranky. It swallows the door home at the end of 2-1 and coughs it back up, with the Pottery Degree, when it's beaten in 2-3.
 
 ### Creatures
 
@@ -393,10 +401,10 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | Hermit Smudge | Level 1 | Nib flips it, then stomp | 2 |
 | The Blot | Level 1 boss | Jab the tentacles, stomp the head | 10 |
 | Clay Creature | 2-1 | Stomp or jab; no flip needed | 2 |
-| Teacup | 2-1, 2-2 | 2 hits (crack, then break); the gang's teacups take 5 | 1 |
+| Teacup | 2-1, 2-2, 2-3 | 2 hits (crack, then break); the gang's teacups take 5. All wear gray glaze drips | 1 |
 | Teapot | Gang only | 7 hits | 2 |
 | Moving Prickles | 2-2 | 3 hits; spits low fireballs | — |
-| Kiln Burrower | 2-2 boss | Damage only on its yellow spade tail | — |
+| Kiln Burrower | 2-3 boss | Dig a pit in its path; strike the yellow tail while it's stuck. Then dig out two clay pillars and a peg to drop the roof slab on it | 12 |
 
 ---
 
@@ -409,7 +417,8 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | Hub (town after Level 1) | Built | Festival packed away; shops open with interiors |
 | Level 1: Watercolor Coast (red door) | Built | Replayable |
 | Level 2, Chapter 2-1: Road to the Clay Store (orange door) | Built | |
-| Level 2, Chapter 2-2: kilns and tunnels | **Playable development draft** | Pacing and story still open for her feedback |
+| Level 2, Chapter 2-2: The Kilns | Built (rebuilt 2026-12-28) | Ends when the mug opens the Master Kiln |
+| Level 2, Chapter 2-3: The Master Kiln | Built (new 2026-12-28) | Clay mine, Kiln Flue climb, Burrower boss, door home |
 | Yellow, green, blue, purple doors | **Planned, not designed** | Locked: "The doors open in rainbow order." |
 | Grimy Grotto, the mysterious gate | Closed on purpose | No plan yet |
 
@@ -428,7 +437,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 5. Dab restores the gray flower, which gives the **Town Gate Key**. The gate leads to Part 2.
 
 ### Level 0, Part 2 (festival)
-1. Orchard, then the Registrar: pay, bargain or wear the pin.
+1. Orchard: Dab reveals a rainbow on the faded sign, then **six color blocks** block the hedge arch. Bump each one from below until they read red, orange, yellow, green, blue, purple. Then the Registrar: pay, bargain or wear the pin.
 2. Festival:
    - Contest entries (optional).
    - Free Mr. Biscuits with butter.
@@ -460,33 +469,38 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 5. Placing objects.
 
 ### Chapter 2-1
-1. Landing with the TO TOWN door, the secret chest and the Villager.
+1. Landing with the TO TOWN door, the secret chest and the Villager. Gray glaze drips on most of the pots from here on.
 2. Dab sign at the fork, then a peek at the walled chest.
 3. Pottery yard with tipping shelves and cracked pots.
 4. Narrow passage with clay creatures.
-5. Rolling-ball road with shelters.
+5. Rolling-ball road with shelters. **A bump tunnels under the road** past Sarah (it pops her up if it passes under her feet). It comes back twice more on the way up.
 6. Hidden nook (optional): the pot puzzle gives the Soup Recipe.
 7. Collection pit, a **Save Block** on the near bank, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
-8. Crumbling uphill route, then the wide landing fight, then the uphill delivery lane.
-9. **Teapot gang.** The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
+8. Crumbling uphill route, then the wide landing fight, then the **wall-jump chimney** (walk under the hanging wall, kick up between the two walls), then the uphill delivery lane.
+9. **Teapot gang** (dripping with gray glaze; afterwards Dab and Sarah connect the glaze to the kilns). The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
 10. Clay Store: questions, shopping, the prepaid Clay Order and a Save Block.
-11. The return door fades to gray. "Chapter 2-1 complete!" The marked draft door leads into 2-2.
+11. The ground shakes, the camera swings back down to the landing, and **the Burrower bursts up and swallows the door home**. The Shopkeeper names it. "Chapter 2-1 complete!" The KILNS door past the store leads into 2-2.
 
-### Chapter 2-2 (draft)
-1. Cart (Reel rights it).
+### Chapter 2-2: The Kilns
+1. Working Kilns: the Burrower's fresh tunnel runs under the kilns. The cart is tipped and missing a wheel. The **prize wheel** next to it pays out small prizes for 1 coin a spin (coins, an apple, clay, a teacup, or nothing), but the real answer is to knock the wheel off its stand with Nib or Reel. It rolls onto the cart's axle, and Reel rights the cart.
 2. Track forks (Q switches).
 3. Delivery Hall or Abandoned Spur. **Scoop** is in the Spur.
-4. Visitors or Staff doors.
-5. Pottery studio:
-   - It needs a personal Ball of Clay.
-   - Make, trim and fire the **Handmade Mug**. The mug is proof Sarah is a potter.
-6. Clay diggings and the directional mine.
+4. Two Door Junction: the clay pile is mostly gritty. **Dab spots the good seam** (no random chance), and Scoop digs a Ball of Clay from it.
+5. Pottery studio: make, trim and handle the **Handmade Mug**, then put it in the little kiln. It fires while Sarah goes on; no waiting.
+6. Staff freight line, Clay Diggings (the crawl squeeze with the Breakfast Plate Recipe).
 7. Gray Glaze Gallery: three hook crossings and two valves.
-8. Deep cart line, then the **Kiln Burrower**.
-9. Recover the folded door, then go home.
-10. Back in town: the Undertown fossil with Scoop (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
+8. **The Master Kiln:** a Save Block, and the Potter is waiting with the fired mug. The round door has a mug-shaped hollow; showing it the mug opens it. Chapter 2-3 starts.
 
-**Rewrite under review:** see `CHAPTER_2_2_REWRITE.md` (three directions; A recommended: keep Scoop, rebuild the boss as a digging fight).
+### Chapter 2-3: The Master Kiln
+1. **Clay mine:** dig a route cell by cell to the blue lift (Scoop, directions + Q).
+2. **The Kiln Flue** (vertical climb, Save Block at the bottom): tipping shelves, cracked planks, a soft clay plug to dig sideways, a wall-jump chimney, more tipping shelves, a last plug in front of the exit door.
+3. Burrower's Approach: Save Block and a sign ("dig a pit in its path; stuck? strike the yellow tail").
+4. **The Kiln Burrower** (6 hits):
+   - Phase 1: it tunnels toward Sarah as a moving bump and bites up where she stands. Scoop digs a pit (up to 3) in its path; when it crosses one it's stuck and its tail pops up. Strike the tail (Scoop or Nib). Three times.
+   - Phase 2: it climbs onto a brick roof slab held up by two soft clay pillars and a chain tied to a clay peg, and spits arcing fireballs that roll along the floor. Dig out both pillars, then wall-jump up the chimney on the right and dig out the peg.
+   - Phase 3: the slab crashes down on it (1 hit). Strike the tail twice while it's dazed.
+5. It coughs up the **Folded Door** and the **Pottery Degree**. In the Door Storeroom, unfold the door and go home.
+6. Back in town: the Undertown fossil with Scoop (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
 
 ---
 
@@ -519,7 +533,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn or fed Waffles.
 1. **Visible early:** past the ladder tree on the first road there's a red barn with a locked door and **Gobble the turkey** in a pen. Gobble says the dog by the lake keeps the key.
 2. **Hub (after Level 1):** buy Dog Food from Polly and give it to **Waffles** at the lake coop. He gives 3 Fresh Eggs and asks for a giant bone.
-3. **After 2-2 (with Scoop):** dig the Undertown dinosaur fossil. It gives the Dinosaur Fossil keepsake, 30 coins and the **Dino Bone**.
+3. **After Level 2 (with Scoop):** dig the Undertown dinosaur fossil. It gives the Dinosaur Fossil keepsake, 30 coins and the **Dino Bone**.
 4. Give Waffles the bone (only after the dog food: "dinner before dessert"). He unlocks the barn.
 5. **Inside the barn:** chickens, hay, seeds and farm tools. It's a teaser for farming (not built yet).
 
@@ -527,7 +541,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 - Beating the Kiln Burrower makes it cough up a **Pottery Degree** (Nib writes SARAH on it).
 - Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the mug stand. Show her the degree: it goes on the stall, she pays 20 coins, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
 - Until then, the yellow door's locked message says to show the Potter the degree first.
-- Admin cheat: **Return home after Chapter 2-2** puts Sarah in town with Scoop, the mug, the degree and Dog Food.
+- Admin cheat: **Return home after Level 2** puts Sarah in town with Scoop, the mug, the degree and Dog Food.
 
 ### Optional areas and secrets
 **Level 0**
@@ -553,10 +567,14 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 - Coins under the canal steps.
 - Canal fishing.
 
-**2-2**
+**2-2 and 2-3**
 - Return-track loops to try the other branch.
 - Supply pockets in the mine.
 - Buried caches.
+- Coins up the Kiln Flue.
+
+**Town**
+- **The Whisker Lounge:** walk past the counter in Polly's pet store and knock on the back door. The password is "thepassword" (spaces and capitals don't matter). Nutty Nancy gives it away if you ask for her truths. Inside: the band, the goldfish bartender, and a chest with 30 coins.
 
 ### Order freedom
 - Part 2: the contest entries, Mr. Biscuits and the side areas can happen in any order. Prickles must fall before the results.
@@ -570,7 +588,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 **The mechanics ledger (Sarah, 2026-12-28): keep building, every level.**
 - Each new chapter **reuses at least four mechanics** Sarah already knows, in new combinations.
 - Each level's new buddy brings **one star mechanic**: introduce it safely, then twist it twice.
-- **The boss is mostly the star mechanic**, plus one or two older ones. (2-2's boss must be a digging fight.)
+- **The boss is mostly the star mechanic**, plus one or two older ones. (The Burrower in 2-3 is a digging fight.)
 - When you add or reuse a mechanic, update the table below in the same change.
 
 **Sarah's rule (2026-12-27):** a mechanic is never one-and-done. Introduce it somewhere safe, bring it back where it matters, then combine it with other mechanics so puzzles and action build up, the way Link's Awakening reuses each item. When you add a mechanic, add a row here.
@@ -582,15 +600,20 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 | Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Stomp (flip, then stomp) |
 | Reel: swing ring | Level 1 hoops | Mid-air pit hoop | Pull rings in the same run |
 | Reel: pull across | Level 1 far rock | 2-1 canal banks | Ferry ride |
-| Reel: pull a mover | Level 1 drawbridge | 2-1 ferry, 2-2 cart, track switch, glaze chain | Cart forks; gulls on the ferry |
+| Reel: pull a mover | Level 1 drawbridge | 2-1 ferry, 2-2 cart (and popping the prize wheel), track switch, glaze chain | Cart forks; gulls on the ferry |
 | Fishing | Lake dock | Sea (Blue gem), canal | Bait, cooking |
-| Cracked plank (breaks if you stand) | Lighthouse ledges | 2-1 collection pit, uphill route, delivery lane, **shelf drop** | Tipping shelves (shelf drop) |
-| Tipping shelf (swings down if you linger) | 2-1 pottery yard, optional with the floor below | **2-1 shelf drop: a pit crossed only on tipping shelves and a cracked plank** (added 2026-12-27) | Cracked plank; a hanging pot to bump mid-crossing |
+| Cracked plank (breaks if you stand) | Lighthouse ledges | 2-1 collection pit, uphill route, delivery lane, **shelf drop**, 2-3 Kiln Flue | Tipping shelves (shelf drop) |
+| Tipping shelf (swings down if you linger) | 2-1 pottery yard, optional with the floor below | **2-1 shelf drop: a pit crossed only on tipping shelves and a cracked plank** (added 2026-12-27); 2-3 Kiln Flue | Cracked plank; a hanging pot to bump mid-crossing; wall jumps and digging in the flue |
 | Hanging pot (bump from below) | 2-1 yard | Shelf drop, uphill route | Tipping shelves (bump it before the shelf drops) |
 | Rolling clay balls and shelters | 2-1 delivery road | Uphill delivery lane | Crumbling route |
 | Gulls steal coins | Level 1 crates | 2-1 canal | Ferry ride |
 | Color or order puzzle | Registrar color quiz | Lighthouse gem order, 2-1 nook pots | Dab coloring |
-| Digging (Scoop) | 2-2 clay pile | Mine, Burrower tail, Undertown fossil | Cart routes |
+| Digging (Scoop) | 2-2 clay pile (Dab shows the seam) | 2-3 mine, Kiln Flue clay plugs, **Burrower boss: pits, pillars, peg**, Undertown fossil | Dab reveal; wall jumps; boss fight |
+| Wall jump (Up against a wall in the air) | **2-1 chimney** before the delivery lane (added 2026-12-28) | 2-3 Kiln Flue chimney | **Boss: chimney up to the slab's peg** while dodging fireballs |
+| Bump/burrow from below (the Burrower's bump) | 2-1 road: harmless, pops Sarah up | 2-1 ending: it swallows the door | **Boss phase 1:** follow the bump, dig a pit in its path |
+| Order puzzle: bump blocks | **Orchard rainbow blocks** (added 2026-12-28; hint: Dab-revealed rainbow sign) | | Dab reveal; next: a later level could mix colors |
+| Use a thing the "wrong" way | **2-2 prize wheel:** knock it off with Nib or Reel to fix the cart (added 2026-12-28) | | Reel pull a mover (the cart) |
+| Secret password | **Pet store back door** (added 2026-12-28; Nutty Nancy gives it) | | Talking to townsfolk |
 | Hide behind crates (Down) | Brie's chase | **One-off so far.** Not in the teapot gang fight (Sarah: no hiding there). Still on the ideas list for a later level. | |
 | Crawl through low gaps (Down) | 2-1 nook passage | **2-2 Clay Diggings squeeze** with the Breakfast Plate Recipe visible inside (added 2026-12-27) | A low gap under a boulder you could also climb over; next: crawl under a hazard (vents, rolling balls) |
 | Save Block before a hard part | Every level | 2-1 near canal bank (added 2026-12-27) | |
@@ -601,7 +624,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 ## 8. Systems glossary (code names)
 
 **State and progress**
-- Level numbers in code: 1 = Level 0 Part 1, 2 = Part 2 and hub, 3 = Level 1, 4 = Chapter 2-1, 5 = Chapter 2-2.
+- Level numbers in code: 1 = Level 0 Part 1, 2 = Part 2 and hub, 3 = Level 1, 4 = Chapter 2-1, 5 = Chapters 2-2 and 2-3 (one engine, `KROOMS`; `l5.flags.ch23` marks 2-3). Kiln rooms can have `blocks` (solid, `wall:1` allows wall kicks), `plugs` (soft clay Scoop digs), plats with `{tip:1}` or `{crack:1}`, `coins`, `top` (vertical camera) and `exitAt` (a raised exit door).
 - State objects are `l2`, `l3`, `l4`, `l5`. Saves come from `saveGame` / `applySave`.
 
 **Dialogue and interaction**
@@ -622,7 +645,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 
 1. **Doors 3 to 6** (yellow, green, blue, purple): themes, buddies, skills and objects are all undecided.
 2. **What happens after all six doors** (becoming the designer, the ending) is undecided.
-3. **Chapter 2-2** is a draft by another assistant. Its pacing, length and story beats (gray glaze, the folded door, the Burrower) are waiting on her playtest.
+3. **Level 2** was rebuilt as three chapters (2026-12-28, her approved plan). Pacing and difficulty of the Kiln Flue and the new Burrower fight wait on her playtest. The Deep Cart Line and Freight Store rooms from the old draft are no longer on the main path.
 4. **The Grimy Grotto and the mysterious gate** have no plans yet.
 5. **The gray flash after judging:** she suggested it. Confirm she's happy that it's the only time the town goes gray.
 6. **Farming** (planned, Sarah 2026-12-27/28): the barn past the ladder tree is built and can be opened (see the barn errand), but farming itself isn't. Still open: what grows, how Scoop tills the field, and how Turkey Bacon is made (Gobble the turkey is a friend, so probably not from him).
