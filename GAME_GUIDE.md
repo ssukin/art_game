@@ -363,15 +363,17 @@ HUD, menus, title cards and mini-game instructions are not part of the world and
 4. Mrs. Maple explains the designer, the fading and the doors.
 5. She ties the balloon dog to Sarah's backpack. The dog floats her up to the second floor, and the red door opens.
 
-### Objects Sarah brings home
-Each object has a **picture clue** of where it goes. Placing it lets Sarah **choose a color** for that spot.
+### Rainbow Stars (Sarah, 2026-12-28; replaces the placed town objects)
+Each **full level's boss** drops a **Rainbow Star** in that level's color (chapter ends in between give none). The star falls from the sky, spinning, and Sarah holds it up while it shines (`starCeremony`): all original art, a paper star with soft points, a white stitched inner line and two little eyes. It's given before anything else at the win, so nobody can leave without it.
 
-| Door | Buddy | Skill | Object | Where it goes |
+Back in town, each star goes on its **podium**. **Every podium uses the same drawing** (`drawPodium`): a cream stone column with a top plate and a **star-shaped slot rimmed in its own color**, so players recognize a podium on sight and know which star it takes. Each podium sits somewhere **only that level's new tool can reach** (plus an older skill), so placing a star means exploring town. It must look out of reach on purpose. Placing it lets Sarah **choose a color** for that corner of town, and **only then** does its stripe of the **rainbow over the plaza** light up (it draws in over about a second). Unlit stripes are faint dashed lines.
+
+| Door | Boss | Star | Podium and how to reach it | Color choice |
 |---|---|---|---|---|
-| Red (Level 1) | Reel | Fishing, hooking rings | **Fishing License** | Frame on the lake dock; she picks the flag color |
-| Orange (Level 2) | Scoop | Digging | **Handmade Mug** | Stand between Odds & Ends and Chef Crumb; she picks the awning color |
+| Red (Level 1) | The Blot | **Red Star** | Up the old oak by the lake: Reel pulls Sarah to the gold ring on the rope (stand under it, Q), onto the coop's ridge, then to the ring in the oak's leaves and onto its branch. Far from the dock, so Q there never means "fish". | Flags on the dock |
+| Orange (Level 2) | Kiln Burrower | **Orange Star** | On top of the old gray stone kiln chimney in the plaza (where the mug stand was). Dig the red clay mound beside it with Scoop, climb down the hole, come up inside, and wall-jump up the chimney. | Pennants from the Pottery stall to the chimney |
 
-The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah makes it in 2-2's pottery studio.
+Later stars get their own podiums when those levels are built. The **Handmade Mug** still opens the Master Kiln and then stays in Pockets as a keepsake. The **Fishing License** is no longer handed out. Older saves: any beaten boss gives its star if it isn't placed (`migrateStars`), and a mug that was on the old stand goes back into Pockets.
 
 ### What's out
 - **Monty / Professor Monochrome is out** of the game, along with any gray-hatted stranger, prophecy or "legendary adventurer" lines.
@@ -494,7 +496,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
    - Three gray windows that Dab colors. Their order bottom to top is the lamp order, random each game.
    - The Green gem.
 7. **The Blot.** Then gems in the lamp in window order lights the coast. A wrong order just pops the gems back out.
-8. Fishing License, then ride the beam home.
+8. The Red Star drops in when The Blot is beaten; light the lamp, then ride the beam home.
 
 ### Hub
 1. Gus's welcome.
@@ -556,7 +558,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | 2-1 Villager | Ask in any order: the store, strange things, what she's drying, anything fun | "Anything fun" points to the secret chest. "What are you drying" opens her shop window. |
 | **Teapot gang** | Answer chain (see below) | Fight now, or postpone the fight until after the Clay Store. |
 | Clay Store | Ask questions / buy for myself / collect the order / come back later | Leaving without the order does not advance the story. Leaving with it triggers the ending, or the postponed fight first. |
-| Placing objects (hub) | Three colors each | Flag color on the lake dock, and the mug-stand awning color. Cosmetic, saved. |
+| Placing stars (hub) | Three colors each | Flag color on the lake dock, pennant color in the plaza. Cosmetic, saved; lights that star's rainbow stripe. |
 | Quill | Look at the Sketchbook: yes / no | Optional view of which pages are back in color. |
 | 2-2 Visitors / Staff | Either door | Visitors is a dead end that returns to the junction. Telling the clerk about the lost door gives a studio shortcut. Staff leads on. |
 | 2-2 mug | Round / Heart / Crooked handle | Cosmetic. Kept on the mug and mentioned when used. |
@@ -577,7 +579,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 
 ### The Pottery Degree (Sarah, 2026-12-28)
 - Beating the Kiln Burrower makes it cough up a **Pottery Degree** (Nib writes SARAH on it).
-- Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the mug stand. Show her the degree: it goes on the stall, she pays 20 coins, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
+- Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the old chimney. Show her the degree: it goes on the stall, she pays 20 coins, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
 - Until then, the yellow door's locked message says to show the Potter the degree first.
 - Admin cheat: **Return home after Level 2** puts Sarah in town with Scoop, the mug, the degree and Dog Food.
 
@@ -673,7 +675,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 
 **Shops and placed objects**
 - Shops: `openTrade`, `openVendor`, `VENDORS`, `TALLY_STOCK`, `CLAY_STOCK`, `SELL`, crafting `CRAFT_RECIPES`.
-- Placed objects: `l2.town`, `placeTownThing`.
+- Stars: `STAR_PODIUMS`, `drawPodium`, `starCeremony`, `l2.stars`, `TOWN_RINGS` (lake rings), `CHIMNEY` (plaza wall-jump). Old `l2.town` saves are migrated by `migrateStars`.
 - `worldFadeAmount()` now covers only the gray flash after judging.
 
 **Testing**

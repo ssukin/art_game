@@ -33,12 +33,12 @@ Open `index.html` in a desktop browser. The published build lives on GitHub Page
 
 **The story so far.** On festival day the town's **designer**, the person who drew every color and every curly roof, passes away. That's the moment the sky tears. Without a designer, the color on each page of the world starts to fade. A new second floor appears above the festival with **six rainbow doors**. Each door is a trial, and whoever passes all six becomes the new designer. **Nib**, the designer's own pencil, fell from the sky to wait for that person, and he picks Sarah.
 
-**Bringing color home.** Every door gives Sarah a **buddy**, a **skill**, and an **object for town**. Each object carries a tiny picture of where it belongs. Place it there and choose the colors for that spot. The town itself always stays in full color.
+**Bringing color home.** Every door gives Sarah a **buddy** and a **skill**, and its final boss drops a **Rainbow Star**. Each star has a matching **podium** in town (they all look alike, with a star-shaped slot rimmed in that color), always somewhere only the new skill can reach. Place the star, choose a color for that corner of town, and its stripe of the rainbow over the plaza lights up. The town itself always stays in full color.
 
-| Door | Level | Buddy and skill | Object for town |
+| Door | Level | Buddy and skill | Star and podium |
 |---|---|---|---|
-| Red | 1: The Watercolor Coast | **Reel**: fishing, hooking rings | **Fishing License**: hang it on the lake dock and pick the flag color |
-| Orange | 2: The Clay Store and the Kilns | **Scoop**: digging | **Handmade Mug**: set it on the striped stand by Chef Crumb's and pick the awning color |
+| Red | 1: The Watercolor Coast | **Reel**: fishing, hooking rings | **Red Star** (from The Blot): up the old oak by the lake, by Reel's gold rings |
+| Orange | 2: The Clay Store and the Kilns | **Scoop**: digging | **Orange Star** (from the Kiln Burrower): on top of the old stone chimney in the plaza |
 | Yellow, green, blue, purple | Coming later | | |
 
 ---
@@ -157,7 +157,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 | **Door** | Red |
 | **New buddy** | Reel (fishing, hooking rings) |
 | **Boss** | The Blot, a giant ink squid |
-| **Bring home** | Fishing License |
+| **Bring home** | The Red Star |
 
 **Objective:** Relight the lighthouse with three gems (Red, Green, Blue) so the coast keeps its color.
 
@@ -195,7 +195,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 **The lamp.**
 - Place the gems in window order. The coast lights up in sunset color.
 - A wrong order just pops the gems back out.
-- On the lamp shelf: the old **Fishing License**. Step into the beam to ride home.
+- Beating The Blot drops the **Red Star** from the sky. Light the lamp, then step into the beam to ride home.
 
 **Creatures:** Sidecrabs (stomp only when their claws are down), Gulls (steal a coin, so hit them while they're low to get it back), Hermit Smudges (flip with Nib, then stomp).
 
@@ -210,7 +210,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 2. **Mrs. Maple** points to the **orange door**. As a favor, Inka's prepaid **Clay Order** is waiting at the Clay Store on the other side. Bring it back to **Inka** for 15 coins.
 3. **Quill** outside the library shows **The Great Sketchbook**: one page back in color, five still fading.
 
-**Place your Fishing License** in the empty frame on the lake dock and pick the flag color. The lily pads bloom to match.
+**Place the Red Star.** Its podium sits on a branch of the tall old oak by the lake, left of the chicken coop. Equip **Reel**, stand under the gold ring on the rope (between the dog and the apple tree) and press **Q**: Reel pulls you onto the coop's ridge. Press **Q** again under the ring in the oak's leaves to reach the branch. Press **Space** at the podium and pick a flag color for the dock. The red stripe of the rainbow over the plaza lights up.
 
 **What's open now**
 - Shops with an **OPEN!** sign can be entered: walk to the counter and talk.
@@ -345,10 +345,10 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 
 ## 11. After Level 2: the Barn Errand and the Pottery Degree
 
-**Hang up the mug.** Put the **Handmade Mug** on the empty striped stand between Odds & Ends and Chef Crumb's kitchen, and choose the awning color.
+**Place the Orange Star.** The Burrower drops it before it coughs up your door. Its podium is on top of the old gray stone chimney in the plaza, between the Pottery stall and Chef Crumb's kitchen. Equip **Scoop** and press **Q** on the red clay mound beside the chimney, then press **Space** to climb down the hole. You come up inside the chimney: **wall-jump** up (press ↑ as you touch each wall) and land on top. Place the star and pick the pennant color. The orange stripe lights up. (The Handmade Mug stays in your Pockets as a keepsake.)
 
 **The Pottery Degree**
-- The **Potter** from the kilns has followed the clay to town and set up a **POTTERY** stall left of the mug stand.
+- The **Potter** from the kilns has followed the clay to town and set up a **POTTERY** stall left of the old chimney.
 - Show her your degree: it goes on her wall, she pays you 20 coins, and her stall becomes a clay shop.
 - Until you do, the yellow door upstairs says to see her first.
 
@@ -512,3 +512,4 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - 2026-12-28 playtest round: digging is Scoop on Q, down into red clay only; only the equipped buddy acts; the Clay Mine has real floors and a rock wall on top; slippery glaze puddles; pendulum swing rings in the gallery; three gallery drop fights with a camera pan to the trampoline; paper tears on floors that give way; padlocks on locked doors and boss rooms; the Burrower can be hit on the head, gets angry at half health, and the slab stuns it; 2-3 no longer leads back into 2-2.
 - The development-draft notice and badge for 2-2 are gone.
 - 2026-12-28 late: phone and tablet touch controls (📱 button by the title); the Burrower coughs up the Folded Door, which unfolds on the arena floor as the way home (no unreachable door on the right); the Burrower arena floor is plain red clay and its pillars, slab and walls are gray stone; the "Back in town after Level 2" cheat moved to the end of the Level 2 cheats.
+- 2026-12-28 night: Rainbow Stars replace the placed town objects. Each full level's boss drops a star (The Blot: red, the Kiln Burrower: orange), and every star has a matching podium in town that only that level's skill can reach. Placing one lights its stripe of a rainbow over the plaza. Also: the big teacups and teapots in the gallery drops use the 2-1 gang's jumps and steam, and the phone pad has no separate Jump button.

@@ -762,6 +762,7 @@ function drawIcon(n,x,y,scale=1){
   sprite(x,y+box/2,box,box,()=>{g.translate(box/2,box/2);g.scale(scale,scale);iconArt(n)},{shadow:false});
 }
 function iconArt(n){
+  if(n==="Red Star"||n==="Orange Star"){drawPaperStar(0,2,22,n==="Red Star"?RAINBOW[0]:RAINBOW[1]);return}
   if(n==="Shovel"){g.strokeStyle=INK;g.lineWidth=8;g.beginPath();g.moveTo(-12,23);g.lineTo(12,-20);g.stroke();g.strokeStyle="#b98555";g.lineWidth=5;g.stroke();cut(()=>rr(4,-28,18,11,4),"#b98555",{edge:2,shadow:false});cut(()=>{g.beginPath();g.moveTo(-19,8);g.lineTo(-3,17);g.lineTo(-15,29);g.quadraticCurveTo(-33,30,-26,16);g.closePath()},"#a6b6bb",{edge:2,shadow:false});return}
   if(n==="Handmade Mug"||n==="Unfired Mug"){g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.ellipse(17,0,12,12,0,0,7);g.stroke();cut(()=>rr(-20,-18,36,40,8),n==="Handmade Mug"?"#78b6ad":"#b48365",{edge:3,shadow:false});g.fillStyle="#655044";g.beginPath();g.ellipse(-2,-15,15,5,0,0,7);g.fill();return}
   if(n==="Dino Bone"){g.save();g.rotate(-.5);g.fillStyle="#f3ead2";g.beginPath();g.moveTo(-16,-5);g.lineTo(16,-5);g.arc(20,-8,6,Math.PI*.9,Math.PI*.1+Math.PI*2,false);g.arc(20,8,6,-Math.PI*.1,Math.PI*1.1,false);g.lineTo(-16,5);g.arc(-20,8,6,Math.PI*.1,Math.PI*1.9,false);g.arc(-20,-8,6,Math.PI*.1,Math.PI*1.9,false);g.closePath();g.fill();g.stroke();g.restore();return}
@@ -903,6 +904,7 @@ window.addEventListener("keydown",e=>{
   if(mini){if((k===" "||k==="Enter")&&!e.repeat)miniPress();return}
   if(book){if((k===" "||k==="Enter"||k==="Escape")&&!e.repeat&&book.t>.4)closeBook();return}
   if(lvlUp){if((k===" "||k==="Enter")&&!e.repeat)closeLvl();return}
+  if((starCe&&!dlg.on)||townZip)return;
   if(deadT>0){if(deadT>1&&(k===" "||k==="Enter")&&!e.repeat)finishCrumple();return}
   if(showEndScreen){if(endT>1&&(k===" "||k==="Enter")&&!e.repeat){if(level===1)startLevel2();else if(level===2)startLevel3();else if(level===3)returnHome();else if(level===4)afterL4End()}return}
   if(dlg.on){const p=dlg.pages[dlg.page];if(p[2]&&dlg.chars>=p[1].length){const n=p[2].length;if(k==="ArrowUp"||k==="w")dlg.choice=(dlg.choice+n-1)%n;if(k==="ArrowDown"||k==="s")dlg.choice=(dlg.choice+1)%n}
@@ -929,10 +931,10 @@ window.addEventListener("keydown",e=>{
   if(scene==="kiln"&&kr.cart?.riding){if(k==="a"||k==="ArrowLeft"){s.face=kr.cart.direction=-1;kr.cart.rolling=true}if(k==="d"||k==="ArrowRight"){s.face=kr.cart.direction=1;kr.cart.rolling=true}}
   if(scene==="kiln"&&kr.cart?.riding&&kilnHasFork()&&k==="q"&&!e.repeat&&equipped==="Reel"){kilnReel();return}
   if(k===" "&&!e.repeat){const it=getInteract();if(it)it[1]();return}
-  if((k==="ArrowUp"||k==="w")&&!e.repeat&&(scene==="clay"||(scene==="kiln"&&KROOMS[l5.room]?.blocks))&&!s.ground&&time-(s.wallAt??-9)<.22){s.vy=-560;s.kickV=-s.wallSide*280;s.kickT=.2;s.face=-s.wallSide;s.wallAt=-9;burst(center()+s.wallSide*20,s.y+30,6,["#fff","#e9b98c"])}
+  if((k==="ArrowUp"||k==="w")&&!e.repeat&&(scene==="clay"||(scene==="kiln"&&KROOMS[l5.room]?.blocks)||(scene==="festival"&&l2.hub))&&!s.ground&&time-(s.wallAt??-9)<.22){s.vy=-560;s.kickV=-s.wallSide*280;s.kickT=.2;s.face=-s.wallSide;s.wallAt=-9;burst(center()+s.wallSide*20,s.y+30,6,["#fff","#e9b98c"])}
   if((k==="ArrowUp"||k==="w")&&s.ground&&!e.repeat&&!onLadder()){
     if(dogOn){l2.rising=true;s.vy=-240}else if(balloonOn){s.vy=-834;balloonOn=false;balloonsAway.push({scene,x:center()+8,y:s.y-40,t:0})}else s.vy=-590;s.ground=false}
-  if(k==="q"&&!e.repeat){if(!hasDab){}else if(equipped==="Scoop"&&hasScoop)scoopPower();else if(equipped==="Nib"&&hasNib)nibJab();else if(equipped==="Reel"&&hasReel){if(scene==="beach"&&fishSpot()!=null&&fish.ph===0)castLine(fishSpot());else if(scene==="beach"&&tryHook3()){}else if(scene==="lake"&&near(DOCK.x+DOCK.w-40,50)&&fish.ph===0)castLine();else if(scene==="kiln"){kilnReel()}else if(scene==="clay"&&fish.ph===0&&clayReelQ()){}else sayToast("Reel: \"No water here. I'm a fishing pole, not a miracle worker.\"")}else dabPower()}
+  if(k==="q"&&!e.repeat){if(!hasDab){}else if(equipped==="Scoop"&&hasScoop)scoopPower();else if(equipped==="Nib"&&hasNib)nibJab();else if(equipped==="Reel"&&hasReel){if(scene==="beach"&&fishSpot()!=null&&fish.ph===0)castLine(fishSpot());else if(scene==="beach"&&tryHook3()){}else if(scene==="lake"&&l2.hub&&tryTownRing()){}else if(scene==="lake"&&near(DOCK.x+DOCK.w-40,50)&&fish.ph===0)castLine();else if(scene==="kiln"){kilnReel()}else if(scene==="clay"&&fish.ph===0&&clayReelQ()){}else sayToast("Reel: \"No water here. I'm a fishing pole, not a miracle worker.\"")}else dabPower()}
   if(k==="e"&&!e.repeat&&(hasNib||hasReel||hasScoop)){const b=[hasDab&&"Dab",hasNib&&"Nib",hasReel&&"Reel",hasScoop&&"Scoop"].filter(Boolean);equipped=b[(b.indexOf(equipped)+1)%b.length];sayToast(equipped+" equipped! "+buddyBlurb(equipped))}
   if(k==="r"&&!e.repeat&&(level===3||level===4)){respawnL3()}
   else if(k==="r"&&!e.repeat&&l2.chase!==1){scene=checkpointScene;s.x=checkpoint;s.y=checkpointY??G-s.h;s.vy=0;health=maxHealth;camera=clamp(s.x-350,0,worldW()-W)}
@@ -1004,6 +1006,8 @@ function update(dt){
   if(mini){updateMini(dt);return}
   if(book){book.t+=dt;return}
   if(lvlUp){lvlUp.t+=dt;for(const c of confetti){c.x+=c.vx*dt;c.y+=c.vy*dt;c.rot+=c.vr*dt;c.vx+=Math.sin(c.y*.02)*20*dt;if(c.y>H+20){c.y=-20;c.x=Math.random()*W}}return}
+  if(starCe&&!dlg.on){time+=dt;updateStarCe(dt);toastTimer=Math.max(0,toastTimer-dt);flash=Math.max(0,flash-dt*1.5);shake=Math.max(0,shake-dt);return}
+  if(townZip){time+=dt;updateTownZip(dt);return}
   if(!invOpen&&!(scene==="kiln"&&dlg.on))time+=dt;
   toastTimer=Math.max(0,toastTimer-dt);flash=Math.max(0,flash-dt*1.5);shake=Math.max(0,shake-dt);pulse=Math.max(0,pulse-dt*1.4);
   if(tearT>0)tearT=Math.min(1,tearT+dt*1.6);if(l2.tearT>0)l2.tearT=Math.min(1,l2.tearT+dt*1.6);jabT=Math.max(0,jabT-dt);scoopSwingT=Math.max(0,scoopSwingT-dt);for(const b of balloonsAway){b.t+=dt;b.y-=80*dt}balloonsAway=balloonsAway.filter(b=>b.t<6);
@@ -1028,6 +1032,7 @@ function update(dt){
   let dir=(keys.has("ArrowRight")||keys.has("d")?1:0)-(keys.has("ArrowLeft")||keys.has("a")?1:0);
   s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground&&!onLadder();if(s.duck)dir=scene==="clay"||scene==="nook"?dir*.35:0;
   const oldX=s.x;if((s.kickT||0)>0){s.kickT-=dt;s.x+=s.kickV*dt}else s.x+=dir*245*dt;s.x=clamp(s.x,worldMin(),worldW()-s.w);if(scene==="shop")s.x=clamp(s.x,30,shopId==="pet"?W-36-s.w:COUNTER.x-6-s.w);
+  if(scene==="festival"&&l2.hub)for(const w of chimWalls())if(s.x+s.w>w.x&&s.x<w.x+w.w&&s.y+s.h>w.y+3&&s.y<w.y+w.h){const side=oldX+s.w<=w.x+2?1:oldX>=w.x+w.w-2?-1:0;if(side>0)s.x=w.x-s.w;else if(side<0)s.x=w.x+w.w;if(side&&!s.ground){s.wallAt=time;s.wallSide=side;if(s.vy>140)s.vy=140}}
   if(scene==="festival")for(const b of CRATES){if(s.x+s.w>b.x&&s.x<b.x+b.w&&s.y+s.h>b.y+6&&s.y<b.y+b.h){if(oldX+s.w<=b.x+1)s.x=b.x-s.w;else if(oldX>=b.x+b.w-1)s.x=b.x+b.w}}if(dir)s.face=Math.sign(dir);s.walk=dir&&s.ground?s.walk+dt*14:0;
   if(scene==="clay")clayWalls(oldX);
   s.inv=Math.max(0,s.inv-dt);
@@ -1040,6 +1045,8 @@ function update(dt){
   if(scene==="resident"&&ladderGiven)ps.push({x:400,y:280,w:540,h:22});
   if(scene==="outside")ps.push(...platforms);
   if(scene==="under")ps.push({...TRAMP_U,tramp:-1150});
+  if(scene==="lake"&&l2.hub)ps.push(LAKE_OAK.branch,COOP_RIDGE);
+  if(scene==="festival"&&l2.hub)ps.push(chimCap());
   if(scene==="nook")ps.push(...nookPlats());
   if(scene==="festival"&&s.y+s.h<=FLOOR2.y+2&&s.vy>=0&&!dogOn)s.x=clamp(s.x,FLOOR2.x+8,FLOOR2.x+FLOOR2.w-s.w-8);
   if(scene==="festival"){ps.push(...CRATES,LIB_ROOF,...CLOUDS,...BARS,FLOOR2);if(l2.tramp)ps.push({...TRAMP_F,tramp:-900});if(l2.trail&&!l2.hub)ps.push(...TRAIL)}
@@ -2400,6 +2407,7 @@ function drawFestival(){
   sky();g.save();g.translate(0,-camY);
   drawOutsideBackground(l2.tearT>0?{x:2050,t:l2.tearT}:null);
   g.save();g.translate(-camera,0);
+  if(l2.hub){drawPlazaRainbow();drawChimney();drawTownStars()}
   drawSkyClouds();
   drawGround();if(!l2.hub)drawBunting();drawFestEntrance();
   shopFront(1820,140,"BAKERY","#ffe9c7","#f08a3c","bakery");shopFront(2080,140,"LIBRARY","#e3f2ff","#3b8fd6","library");drawChest(2121,LIB_ROOF.y-38,l2.roofChest,"#f4c84f");if(!l2.roofChest){g.fillStyle="#fff6a8";star(2172,LIB_ROOF.y-52,6+Math.sin(time*6)*2,2.4);g.fill()}shopFront(2830,120,"WEATHER","#e9f4e0","#5fb35a","weather");
@@ -2693,7 +2701,7 @@ function lakeInteract(){
   if(near(700,45)&&onFloor())return["Shake the tree",()=>shakeTree(700)];
   if(near(395,50))return["Peek into the coop",()=>sayToast("Bawk. Three chickens eye you suspiciously. A very serious dog stands between you and the eggs.")];
   if(near(530,30))return T("Talk to the dog",waffles);
-  if(l2.hub&&near(LICENSE_X,34)&&!(l2.town&&l2.town.license)&&has("Fishing License"))return["Hang up your Fishing License",placeLicense];
+  if(l2.hub){const pi=podiumInteract();if(pi)return pi}
   if(near(DOCK.x+60,40))return["Read the sign",()=>start([["Sign","FISHING AREA. Bring your own pole. (The fish bring their own fish.)"]])];
   if(near(DOCK.x+DOCK.w-40,50))return[hasReel?"Cast your line":"Fish (you need a fishing pole)",()=>{if(!hasReel){sayToast("You'd need a fishing pole. Nobody around here seems to have one to spare.");return}castLine()}];
   return null;
@@ -2758,6 +2766,7 @@ function drawLake(){
   cut(()=>{g.beginPath();g.moveTo(320,G);g.lineTo(320,G-80);g.lineTo(395,G-130);g.lineTo(470,G-80);g.lineTo(470,G);g.closePath()},"#e5463f",{edge:8});
   cut(()=>rr(372,G-56,46,56,6),"#8d5a36",{edge:0,line:2,shadow:false});g.textAlign="left";
   for(const [x,i,f] of[[338,0,1],[438,1,-1],[466,2,1]])sprite(x,G-1,40,40,()=>drawChicken(Math.max(0,Math.sin(time*3+i*2))),{sx:f*1.2,sy:1.2,shadow:false});
+  if(l2.hub){drawLakeOak();drawTownStars()}
   g.strokeStyle="#c9a23a";g.lineWidth=3;for(let x=290;x<=500;x+=14){g.beginPath();g.moveTo(x,G);g.lineTo(x,G-30);g.stroke()}g.beginPath();g.moveTo(290,G-24);g.lineTo(500,G-24);g.moveTo(290,G-10);g.lineTo(500,G-10);g.stroke();
   beginTreeShake(700);tree(700,G,1.15,"#58b56a",!treeHarvested["lake:700"]);g.restore();
   LAKE_COINS.forEach(([x,y],i)=>{if(!l2.lakeCoins[i])drawCoin(x,y+Math.sin(time*4+i)*2,8)});
@@ -3131,13 +3140,14 @@ function jabBoss(hx){const b=l3.boss;if(!b||b.ph==="intro"||b.ph==="dead")return
   return false}
 function damageBoss(n,x,y){const b=l3.boss;b.hp=Math.max(0,b.hp-n);b.hurtT=.5;shake=.4;burst(x,y,20,[INK,"#5b2a6e","#fff","#b98ad8"]);if(b.hp<=0)defeatBoss()}
 function defeatBoss(){for(const f of l3.foes)if(f.fromInk&&f.alive){f.alive=false;burst(f.x,DY-16,10,[INK,"#5b2a6e","#fff"])}const b=l3.boss;b.ph="dead";b.tent=null;b.blobs=[];l3.bossDone=true;flash=.6;gainXP("The Blot",800,DY-140);
-  start([
+  starCeremony("red",()=>start([
     ["Narrator","The Blot lets out a long, gurgly wail and slumps against the railing, all the fight gone out of it."],
     ["The Blot","…bloop."],
     ["Reel","Aww. It sounds kind of sad now."],
     ["Dab","Ink monsters are always grumpy. It's the pressure."],
-    ["Nib","And STAY in the sea!"]
-  ],()=>{l3.boss=null;0});
+    ["Nib","And STAY in the sea!"],
+    ["Dab","And look what it left us. A Red Star! There's a red-rimmed podium waiting for it somewhere back home."]
+  ],()=>{l3.boss=null;0}));
 }
 function updateBoss(dt,oldFeet){
   const b=l3.boss;if(!b||b.ph==="intro"||b.ph==="dead")return;
@@ -3192,9 +3202,7 @@ function lightLamp(){
   start([["Reel","It's humming… it's WORKING!"]],()=>{l3.lit=true;l3.placed=null;flash=1;burst(LAMP_X,DY-110,40,["#e5463f","#5fb35a","#3b8fd6","#fff","#ffb36b"]);
     start([["Dab","Look at the coast! It's like a sunset that decided to stay."],
       ["Sarah","It looks like a painting again. A finished one."],
-      ["Reel","Hey, what's that on the lamp shelf?"],
-      ["Sarah","An old fishing license. The name line's blank… and there's a little picture of a dock on it."],
-      ["Dab","Sign it! You fixed the lighthouse. And I bet that dock is somewhere back home."]],()=>{addItem("Fishing License");sayToast("Got the Fishing License!");
+      ["Reel","And the Red Star's glowing along with it. Time to take it home."]],()=>{
       start(BEAM_HOME,()=>{flash=1;setTimeout(()=>{complete=true;showEndScreen=true;endT=0},900)})})});
 }
 
@@ -3844,6 +3852,7 @@ function applySave(d){
   devNotice=null;pottery=null;
   if(d.scene==="kiln")kilnEnter(l5.room,d.x,{loading:true,feet:d.feet});else goScene(d.scene,d.x,d.feet-s.h);
   camY=scene==="clay"?clamp(s.y-(G-s.h),-640,240):scene==="festival"?clamp(s.y-150,FLOOR2.y-250,0):scene==="lighthouse"?clamp(s.y-300,DY-420,0):0;if(scene==="clay")l4.safe={x:s.x,y:s.y};
+  migrateStars();
   sayToast("Welcome back! You're at your last Save Block.");
 }
 function newGameFromTitle(){titleMenu=null}
@@ -4052,10 +4061,13 @@ function hubInteract(){
     for(let i=2;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
     return null;
   }
+  if(l2.hub&&scene==="festival"&&nearPodium())return podiumInteract();
   if(!onFloor())return null;const T=(l,f)=>[l,f,true];
   if(center()>1030&&near(1050,26))return["Ride the elevator up",()=>{goScene("festival",1050,FLOOR2.y-s.h);camY=clamp(s.y-150,FLOOR2.y-250,0)}];
   if(near(l2.maple,30))return T("Talk to Mrs. Maple",hubMaple);
-  if(near(MUG_STAND_X,40)&&!(l2.town&&l2.town.mug)&&has("Handmade Mug"))return["Put your mug on the stand",placeMug];
+  if(l2.hub){const pi=podiumInteract();if(pi)return pi;
+   if(l2.chimDug&&s.ground&&s.y+s.h>G-6&&near(CHIM_DIG_X,36))return["Climb down the hole",()=>{burst(CHIM_DIG_X,G-10,12,DIG_FX);goScene("festival",CHIMNEY.x+CHIMNEY.w/2);camY=clamp(s.y-150,FLOOR2.y-250,0)}];
+   if(l2.chimDug&&inChimney()&&s.ground&&s.y+s.h>G-6)return["Climb back out the hole",()=>{goScene("festival",CHIM_DIG_X);camY=clamp(s.y-150,FLOOR2.y-250,0)}]}
   if(l5.done&&near(POTTER_X,40))return T("Talk to the Potter",townPotter);
   if(near(QUILL_X,30))return T("Talk to Quill",quill);
   {const d=shopDoorAt("pet")||shopDoorAt("odds");if(d)return d}
@@ -4192,15 +4204,15 @@ function drawHubUnder(){}
 function objectiveHub(){
   if(l2.hubStep===0)return"Take Gus's elevator down. It's at the far left end of the second floor.";
   if(!l2.clayErrand)return"Talk to Mrs. Maple.";
-  if(has("Fishing License")&&!(l2.town&&l2.town.license))return"Your Fishing License has a little picture on it. Where have you seen that dock?";
-  if(has("Handmade Mug")&&!(l2.town&&l2.town.mug))return"Your mug has a little picture stamped on the bottom. Where have you seen that stand?";
+  if(has("Red Star"))return"Your Red Star needs its podium. Look for a red-rimmed slot somewhere high near the lake. Reel's gold rings might help.";
+  if(has("Orange Star"))return"Your Orange Star needs its podium, high on the old chimney in the plaza. Is there red clay nearby for Scoop?";
   if(l2.orangeDone)return"Two doors done. The yellow door opens in a later chapter. Explore town until then!";
   return"Ride Gus's elevator up to the walkway and go through the orange door. Pick up Inka's clay order while you're there.";
 }
 function beatsHub(){return[["Come home from Level 1",true],["Get Mrs. Maple's clay errand",!!l2.clayErrand],["See the Great Sketchbook (optional)",l2.hubStep>=3],["Bring Waffles some dog food (optional)",!!l2.wafflesFed],["Visit the Lost & Found (optional)",!!l2.sketchGot]]}
 // play the real return-home scene after Chapter 1 (Gus + Mrs. Maple), for testing
 function cheatHomeL1(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l2.hub=false;l2.hubStep=null;l2.clayErrand=false;titleMenu=null;returnHome()}
-function cheatHub(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;returnHome();dlg.on=false;chapterCard=null}
+function cheatHub(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l3.bossDone=true;returnHome();dlg.on=false;chapterCard=null;migrateStars()}
 
 // ===========================================================================
 // CHAPTER 2-1 — The Road to the Clay Store (level 4)
@@ -4297,7 +4309,9 @@ Object.assign(INFO,{
   "Clay Carp":["A Clay Carp, the exact color of a flowerpot. It's been in this canal so long it matches. Mr. Tally pays 12 coins.","Admire"],
   "Rainbow Trout":["A RAINBOW TROUT. Rare! Every color at once, which Dab finds very inspiring. Mr. Tally pays 25 coins.","Admire"]
 });
-KEY_ITEMS.push("Clay Order","Fishing License");
+KEY_ITEMS.push("Clay Order","Fishing License","Red Star","Orange Star");
+INFO["Red Star"]=["The Red Star, won from The Blot. Its podium is somewhere high near the lake, rimmed in red.",null];
+INFO["Orange Star"]=["The Orange Star, won from the Kiln Burrower. Its podium is somewhere in the plaza, rimmed in orange.",null];
 FISH.canal=[["Canal Minnow",55],["Reed Pike",26],["Clay Carp",15],["Rainbow Trout",4]];
 FISH_NAMES.push(...FISH.canal.map(f=>f[0]));
 Object.assign(SELL,{"Canal Minnow":3,"Reed Pike":7,"Clay Carp":12,"Rainbow Trout":25});
@@ -5135,7 +5149,8 @@ Object.assign(INFO,{
 CREATURES.find(c=>c.name==="Prickles").tip+=" Moving kiln patrols take three Nib jabs and spit low fireballs after an orange-mouth warning. Jump the fire, or block it with a cart.";
 CREATURES.push({name:"Kiln Burrower",xp:12,where:"Under the Master Kiln (Chapter 2-3)",tip:"Dig a pit with Scoop where it is tunneling. When it gets stuck, strike the yellow tail. Later, dig out the clay pillars and the peg up the chimney to drop the roof slab on it.",draw:()=>{g.save();g.scale(.52,.52);drawWormHead(0,-25,1,0,8);g.restore()}});
 function hasShovel(){return hasScoop}
-function scoopPower(){if(scene==="kiln")kilnShovel();else if(scene==="under"&&near(2920,85))digTownFossil()}
+function scoopPower(){if(scene==="kiln")kilnShovel();else if(scene==="under"&&near(2920,85))digTownFossil();
+ else if(scene==="festival"&&l2.hub&&!l2.chimDug&&s.ground&&s.y+s.h>G-6&&near(CHIM_DIG_X,50)){setScoopDig(0,1);l2.chimDug=true;burst(CHIM_DIG_X,G-10,26,DIG_FX);shake=.15}}
 function drawScoopBody(){
  g.strokeStyle=INK;g.lineWidth=2.5;cut(()=>rr(5,1,18,14,5),"#82b6a2",{edge:0,shadow:false});g.fillStyle="#4a665b";rr(9,5,10,5,2);g.fill();cut(()=>rr(11,14,6,30,2),"#be8a57",{edge:0,shadow:false});cut(()=>{g.beginPath();g.moveTo(2,39);g.lineTo(26,39);g.lineTo(26,55);g.quadraticCurveTo(14,76,2,55);g.closePath()},"#a9bfc3",{edge:0,shadow:false});g.fillStyle="#fff";circle(9,48,4);g.fill();circle(19,48,4);g.fill();g.fillStyle=INK;circle(10,49,1.7);g.fill();circle(20,49,1.7);g.fill();g.beginPath();g.arc(14,54,4,0,Math.PI);g.stroke();
 }
@@ -5527,7 +5542,7 @@ function drawMasterKiln(){const x=MASTER_X,open=l5.flags.masterOpen;g.save();g.t
 function recoverKilnDoor(){start([["Sarah","Here goes. Carefully…"],["Dab","It's working! Look at the color. That's our door, all right."]],()=>{l5.done=true;l4.doorGone=false;removeItem("Folded Door");burst(550,G-80,40,["#4a9a85","#f4c84f","#fff"])})}
 function returnFromKiln(){
  if(!l5.done)return;level=2;l2.hub=true;l2.hubStep=Math.max(3,l2.hubStep||0);complete=false;showEndScreen=false;kr={};keys.clear();goScene("festival",DOOR2_X,FLOOR2.y-s.h);checkpointScene="festival";checkpoint=700-s.w/2;checkpointY=null;checkpointShop=null;camY=clamp(s.y-150,FLOOR2.y-250,0);
- if(!l2.orangeDone){l2.orangeDone=true;start([["Dab","Orange, done! Two colors down."],["Nib","Four to go. The yellow door's still locked, though."],["Sarah","Then let's enjoy town for a bit. And maybe find a good spot for my mug."]])}
+ if(!l2.orangeDone){l2.orangeDone=true;start([["Dab","Orange, done! Two colors down."],["Nib","Four to go. The yellow door's still locked, though."],["Sarah","Then let's find where the Orange Star goes. Somewhere only Scoop can get to, I bet."]])}
 }
 function objectiveL5(){
  if(l5.done||(l5.bossDone&&!kr.worm))return"Take the door home. The Pottery Degree is for the Potter in town.";
@@ -5584,9 +5599,9 @@ function shovelWorm(){const w=kr.worm;if(strikeWormTail())return true;
  if(s.ground&&s.y+s.h>G-4){const x=clamp(center()+s.face*40,240,2080);if(w.pits.length<3&&!w.pits.some(p=>Math.abs(p.x-x)<80)&&!w.pillars.some(p=>Math.abs(p.x-x)<40&&p.hp>0)){w.pits.push({x,t:0});setScoopDig(0,1);burst(x,G-10,16,DIG_FX)}else{setScoopDig(0,1);burst(x,G-6,5,DIG_FX)}return true}
  return false}
 function defeatWorm(){const w=kr.worm;l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;kr.wormGone={x:w.x,t:0};kr.fireballs=[];burst(w.x,G-60,60,["#35b8b2","#e9b98c","#fff","#f4c84f"]);
- start([["Dab","It's coughing something up!"],["Sarah","Our door! All folded up, but it's our door!"],["Dab","And… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Scoop","Look at the glaze lines. They're running in color again."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],
+ starCeremony("orange",()=>start([["Dab","The Orange Star! And it's coughing up more!"],["Sarah","Our door! All folded up, but it's our door!"],["Dab","And… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Scoop","Look at the glaze lines. They're running in color again."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],
   ()=>{if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");sayToast("Got the Pottery Degree!");
-   kr.doorT=-.5;kr.pan={t:0,from:camera,to:clamp(WORM_HOME_X-W/2,0,KROOMS.worm.w-W),door:1};keys.clear()})}
+   kr.doorT=-.5;kr.pan={t:0,from:camera,to:clamp(WORM_HOME_X-W/2,0,KROOMS.worm.w-W),door:1};keys.clear()}))}
 // Drawing helpers keep the draft in the same paper-and-cardstock visual language.
 function kt(t,x,y,size=16,col=INK,align="left",max){g.fillStyle=col;g.font="bold "+size+"px "+FONT;g.textAlign=align;if(max)g.fillText(t,x,y,max);else g.fillText(t,x,y);g.textAlign="left"}
 function kbutton(t,x,y,w,h,col="#fffdf6",ink=INK){cut(()=>rr(x,y,w,h,10),col,{edge:3,shadow:false});kt(t,x+w/2,y+h/2+6,16,ink,"center",w-16)}
@@ -5964,7 +5979,7 @@ const CHEATS={
   l3:()=>cheat3(),
   hub:()=>cheatHub(),
   homeL1:()=>cheatHomeL1(),
-  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");if(!has("Dog Food")&&!l2.wafflesFed)addItem("Dog Food");returnFromKiln();sayToast("Cheat: back in town after Level 2, with Scoop, the mug, the Pottery Degree and Dog Food.")},
+  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");if(!has("Dog Food")&&!l2.wafflesFed)addItem("Dog Food");l3.bossDone=true;migrateStars();returnFromKiln();sayToast("Cheat: back in town after Level 2, with Scoop, the mug, the Pottery Degree and Dog Food.")},
   shop:()=>{cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=3;enterShop("odds");s.x=COUNTER.x-20-s.w;addItem("Bait",3);addItem("Catfish");addItem("Golden Koi");addItem("Sea Bass",2);addItem("Seashell",2);coins+=10;sayToast("Cheat: hub, by the general store, with fish + bait.")},
   clearsave:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}sayToast("Saved game cleared.")},
   c21:()=>cheat4(),
@@ -6004,39 +6019,110 @@ document.querySelectorAll("[data-cheat]").forEach(b=>b.addEventListener("click",
 // Main loop
 // ---------------------------------------------------------------------------
 let last=0;
-// ---- things Sarah brings home and places in town, decorated in the colors she picks ----
-const LICENSE_X=1030,MUG_STAND_X=520;
-const TOWN_COLORS={license:[["Coral pink","#f46b8a"],["Sunset orange","#ff9b54"],["Sea teal","#2fb3a7"]],mug:[["Terracotta","#c8643c"],["Sky blue","#5aa9e6"],["Lavender","#a98ad8"]]};
-function placeTownThing(key,item,ask,after){
-  start([["Dab",ask,TOWN_COLORS[key].map(c=>c[0]),k=>{l2.town=l2.town||{};l2.town[key]={col:TOWN_COLORS[key][k][1]};removeItem(item);flash=.35;
-    burst(key==="license"?LICENSE_X:MUG_STAND_X,G-80,30,[TOWN_COLORS[key][k][1],"#fff","#f4c84f"]);start(after)}]])}
-function placeLicense(){placeTownThing("license","Fishing License","It fits the frame! And the dock could use some flags. What color?",[["Dab","Flags on the dock! Now it really looks like a fishing spot."],["Sarah","Officially a fisher. With paperwork."]])}
-function placeMug(){placeTownThing("mug","Handmade Mug","Your mug, on display! What color should the awning be?",[["Dab","Now everyone walking by gets to see it."],["Nib","Made by Sarah. It says so right on the sign. Nice."]])}
-function drawTownObjects(){
-  const T=l2.town||{};
-  if(scene==="lake"&&l2.hub){const x=LICENSE_X,c=T.license&&T.license.col;
-    if(c){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(DOCK.x+10,G-70);g.quadraticCurveTo(DOCK.x+DOCK.w/2,G-40,DOCK.x+DOCK.w-10,G-70);g.stroke();
-      for(let k=0;k<9;k++){const t=(k+.5)/9,fx=DOCK.x+10+(DOCK.w-20)*t,fy=G-70+Math.sin(t*Math.PI)*28;cut(()=>{g.beginPath();g.moveTo(fx-9,fy);g.lineTo(fx+9,fy);g.lineTo(fx,fy+16);g.closePath()},k%2?c:"#fffdf6",{edge:3,shadow:false})}
-      for(const [lx,ly] of[[1000,G+40],[1380,G+60],[1180,G+80]]){cut(()=>{g.beginPath();for(let i=0;i<5;i++){const a=i/5*Math.PI*2-time*.2;g.ellipse(lx+Math.cos(a)*5,ly-6+Math.sin(a)*3,4,3,a,0,7)}},c,{edge:2,shadow:false});g.fillStyle="#f4c84f";circle(lx,ly-6,2.5);g.fill()}}
-    cut(()=>rr(x-4,G-96,8,90,2),"#a8714a");cut(()=>rr(x-30,G-130,60,44,5),c?"#fff3d6":"#e6e1d8",{edge:5});
-    if(c){g.save();g.translate(x,G-108);drawIcon("Fishing License",0,0,.85);g.restore()}else{g.save();g.strokeStyle="rgba(90,84,96,.6)";g.setLineDash([4,3]);g.lineWidth=1.5;g.strokeRect(x-18,G-120,36,24);g.restore()}}
-  if(scene==="festival"&&l2.hub){const x=MUG_STAND_X,c=T.mug&&T.mug.col,aw=c||"#bdb6aa";
-    const wd=c?"#a8714a":"#a49d92";for(const px of[x-46,x+40])cut(()=>rr(px,G-150,7,92,3.5),wd,{edge:3});
-    cut(()=>{g.beginPath();g.moveTo(x-46,G);g.lineTo(x-48,G-50);g.quadraticCurveTo(x-50,G-58,x-40,G-58);g.lineTo(x+40,G-58);g.quadraticCurveTo(x+50,G-58,x+48,G-50);g.lineTo(x+46,G);g.closePath()},c?"#fff3d6":"#e6e1d8",{edge:6});
-    cut(()=>rr(x-56,G-64,112,10,5),wd,{edge:4,shadow:false});
-    const awp=()=>{g.beginPath();g.moveTo(x-64,G-140);g.quadraticCurveTo(x-56,G-162,x-42,G-170);g.quadraticCurveTo(x,G-182,x+42,G-170);g.quadraticCurveTo(x+56,G-162,x+64,G-140);g.closePath()};
-    cut(awp,aw,{edge:5});g.save();awp();g.clip();g.fillStyle="rgba(255,255,255,.55)";for(let k=-66;k<70;k+=24)g.fillRect(x+k,G-186,12,50);g.restore();
-    for(let k=0;k<6;k++){cut(()=>{g.beginPath();g.arc(x-50+k*20,G-140,10,0,Math.PI)},aw,{edge:3,shadow:false})}
-    if(c){drawIcon("Handmade Mug",x,G-84,.8);g.fillStyle=INK;g.font="bold 11px "+FONT;g.textAlign="center";g.fillText("MADE BY SARAH",x,G-28);g.textAlign="left"}
-    else{g.save();g.strokeStyle="rgba(90,84,96,.6)";g.setLineDash([4,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(x-12,G-100);g.lineTo(x-10,G-70);g.lineTo(x+10,G-70);g.lineTo(x+12,G-100);g.closePath();g.moveTo(x+12,G-94);g.quadraticCurveTo(x+24,G-88,x+11,G-76);g.stroke();g.restore()}}
-}
-function townPlacedCount(){return Object.keys(l2.town||{}).length}
+// ---- Rainbow Stars: each full level's boss gives a star; Sarah carries it to its podium in town ----
+// Every podium uses one shared drawing (drawPodium) with a star-shaped slot rimmed in its own color.
+// Each podium sits somewhere only that level's new tool can reach. Placing a star lights its stripe of the rainbow over the plaza.
+const STAR_INFO=[["red","Red Star",0],["orange","Orange Star",1]];
+const STAR_COLORS={red:[["Coral pink","#f46b8a"],["Sunset orange","#ff9b54"],["Sea teal","#2fb3a7"]],orange:[["Terracotta","#c8643c"],["Sky blue","#5aa9e6"],["Lavender","#a98ad8"]]};
+// red: the old oak by the lake, reached with Reel's gold rings. orange: the hollow kiln chimney in the plaza, reached by digging in with Scoop and wall-jumping up.
+const STAR_PODIUMS=[{id:"red",scene:"lake",x:205,y:G-280,ci:0},{id:"orange",scene:"festival",x:520,y:G-300,ci:1}];
+const LAKE_OAK={x:215,branch:{x:130,y:G-280,w:180,h:12}},COOP_RIDGE={x:372,y:G-132,w:46,h:10};
+// Gold rings for Reel. Standing in [a,b] on feet level, Q pulls Sarah up to the ring and over to its landing spot. Far from the dock, so Q never means "fish" here.
+const TOWN_RINGS=[{scene:"lake",a:520,b:670,feet:G,rx:470,ry:G-212,landX:395,landY:G-132},{scene:"lake",a:340,b:440,feet:G-132,rx:290,ry:G-334,landX:250,landY:G-280}];
+const CHIMNEY={x:470,w:100,top:G-300,wall:22},CHIM_DIG_X=410;
+const chimWalls=()=>[{x:CHIMNEY.x,y:CHIMNEY.top,w:CHIMNEY.wall,h:G-CHIMNEY.top,wall:1},{x:CHIMNEY.x+CHIMNEY.w-CHIMNEY.wall,y:CHIMNEY.top,w:CHIMNEY.wall,h:G-CHIMNEY.top,wall:1}];
+const chimCap=()=>({x:CHIMNEY.x-8,y:CHIMNEY.top,w:CHIMNEY.w+16,h:10});
+const inChimney=()=>scene==="festival"&&center()>CHIMNEY.x+CHIMNEY.wall-4&&center()<CHIMNEY.x+CHIMNEY.w-CHIMNEY.wall+4&&s.y+s.h>CHIMNEY.top+4;
+function starPlaced(id){return !!(l2.stars&&l2.stars[id])}
+function starPath(r,ri=r*.48){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?ri:r;g.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}g.closePath()}
+// The paper star: soft points, a white stitched inner line, two little eyes. Original art for this game.
+function drawPaperStar(x,y,r,col,opt={}){g.save();g.translate(x,y);if(opt.rot)g.rotate(opt.rot);if(opt.sx)g.scale(opt.sx,1);
+ if(opt.glow){g.save();g.globalAlpha=.35*opt.glow;g.fillStyle=col;for(const k of[1.9,1.5]){g.beginPath();g.arc(0,0,r*k,0,7);g.fill()}g.restore()}
+ g.lineJoin="round";cut(()=>starPath(r),col,{edge:4});g.save();g.setLineDash([4,4]);g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=1.6;starPath(r*.72);g.stroke();g.restore();
+ g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.ellipse(-r*.28,-r*.3,r*.16,r*.09,-.6,0,7);g.fill();
+ if(!opt.noFace){g.fillStyle=INK;for(const ex of[-.17,.17]){g.beginPath();g.ellipse(ex*r,r*.02,r*.06,r*.1,0,0,7);g.fill()}}g.restore()}
+// One podium design everywhere: cream stone column, a top plate, and a star-shaped slot rimmed in its color.
+function drawPodium(pd){const x=pd.x,y=pd.y,col=RAINBOW[pd.ci],placed=starPlaced(pd.id);
+ cut(()=>rr(x-26,y-10,52,10,4),"#d8cfc0",{edge:4});cut(()=>rr(x-18,y-44,36,36,4),"#ece4d6",{edge:4});cut(()=>rr(x-24,y-52,48,10,4),"#d8cfc0",{edge:4});
+ g.save();g.translate(x,y-26);g.strokeStyle=col;g.lineWidth=3.5;starPath(11);g.stroke();g.fillStyle=placed?col:"rgba(43,37,64,.28)";starPath(8);g.fill();g.restore();
+ if(placed){const bob=Math.sin(time*2)*3;drawPaperStar(x,y-78+bob,20,l2.stars[pd.id].col||col,{glow:.6+Math.sin(time*3)*.2,rot:Math.sin(time*1.5)*.08})}}
+function nearPodium(){for(const pd of STAR_PODIUMS)if(pd.scene===scene&&Math.abs(center()-pd.x)<46&&s.ground&&Math.abs(s.y+s.h-pd.y)<6)return pd;return null}
+function podiumInteract(){const pd=nearPodium();if(!pd)return null;const [id,item]=STAR_INFO.find(i=>i[0]===pd.id);
+ if(starPlaced(id))return["Look at the "+item,()=>start([["Dab","Our "+item+". That stripe of the rainbow is ours now."]])];
+ if(has(item))return["Place the "+item,()=>placeStar(pd)];
+ return["Look at the podium",()=>sayToast("A star-shaped slot, rimmed in "+(["red","orange","yellow","green","blue","purple"][pd.ci])+".")]}
+function placeStar(pd){const [id,item]=STAR_INFO.find(i=>i[0]===pd.id);
+ start([["Dab","It fits! Which color should this corner of town get?",STAR_COLORS[id].map(c=>c[0]),k=>{l2.stars=l2.stars||{};l2.stars[id]={col:STAR_COLORS[id][k][1],t:time};removeItem(item);flash=.45;shake=.2;
+   burst(pd.x,pd.y-80,40,[RAINBOW[pd.ci],STAR_COLORS[id][k][1],"#fff","#f4c84f"]);
+   start(id==="red"?[["Dab","Look up at the plaza later. There's a red stripe in the sky now!"],["Reel","Best view in town. Worth every ring."]]:[["Dab","Orange stripe, lit! Two colors in the rainbow."],["Scoop","Dug in, climbed up. Teamwork."]])}]])}
+// Town rings (Reel): a quick pull up to the ring, then over to the landing spot.
+let townZip=null;
+function townRingTarget(){for(const r of TOWN_RINGS)if(r.scene===scene&&center()>=r.a&&center()<=r.b&&s.ground&&Math.abs(s.y+s.h-r.feet)<6)return r;return null}
+function tryTownRing(){if(townZip)return true;const r=townRingTarget();if(!r)return false;townZip={r,t:0,x0:s.x,y0:s.y};s.vy=0;s.face=Math.sign(r.rx-center())||s.face;burst(r.rx,r.ry,8,["#fff","#f4c84f"]);return true}
+function updateTownZip(dt){const z=townZip;z.t+=dt;const r=z.r,e=u=>u*u*(3-2*u),hx=r.rx-s.w/2,hy=r.ry+6;
+ if(z.t<.35){const k=e(z.t/.35);s.x=z.x0+(hx-z.x0)*k;s.y=z.y0+(hy-z.y0)*k}
+ else{const k=e(Math.min(1,(z.t-.35)/.35)),lx=r.landX-s.w/2,ly=r.landY-s.h,arc=Math.sin(k*Math.PI)*-40;s.x=hx+(lx-hx)*k;s.y=hy+(ly-hy)*k+arc;
+  if(z.t>=.7){townZip=null;s.x=lx;s.y=ly;s.vy=0;s.ground=true}}
+ s.vy=0;camera=clamp(s.x-350,worldMin(),Math.max(worldMin(),worldW()-W));keys.clear()}
+function drawGoldRing(x,y,r=13){g.lineWidth=7;g.strokeStyle=INK;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.lineWidth=4.5;g.strokeStyle="#f4c84f";g.stroke();g.lineWidth=1.5;g.strokeStyle="#fff6c8";g.beginPath();g.arc(x,y,r-1,-2.4,-1.2);g.stroke()}
+function drawLakeOak(){const x=LAKE_OAK.x,b=LAKE_OAK.branch;
+ // a tall old oak: the branch it holds out is a real ledge, so it is drawn crisp
+ cut(()=>{g.beginPath();g.moveTo(x-26,G);g.quadraticCurveTo(x-14,G-160,x-18,G-300);g.lineTo(x+16,G-300);g.quadraticCurveTo(x+14,G-160,x+28,G);g.closePath()},"#8d5a36",{edge:5});
+ for(const [cx,cy,rr2] of[[x-55,G-318,42],[x+60,G-322,40],[x+2,G-340,50]])cut(()=>{g.beginPath();g.arc(cx,cy,rr2,0,7)},"#5fb35a",{edge:5});
+ cut(()=>rr(b.x,b.y,b.w,b.h,6),"#a8714a",{edge:4});g.fillStyle="rgba(255,255,255,.25)";g.fillRect(b.x+8,b.y+2,b.w-16,2);
+ // rope from the oak's bough to the apple tree's crown, with the first ring
+ g.strokeStyle="#8d6a46";g.lineWidth=3;g.beginPath();g.moveTo(b.x+b.w,G-300);g.quadraticCurveTo(500,G-200,690,G-160);g.stroke();
+ g.lineWidth=2;g.beginPath();g.moveTo(470,G-238);g.lineTo(470,G-225);g.stroke();drawGoldRing(470,G-212);
+ g.beginPath();g.moveTo(290,G-372);g.lineTo(290,G-347);g.stroke();cut(()=>rr(250,G-380,70,10,5),"#8d5a36",{edge:3,shadow:false});drawGoldRing(290,G-334);
+ // a flat ridge cap on the coop roof to land on
+ cut(()=>rr(COOP_RIDGE.x,COOP_RIDGE.y,COOP_RIDGE.w,COOP_RIDGE.h,4),"#a8714a",{edge:3})}
+function drawChimney(){const c=CHIMNEY,dug=l2.chimDug;
+ // the old kiln chimney: gray stone (not red, so it never reads as clay), hollow inside, open to the sky
+ cut(()=>rr(c.x+c.wall,c.top,c.w-2*c.wall,G-c.top,2),"#5d5866",{edge:0,shadow:false});g.save();rr(c.x+c.wall,c.top,c.w-2*c.wall,G-c.top,2);g.clip();bricks(c.x+c.wall,c.top,c.w-2*c.wall,G-c.top,"#6d6876");g.restore();
+ for(const w of chimWalls()){cut(()=>rr(w.x,w.y,w.w,w.h,4),"#8f8a99",{edge:4});g.save();rr(w.x,w.y,w.w,w.h,4);g.clip();bricks(w.x,w.y,w.w,w.h,"#a9a4b3");g.restore()}
+ const cp=chimCap();cut(()=>rr(cp.x,cp.y,cp.w,cp.h,4),"#d9cbb8",{edge:4});
+ if(!dug){cut(()=>{g.beginPath();g.ellipse(CHIM_DIG_X,G-2,44,16,0,Math.PI,0);g.closePath()},RED_CLAY,{edge:4});redClayFlecks(CHIM_DIG_X-40,G-16,80,14,CHIM_DIG_X)}
+ else{drawDigHole(CHIM_DIG_X);drawDigHole(c.x+c.w/2)}}
+function drawTownStars(){
+ for(const pd of STAR_PODIUMS)if(pd.scene===scene&&l2.hub)drawPodium(pd);
+ const red=l2.stars?.red?.col,orange=l2.stars?.orange?.col;
+ if(scene==="lake"&&red){g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(DOCK.x+10,G-70);g.quadraticCurveTo(DOCK.x+DOCK.w/2,G-40,DOCK.x+DOCK.w-10,G-70);g.stroke();
+  for(let k=0;k<9;k++){const t=(k+.5)/9,fx=DOCK.x+10+(DOCK.w-20)*t,fy=G-70+Math.sin(t*Math.PI)*28;cut(()=>{g.beginPath();g.moveTo(fx-9,fy);g.lineTo(fx+9,fy);g.lineTo(fx,fy+16);g.closePath()},k%2?red:"#fffdf6",{edge:3,shadow:false})}}
+ if(scene==="festival"&&orange){const a=[230,CHIMNEY.top+40],b=[CHIMNEY.x,CHIMNEY.top+20];g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(...a);g.quadraticCurveTo((a[0]+b[0])/2,G-180,...b);g.stroke();
+  for(let k=0;k<7;k++){const u=(k+.5)/7,fx=a[0]+(b[0]-a[0])*u,fy=a[1]+(b[1]-a[1])*u+Math.sin(u*Math.PI)*(G-180-(a[1]+b[1])/2)*.9;cut(()=>{g.beginPath();g.moveTo(fx-8,fy);g.lineTo(fx+8,fy);g.lineTo(fx,fy+15);g.closePath()},k%2?orange:"#fffdf6",{edge:3,shadow:false})}}}
+// The rainbow over the plaza: a stripe lights only once its star sits on its podium.
+function drawPlazaRainbow(){if(!l2.hub)return;const cx=640,cy=G-40;
+ for(let i=0;i<6;i++){const r=372-i*13,id=["red","orange","yellow","green","blue","purple"][i],on=starPlaced(id);g.save();g.lineCap="round";
+  if(on){const age=time-(l2.stars[id].t??-9),k=Math.min(1,Math.max(0,age/1.2));g.globalAlpha=.9;g.strokeStyle=RAINBOW[i];g.lineWidth=12;g.beginPath();g.arc(cx,cy,r,Math.PI+.12,Math.PI+.12+(Math.PI-.24)*(age<0?1:k));g.stroke()}
+  else{g.globalAlpha=.32;g.strokeStyle="#fff";g.lineWidth=2;g.setLineDash([6,9]);g.beginPath();g.arc(cx,cy,r,Math.PI+.12,-.12);g.stroke()}
+  g.restore()}}
+// Star ceremony: the boss's star drops from the sky, Sarah holds it up, then the story carries on.
+let starCe=null;
+function starCeremony(id,after){const [,item,ci]=STAR_INFO.find(i=>i[0]===id);keys.clear();dlg.on=false;starCe={id,item,col:RAINBOW[ci],t:0,after,given:false}}
+function updateStarCe(dt){const c=starCe;c.t+=dt;if(c.t>1.05&&!c.given){c.given=true;addItem(c.item);flash=.5;shake=.25;burst(center(),s.y-34,36,[c.col,"#fff","#f4c84f"]);sayToast("Got the "+c.item+"!")}
+ if(c.t>3.1){starCe=null;keys.clear();c.after&&c.after()}}
+function drawStarCe(){const c=starCe,sx=center()-camera,sy=s.y-camY-(scene==="kiln"?0:0),u=Math.min(1,c.t/1.05),e=1-(1-u)**3,ty=sy-62,y=-60+(ty-(-60))*e,spin=c.t<1.05?Math.cos(c.t*14):1;
+ g.save();g.fillStyle=`rgba(20,16,36,${Math.min(.45,c.t*.6)})`;g.fillRect(0,0,W,H);
+ if(c.t>1.05){const k=Math.min(1,(c.t-1.05)/.4);g.save();g.translate(sx,ty);g.rotate(time*.6);g.globalAlpha=.5*k;g.fillStyle="#fff6c8";for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(-4,-40);g.lineTo(-9,-(40+70*k));g.lineTo(9,-(40+70*k));g.lineTo(4,-40);g.closePath();g.fill()}g.restore();
+  // Sarah's arm reaching up to hold the star
+  g.strokeStyle=INK;g.lineWidth=7;g.lineCap="round";g.beginPath();g.moveTo(sx+10,sy+30);g.lineTo(sx+6,ty+26);g.stroke();g.strokeStyle="#f2c7a5";g.lineWidth=4;g.stroke();
+  for(let i=0;i<6;i++){const a=time*2+i*1.05,rr2=52+Math.sin(time*5+i)*6;g.fillStyle=i%2?"#fff":c.col;g.beginPath();g.arc(sx+Math.cos(a)*rr2,ty+Math.sin(a)*rr2,3,0,7);g.fill()}}
+ drawPaperStar(sx,c.t>1.05?ty:y,c.t>1.05?30+Math.sin(c.t*6)*1.5:30,c.col,{sx:Math.max(.15,Math.abs(spin)),glow:c.t>1.05?1:.4,noFace:c.t<1.05&&Math.abs(spin)<.5});
+ g.restore()}
+function migrateStars(){
+ // older saves: the fishing license and the mug used to be placed in town; now each beaten boss means a star to carry home
+ l2.stars=l2.stars||{};
+ if(l3.bossDone&&!starPlaced("red")&&!has("Red Star"))addItem("Red Star");
+ if(l5.bossDone&&!starPlaced("orange")&&!has("Orange Star"))addItem("Orange Star");
+ if(l2.town&&l2.town.mug&&!has("Handmade Mug"))addItem("Handmade Mug");
+ delete l2.town}
+function townPlacedCount(){return Object.keys(l2.stars||{}).length}
 function worldFadeAmount(){
   if(scene==="festival"&&level===2&&!l2.hub&&l2.finale)return l2.drain*.92;
   return 0}
 function drawWorldFade(){const a=worldFadeAmount();
   if(a>.01){g.save();g.globalCompositeOperation="saturation";g.globalAlpha=Math.min(1,a);g.fillStyle="#808080";g.fillRect(-40,-40,W+80,H+80);g.restore()}
-  if(level===2&&typeof drawTownObjects==="function"){g.save();g.translate(-camera,-camY);drawTownObjects();g.restore()}}
+  0}
 function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
   g.save();if(shake>0)g.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*10*shake);
   if(scene==="kiln")drawKiln();else if(scene==="bedroom")drawBedroom();else if(scene==="resident")drawResident();else if(scene==="festival")drawFestival();else if(scene==="orchard")drawOrchard();else if(scene==="lake")drawLake();else if(scene==="under")drawUnder();else if(scene==="shop")drawShop();else if(scene==="beach")drawBeach();else if(scene==="lighthouse")drawLighthouse();else if(scene==="clay")drawClay();else if(scene==="nook")drawNook();else if(scene==="barn")drawBarnInside();else if(scene==="speakeasy")drawSpeakeasy();else drawOutside();
@@ -6045,7 +6131,7 @@ function frame(t){const dt=Math.min((t-(last||t))/1000,.033);last=t;update(dt);
   g.restore();
   g.save();g.fillStyle=grain;g.fillRect(0,0,W,H);g.restore();
   if(flash>0){g.fillStyle=`rgba(255,255,255,${Math.min(.95,flash)})`;g.fillRect(0,0,W,H)}
-  if(!titleMenu){drawHud();if(scene==="kiln")drawKilnHud();if(chapterCard)drawChapterCard();if(invOpen)drawInventory();drawDialogue();if(trade)drawTrade();if(pwBox)drawPwBox()}if(mini)drawMini();if(book)drawBook();if(lvlUp)drawLevelUp();if(deadT>0)drawCrumple();if(showEndScreen)drawEndScreen();if(titleMenu)drawTitleMenu();if(devNotice)drawDevNotice();if(pottery)drawPottery();
+  if(!titleMenu){drawHud();if(scene==="kiln")drawKilnHud();if(chapterCard)drawChapterCard();if(invOpen)drawInventory();drawDialogue();if(trade)drawTrade();if(pwBox)drawPwBox()}if(mini)drawMini();if(book)drawBook();if(lvlUp)drawLevelUp();if(starCe&&!dlg.on&&!lvlUp)drawStarCe();if(deadT>0)drawCrumple();if(showEndScreen)drawEndScreen();if(titleMenu)drawTitleMenu();if(devNotice)drawDevNotice();if(pottery)drawPottery();
   requestAnimationFrame(frame)}
 
 start([
