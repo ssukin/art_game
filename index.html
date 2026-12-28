@@ -203,7 +203,7 @@ const CREATURES=[
   {name:"Smudge",xp:1,where:"Everywhere the sky tears open — and from The Blot's ink drops",tip:"Jump on its head to flatten it, or jab it with Nib. Touching it from the side costs 1 health.",draw:()=>sprite(0,0,46,36,drawSmudgeBody,{shadow:false})},
   {name:"Sidecrab",xp:1,where:"Scuttling along the Watercolor Coast",tip:"Stomp it only when its claws are DOWN. Claws up = pinch! Nib's jab always works.",draw:()=>sprite(0,0,54,40,()=>drawCrabBody(false),{shadow:false})},
   {name:"Gull",xp:2,where:"Circling over the beach",tip:"Swoops down to snatch a coin. Jab or stomp it while it's low to get your coin back.",draw:()=>sprite(0,-10,56,40,()=>drawGullBody(0),{shadow:false})},
-  {name:"Hermit Smudge",xp:2,where:"Hiding in shells on the coast and in the lighthouse",tip:"Too hard to stomp! Flip it onto its back with Nib (Q), then stomp it or jab it again.",draw:()=>sprite(0,0,50,40,()=>drawHermitBody(false),{shadow:false})},
+  {name:"Hermit Smudge",xp:2,where:"Hiding in shells on the coast and in the lighthouse",tip:"Jumping on it just bounces you off. Only Nib can beat it: one jab flips it over, a second jab finishes it.",draw:()=>sprite(0,0,50,40,()=>drawHermitBody(false),{shadow:false})},
   {name:"The Blot",xp:10,where:"Climbs the lighthouse from the sea",tip:"Jab its tentacles when they slam down (a slam hurts 2!), dodge ink drops, stomp its head when it rises up.",draw:()=>{g.save();g.scale(.32,.32);blotHead(0,-40,1,true);g.restore()}},
   {name:"Prickles",xp:1,where:"In front of the judging stage",tip:"Way too tall to jump over, and all spikes — never stomp him! Stand close with Nib and jab twice.",draw:()=>sprite(0,0,72,170,drawSpikeBody,{sx:.42,sy:.42,shadow:false})}
 ];
@@ -3080,7 +3080,7 @@ function updateFoes3(dt,oldFeet){
       const stomp=s.vy>0&&oldFeet<=top+14;
       if(stomp){
         if(f.type==="crab"&&clawsUp(f)){hurt3(f.x,"PINCH! (-1 health)")}
-        else if(f.type==="hermit"&&!(f.flip>0)){s.vy=-430;burst(f.x,top,6,["#fff","#c9d6d4"]);if(!l3.tinkTip){l3.tinkTip=true}}
+        else if(f.type==="hermit"){s.vy=-430;burst(f.x,top,6,["#fff","#c9d6d4"]);if(!l3.tinkTip){l3.tinkTip=true}}
         else{killFoe(f);s.vy=f.ride!=null?-320:-430}
       }else if(!(f.type==="hermit"&&f.flip>0))hurt3(f.x,f.type==="crab"?"Pinched by a Sidecrab! (-1 health)":"Ouch! (-1 health)");
     }

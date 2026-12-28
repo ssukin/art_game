@@ -434,7 +434,7 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 | Prickles | Festival stage | 2 Nib jabs; can't be stomped | 1 |
 | Sidecrab | Level 1 | Stomp only when its claws are down | 1 |
 | Gull | Coast, canal | Swoops to steal a coin; hit it low to get the coin back | 2 |
-| Hermit Smudge | Level 1 | Nib flips it, then stomp | 2 |
+| Hermit Smudge | Level 1 | Nib only: jab flips it, jab again beats it. Stomping bounces Sarah off with no damage to either (Sarah, 2026-12-28) | 2 |
 | The Blot | Level 1 boss | Jab the tentacles, stomp the head | 10 |
 | Clay Creature | 2-1 | Stomp or jab; no flip needed | 2 |
 | Teacup | 2-1, 2-2, 2-3 | 2 hits (crack, then break); the gang's teacups take 5. No glaze drips on the creatures themselves (Sarah, 2026-12-28: it looked gross) | 1 |
@@ -640,7 +640,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has fed Waffles.
 |---|---|---|---|
 | Stomp | Level 0 road, Smudges | Every level | Nib jab (Prickles can't be stomped); hanging pots |
 | Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem and dock, 2-1 fork sign and staircase | The lighthouse windows (yellow, red, blue, bottom to top) set the lamp order |
-| Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Stomp (flip, then stomp) |
+| Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Hermit Smudges ignore stomps (Nib only) |
 | Reel: swing ring (pendulum, let go with momentum) | Level 1 hoops | Mid-air pit hoop; **2-2 gallery: two rings per crossing** | Pull rings in the same run; torn floors below |
 | Reel: pull across | Level 1 far rock | 2-1 canal banks | Ferry ride |
 | Reel: pull a mover | Level 1 drawbridge | 2-1 ferry, 2-2 cart (and popping the prize wheel), track switch, glaze chain | Cart forks; gulls on the ferry |

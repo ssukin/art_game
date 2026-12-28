@@ -196,7 +196,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 - A wrong order just pops the gems back out.
 - Beating The Blot drops the **Red Star** from the sky. Light the lamp, then step into the beam to ride home.
 
-**Creatures:** Sidecrabs (stomp only when their claws are down), Gulls (steal a coin, so hit them while they're low to get it back), Hermit Smudges (flip with Nib, then stomp).
+**Creatures:** Sidecrabs (stomp only when their claws are down), Gulls (steal a coin, so hit them while they're low to get it back), Hermit Smudges (jumping on them just bounces you off; jab with Nib to flip, jab again to beat).
 
 **Replay:** the red door can be replayed with the coast already restored.
 
@@ -427,7 +427,7 @@ Key Items can't be sold, and **Sell all fish** sells every fish at once.
 | Prickles | Festival | Nib only (2 jabs) | 1 |
 | Sidecrab | Coast | Stomp when its claws are down | 1 |
 | Gull | Coast, canal | Hit it while it's low | 2 |
-| Hermit Smudge | Lighthouse | Flip with Nib, then stomp | 2 |
+| Hermit Smudge | Lighthouse | Nib only: jab to flip, jab again (stomps just bounce) | 2 |
 | The Blot | Lighthouse top | Jab tentacles, stomp head | 10 |
 | Clay Creature | 2-1 | Stomp or jab | 2 |
 | Teacup | 2-1, 2-2, 2-3 | Two hits | 1 |
