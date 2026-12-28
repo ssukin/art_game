@@ -778,7 +778,6 @@ function iconArt(n){
   if(n==="Apple"){g.fillStyle="#e5463f";g.beginPath();g.moveTo(0,-12);g.bezierCurveTo(-24,-23,-23,19,-5,21);g.quadraticCurveTo(0,18,5,21);g.bezierCurveTo(23,19,24,-23,0,-12);g.fill();g.stroke();g.strokeStyle="#8a6a4d";g.lineWidth=4;g.beginPath();g.moveTo(0,-10);g.lineTo(3,-23);g.stroke();g.fillStyle="#5fb35a";g.beginPath();g.ellipse(10,-20,8,4,-.4,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();return}
   if(n==="Branch"){g.strokeStyle=INK;g.lineWidth=8;g.lineCap="round";g.beginPath();g.moveTo(-18,18);g.lineTo(15,-15);g.moveTo(0,0);g.lineTo(-4,-17);g.stroke();g.strokeStyle="#b9825a";g.lineWidth=5;g.stroke();g.lineCap="butt";return}
   if(FISH_ART[n]){fishArt(FISH_ART[n]);return}
-  if(n==="Clay Order"){g.fillStyle="#b9734a";rr(-18,-12,36,28,4);g.fill();g.stroke();g.strokeStyle="#fff3d6";g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(0,16);g.moveTo(-18,2);g.lineTo(18,2);g.stroke();g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(-5,-16,6,4,-.4,0,7);g.moveTo(11,-16);g.ellipse(5,-16,6,4,.4,0,7);g.stroke();return}
   if(n==="Pufferfish"){g.fillStyle="#f2d16b";circle(0,0,14);g.fill();g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;g.beginPath();g.moveTo(Math.cos(a)*14,Math.sin(a)*14);g.lineTo(Math.cos(a)*19,Math.sin(a)*19);g.stroke()}g.fillStyle="#fff";circle(6,-4,4);g.fill();g.stroke();g.fillStyle=INK;circle(7,-4,1.6);g.fill();g.fillStyle="#e09a3a";g.beginPath();g.moveTo(-14,0);g.lineTo(-22,-7);g.lineTo(-22,7);g.closePath();g.fill();g.stroke();return}
   if(n==="Swordfish"){g.fillStyle="#5b8fd6";g.beginPath();g.moveTo(10,0);g.quadraticCurveTo(0,-11,-14,-2);g.lineTo(-22,-12);g.lineTo(-19,0);g.lineTo(-22,12);g.lineTo(-14,2);g.quadraticCurveTo(0,11,10,0);g.closePath();g.fill();g.stroke();g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.moveTo(10,-1);g.lineTo(26,-3);g.stroke();g.fillStyle="#3b6fb0";g.beginPath();g.moveTo(-4,-7);g.lineTo(2,-18);g.lineTo(4,-6);g.closePath();g.fill();g.stroke();g.fillStyle="#fff";circle(5,-2,2.5);g.fill();g.fillStyle=INK;circle(5.5,-2,1.1);g.fill();return}
   if(n==="Bait"){cut(()=>rr(-15,-8,30,18,5),"#c98a5a",{edge:3,shadow:false});g.fillStyle="#8a5a3a";g.fillRect(-15,-8,30,5);g.strokeStyle="#e5577b";g.lineWidth=3;g.beginPath();g.moveTo(-6,-8);g.quadraticCurveTo(-2,-18,4,-12);g.quadraticCurveTo(8,-6,12,-16);g.stroke();g.fillStyle="#fff";g.font="bold 8px "+FONT;g.textAlign="center";g.fillText("BAIT",0,7);g.textAlign="left";return}
@@ -1864,7 +1863,6 @@ function pickSorry(i){
 function endChase(){l2.chase=2;l2.chaseDone=true;l2.brieX=1385;l2.brieFace=-1}
 function lou(){start([["Lou",hasNib?"So THAT was the shiny thing. A pencil! I'll update my notes. With a pencil. Not that one.":"There's something shiny up in the sky above the art-supply stand… but I can't catch a good glimpse. My binoculars are decorative."]].concat(hasNib||!hasDab?[]:[["Dab","Shiny things are my specialty! Well. Finding them is. Get me near that stand and press Q!"]]))}
 function inka(){
-  if(l2.hub&&has("Clay Order")){removeItem("Clay Order");coins+=15;l2.clayDelivered=true;burst(2470,G-90,16,["#b9734a","#f4c84f","#fff"]);start([["Inka","My clay! You're a lifesaver. Here, for your trouble."],["Inka","I'll make something colorful with it. Something VERY colorful. Take that, fading."]],()=>sayToast("Got 15 coins!"));return}
   const hi=l2.talk.inka?"Back for more? Balloons are 5 coins. Brushes are free to look at. Glitter is forever.":"Art supplies! Brushes, paints, glitter — and balloons, 5 coins each! Hold one and your next jump goes twice as high.";l2.talk.inka=1;
   start([["Inka",hasNib&&l2.talk.inkaNib!==1?(l2.talk.inkaNib=1,"Is that pencil talking? Don't tell the other pencils. They'll unionize. Anyway — "+hi):hi,["Buy a balloon","Just browsing"],i=>{
     if(i===1){start([["Inka","Browse away! Don't touch the glitter. It touches back."]]);return}
@@ -4039,14 +4037,14 @@ function returnHome(){
     ["Sarah","We made it! The coast is colorful again, and we're… home."],
     ["Mrs. Maple","Sarah! You're back! And you smell like the seaside."],
     ["Mrs. Maple","Is that a Red Star? Oh, my. That belongs on a podium somewhere around town."],
-    ["Mrs. Maple","Set it in place and it'll light the red of a rainbow over the town square. Come tell me when it's shining!"]
+    ["Mrs. Maple","Set it in place and it'll light the red of a rainbow over the town square. If I were a star, I'd want a view. Maybe up in the tall old oak by the lake?"]
   ],()=>{chapterCard={t:0,title:"Level 0",sub:"Back in Town"}});
 }
 function hubInteract(){
   if(onF2()){
     if(near(1050,40))return["Ride the elevator down",()=>{l2.hubStep=Math.max(l2.hubStep,1);goScene("festival",1050,G-s.h);camY=0}];
     if(near(DOOR_X,44))return["Go back to the Watercolor Coast",()=>startLevel3(true)];
-    if(near(DOOR2_X,44))return l2.clayErrand?["Go through the orange door",startLevel4]:["Try the orange door",()=>start([["Dab",starPlaced("red")?"Mrs. Maple was waving at us downstairs. Let's say hi before we go!":"Let's find a spot for the Red Star first. Mrs. Maple said there's a podium somewhere in town."]])];
+    if(near(DOOR2_X,44))return(l2.clayErrand||starPlaced("red"))?["Go through the orange door",startLevel4]:["Try the orange door",()=>start([["Dab","Let's find a spot for the Red Star first. Mrs. Maple said there's a podium somewhere in town."]])];
     for(let i=2;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
     return null;
   }
@@ -4079,11 +4077,9 @@ function drawPotterStall(){if(!(scene==="festival"&&l2.hub&&l5.done))return;cons
   npc("Potter",x-30);
 }
 function hubMaple(){
-  if(!l2.clayErrand&&!starPlaced("red")){start([["Mrs. Maple",has("Red Star")?"That star belongs on a podium somewhere around town, dear. Then the red of the rainbow will light up over the square.":"No rush, dear. Enjoy town first!"]]);return}
-  if(!l2.clayErrand){l2.clayErrand=true;start([["Mrs. Maple","Look at that red stripe over the square! One color back, five to go."],
-    ["Mrs. Maple","The orange door is next, dear. And a small favor while you're over there: Inka ran out of clay, and her order is waiting at the Clay Store on the other side. Already paid for."],
-    ["Sarah","Orange door, clay pickup. Got it!"]]);return}
-  const l=["The orange door is up on the walkway, dear.","No rush, dear. Inka can wait a little. Clay doesn't go anywhere.","Every door you finish brings another page back, dear."];start([["Mrs. Maple",l[(l2.mapleTalk=(l2.mapleTalk||0)+1)%3]]]);
+  if(!starPlaced("red")&&has("Red Star")){start([["Mrs. Maple","That star belongs on a podium, dear. Have you looked up in the tall old oak by the lake? That new fishing pole of yours might get you up there."]]);return}
+  if(!l2.mapleStripe&&starPlaced("red")){l2.mapleStripe=true;start([["Mrs. Maple","Look at that red stripe over the square! One color back, five to go. The orange door is next, dear."]]);return}
+  const l=["The orange door is up on the walkway, dear.","Every color you bring home makes the square a little brighter.","Every door you finish brings another page back, dear."];start([["Mrs. Maple",l[(l2.mapleTalk=(l2.mapleTalk||0)+1)%3]]]);
 }
 function quill(){
   if(l2.hubStep<2){start([["Quill","Shhh. …Sorry. Habit. The library's closed for the festival, but I'm guarding something important. Come back later."]]);return}
@@ -4187,13 +4183,12 @@ function drawHubFestival(){
 function drawHubUnder(){}
 function objectiveHub(){
   if(l2.hubStep===0)return"Take Gus's elevator down. It's at the far left end of the second floor.";
-  if(!l2.clayErrand&&starPlaced("red"))return"Tell Mrs. Maple the red stripe is shining.";
   if(has("Red Star"))return"Your Red Star needs its podium. Look for a red-rimmed slot somewhere high near the lake. Reel's gold rings might help.";
   if(has("Orange Star"))return"Your Orange Star needs its podium, high on the old chimney in the plaza. Is there red clay nearby for Scoop?";
   if(l2.orangeDone)return"Two doors done. The yellow door opens in a later chapter. Explore town until then!";
-  return"Ride Gus's elevator up to the walkway and go through the orange door. Pick up Inka's clay order while you're there.";
+  return"Ride Gus's elevator up to the walkway and go through the orange door.";
 }
-function beatsHub(){return[["Come home from Level 1",true],["Place the Red Star",starPlaced("red")],["Get Mrs. Maple's clay errand",!!l2.clayErrand],["See the Great Sketchbook (optional)",l2.hubStep>=3],["Bring Waffles some dog food (optional)",!!l2.wafflesFed],["Visit the Lost & Found (optional)",!!l2.sketchGot]]}
+function beatsHub(){return[["Come home from Level 1",true],["Place the Red Star",starPlaced("red")],["See the Great Sketchbook (optional)",l2.hubStep>=3],["Bring Waffles some dog food (optional)",!!l2.wafflesFed],["Visit the Lost & Found (optional)",!!l2.sketchGot]]}
 // play the real return-home scene after Chapter 1 (Gus + Mrs. Maple), for testing
 function cheatHomeL1(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l3.bossDone=true;migrateStars();l2.hub=false;l2.hubStep=null;l2.clayErrand=false;titleMenu=null;returnHome()}
 function cheatHub(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l3.bossDone=true;returnHome();dlg.on=false;chapterCard=null;migrateStars()}
@@ -4286,13 +4281,13 @@ CREATURES.push({name:"Clay Creature",xp:2,where:"Wandering the pottery village (
 CREATURES.push({name:"Teacup Monster",xp:1,where:"Hopping around the pottery village (Level 2-1)",tip:"Two hits: the first cracks it, the second breaks it. Stomp it or jab it with Nib.",draw:()=>sprite(0,0,52,42,()=>drawCupBody(0),{shadow:false})},
   {name:"Teapot Monster",xp:2,where:"Stomping around the pottery village (Level 2-1)",tip:"Two hits: the first cracks it, the second breaks it. The big one near the Clay Store takes five!",draw:()=>sprite(0,0,68,56,()=>drawPotBody(0),{shadow:false})});
 Object.assign(INFO,{
-  "Clay Order":["Mrs. Maple's order from the Clay Store: a heavy, neatly wrapped parcel of fresh clay for Inka's art store. Already paid for.",null],
+  
   "Canal Minnow":["A skinny little Canal Minnow from the pottery village canal. Mr. Tally pays 3 coins.","Admire"],
   "Reed Pike":["A long, pointy Reed Pike that hides in the canal reeds. Mr. Tally pays 7 coins.","Admire"],
   "Clay Carp":["A Clay Carp, the exact color of a flowerpot. It's been in this canal so long it matches. Mr. Tally pays 12 coins.","Admire"],
   "Rainbow Trout":["A RAINBOW TROUT. Rare! Every color at once, which Dab finds very inspiring. Mr. Tally pays 25 coins.","Admire"]
 });
-KEY_ITEMS.push("Clay Order","Red Star","Orange Star");
+KEY_ITEMS.push("Red Star","Orange Star");
 INFO["Red Star"]=["The Red Star, won from The Blot. Its podium is somewhere high near the lake, rimmed in red.",null];
 INFO["Orange Star"]=["The Orange Star, won from the Kiln Burrower. Its podium is somewhere in the plaza, rimmed in orange.",null];
 FISH.canal=[["Canal Minnow",55],["Reed Pike",26],["Clay Carp",15],["Rainbow Trout",4]];
@@ -4309,8 +4304,8 @@ function startLevel4(){
   if(!first)return;
   start([
     ["Narrator","Sarah steps through the second door. Inky dark, the smell of fresh paint… and then, for once, she lands on her feet."],
-    ["Sarah","A whole village made of pottery! Okay. One clay order, coming right up."],
-    ["Dab","The Clay Store has to be around here somewhere."],
+    ["Sarah","A whole village made of pottery! And everything in it gone gray."],
+    ["Dab","There's a Clay Store down the road. If anyone knows what happened, it's the potter."],
     ["Reel","Is that a canal? I'm not saying we should fish. I'm just saying it's a canal."]
   ],()=>{chapterCard={t:0,title:"Chapter 2-1",sub:"The Road to the Clay Store"}});
 }
@@ -4538,7 +4533,7 @@ function gangReturns(){
   l4.gang="talk2";l4.balls=[];s.face=1;
   start([
     ["Narrator","A rattle of china, coming back up the hill. The teapot gang is back, and they look even crankier."],
-    ["Big Teapot","We asked the villager. She's been at her drying rack all day! You FIBBED!",["…Okay. That was me. I'm sorry.","She must be fibbing!","Can we do this later? I have a delivery!"],k=>{
+    ["Big Teapot","We asked the villager. She's been at her drying rack all day! You FIBBED!",["…Okay. That was me. I'm sorry.","She must be fibbing!","Can we do this later? I have somewhere to be!"],k=>{
       const go=()=>{l4.gang="fight2";l4.gangFoes=mkGang()};
       start([[ "Big Teapot",["Too late for sorry!","The villager doesn't fib. YOU fib.","Later? LATER?! We've waited all afternoon!"][k]],["Big Teapot","Teacups, GET HER!"]],go)}]]);
 }
@@ -4695,18 +4690,17 @@ function clayKeeper(){
   const OPTS=[["What is the clay for?",[["Shopkeeper","Inka's art store goes through clay like nobody's business. Pots, bowls, little clay frogs. The frogs are very popular."]]],
     ["Why are all your glazes gray?",[["Shopkeeper","You noticed! Every color I mix comes out gray today. Started this morning, the same time the kilns went gray."],["Sarah","Only gray?"],["Shopkeeper","Only gray. Not a single other color."]]],
     ["Do you make all of this yourself?",[["Shopkeeper","Every pot on these shelves. My hands haven't been clean since I was six."]]]];
-  const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"Buy clay or a pot for myself","Collect the prepaid order","I'll come back later"];
-    start([["Shopkeeper",first?"Ah, the town order! Already paid for. Anything you want to know while you're here?":"Anything else?",ch,k=>{if(k===left.length){claySupplies(()=>menu(false));return}if(k===left.length+1){wrap();return}if(k>left.length)return;asked.add(left[k][0]);start(left[k][1],()=>menu(false))}]])};
+  const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"Buy clay or a pot for myself","Ask what turned everything gray","I'll come back later"];
+    start([["Shopkeeper",first?"Ask me anything. I've got nothing but time and gray glaze.":"Anything else?",ch,k=>{if(k===left.length){claySupplies(()=>menu(false));return}if(k===left.length+1){wrap();return}if(k>left.length)return;asked.add(left[k][0]);start(left[k][1],()=>menu(false))}]])};
   const wrap=()=>start([
-    ["Shopkeeper","Give me one moment while I wrap it up."],
-    ["Narrator","The shopkeeper bustles around the back, stacking bricks of fresh clay into a sturdy parcel."],
-    ["Dab","That's it? No boss? No tentacles? Just… shopping?"],
-    ["Nib","I'm a little disappointed. And a little relieved."],
-    ["Shopkeeper","Here you go! One clay order, wrapped and ready. Careful, it's heavy."]
-  ],()=>{l4.order=true;addItem("Clay Order");sayToast("Got the Clay Order! (It's in Key Items.)")});
+    ["Shopkeeper","The kilns past the end of the road. They all went gray this morning, every one at once."],
+    ["Shopkeeper","Something big has been burrowing under them. The whole road shakes when it passes."],
+    ["Dab","That's it? No boss? No tentacles? Just… a rumor?"],
+    ["Nib","I'm a little disappointed. And a little relieved."]
+  ],()=>{l4.order=true});
   start([
     ["Shopkeeper","Welcome to the Clay Store! Mind the dust. Clay is ninety percent dust and ten percent opinions."],
-    ["Sarah","Hi! I'm picking up an order for Mrs. Maple. For Inka's art store, back in town."]
+    ["Sarah","Hi! We just came through the door up the road. Why is everything here so gray?"]
   ],()=>menu(true));
 }
 function montyTakesDoor(){
@@ -4721,11 +4715,11 @@ function fishCatchCanal(){l4.fishN++;const n=rollFish("canal",fish.bait);l4.last
 // ---- objective + hints ----
 function objectiveL4(){
   if(l4.done)return"Follow the Burrower under the kilns. The tunnel is at the far right, past the Clay Store.";
-  if(scene==="shop")return l4.order?"The order is in your pockets. Shop, save, or use the EXIT door whenever you're ready.":"Pick up Mrs. Maple's clay order from the Shopkeeper. You can shop or save before leaving.";
+  if(scene==="shop")return l4.order?"Shop, save, or use the EXIT door whenever you're ready.":"Ask the Shopkeeper what turned everything gray. You can shop or save before leaving.";
   if(scene==="nook")return l4.nchest?"Crawl back out (far left) to the delivery road.":l4.nookStairs?"Climb the doodle staircase to the chest.":l4.potPic?"Set the pots on the low table to match the picture. Space swaps a pot.":"Use Dab (Q) to look around the nook.";
   if(l4.gang==="fight"||l4.gang==="fight2")return"Break up the teapot gang!";
   if(l4.order)return"See who's down by the door.";
-  return"Pick up Mrs. Maple's clay order at the Clay Store.";
+  return"Find the Clay Store down the road.";
 }
 function beatsL4(){return[["Restore the faded sign",l4.sign],["Find the chest behind the landing (secret)",l4.lchest],["Make it down the delivery road",l4.crossed],["Find the hidden pottery nook (secret)",l4.nchest],["Ride the ferry across the canal",l4.ferried],["Restore the faded staircase",l4.stairs],["Deal with the teapot gang",l4.gang==="won"||l4.gang==="won2"],["Pick up the clay order",l4.order],["See who was at the door",l4.done]]}
 
@@ -5044,7 +5038,6 @@ function drawClayShopDecor(){
   bgProp(()=>{for(const [x,n] of[[240,3],[320,2]])drawStack(x,G,n,.9)});
   groundShadow(CLAY_SAVE_X,G+2,20);sprite(CLAY_SAVE_X,G-10+Math.sin(time*2)*3,50,50,drawSaveBody);
   bgProp(()=>{roundTable(520,G,56,100,"#a8714a");vase(500,G-58,1,"#2fb3a7",.7);vase(540,G-58,2,"#c8643c",.62)},.85);
-  if(!l4.order){cut(()=>rr(COUNTER.x+120,G-86,70,30,4),"#c98a5a",{edge:4});g.strokeStyle="#fff3d6";g.lineWidth=3;g.beginPath();g.moveTo(COUNTER.x+155,G-86);g.lineTo(COUNTER.x+155,G-56);g.stroke()}
 }
 
 // ---- level 4 cheats ----
@@ -6095,7 +6088,7 @@ function drawStarCe(){const c=starCe,sx=center()-camera,sy=s.y-camY-(scene==="ki
  g.restore()}
 function migrateStars(){
  // older saves: the fishing license and the mug used to be placed in town; now each beaten boss means a star to carry home
- l2.stars=l2.stars||{};for(const n of["Fishing License","Pottery Degree"])removeItem(n);
+ l2.stars=l2.stars||{};for(const n of["Fishing License","Pottery Degree","Clay Order"])removeItem(n);
  if(l3.lit&&!starPlaced("red")&&!has("Red Star"))addItem("Red Star");
  if(l5.bossDone&&!starPlaced("orange")&&!has("Orange Star"))addItem("Orange Star");
  if(l2.town&&l2.town.mug&&!has("Handmade Mug"))addItem("Handmade Mug");
