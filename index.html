@@ -3612,7 +3612,7 @@ function tally(){
 function openTrade(mode){dlg.on=false;dlg.after=null;invOpen=false;keys.clear();trade={mode,sel:0,qty:1,message:""};updateAction()}
 // every seller uses the same pop-up shop window; only Mr. Tally also buys things from you
 const VENDORS={
-  clay:{title:"Clay Store",label:"FOR YOUR OWN POCKETS",back:"‹ Back to seller",stock:()=>CLAY_STOCK},
+  clay:{title:"Clay Store",label:"FOR YOUR OWN POCKETS",back:"‹ Back to seller",stock:()=>[...CLAY_STOCK,["Health Potion",12]]},
   villager:{title:"Pottery Village",label:"FOR YOUR OWN POCKETS",back:"‹ Back to villager",stock:()=>CLAY_STOCK},
   pet:{title:"Paws & Claws",label:"POLLY'S STOCK",back:"‹ Back to Polly",stock:()=>[...(!has("Dog Food")&&!l2.wafflesFed?[["Dog Food",4,1,1]]:[]),["Bait",5,3]]},
   inka:{title:"Art Supplies",label:"INKA'S STOCK",back:"‹ Back to Inka",stock:()=>[["Balloon",5]]},
@@ -4673,19 +4673,19 @@ function villager(){const n=l4.villager++;const asked=new Set();
   menu(true);
 }
 // ---- the Clay Store (an interior, using the shop system) ----
-function claySupplies(back){start([["Shopkeeper","For yourself? A Ball of Clay is 5 coins, or a Pot is 10. Pots hold liquid dishes like soup. Each pot can be reused five times before it wears out."]],()=>openClaySupplies(back))}
+function claySupplies(back){start([["Shopkeeper","For yourself? A Ball of Clay is 5 coins, or a Pot is 10. Pots hold liquid dishes like soup. Each pot can be reused five times before it wears out. And a Health Potion is 12, for the road."]],()=>openClaySupplies(back))}
 function afterClayStoreExit(){
   if(!l4.order||l4.done||l4.doorGone||l4.monty>0)return;
   if(l4.gang==="later")gangReturns();
   else if(!["fight","fight2","talk2"].includes(l4.gang))montyTakesDoor();
 }
 function clayKeeper(){
-  if(l4.done||l4.order){start([["Shopkeeper","Would you like some clay or a pot for yourself?",["Buy clay or a pot","Just browsing (leave)"],i=>{if(i===0)claySupplies(()=>clayKeeper())}]]);return}
+  if(l4.done||l4.order){start([["Shopkeeper","Would you like some clay or a pot for yourself?",["Buy something","Just browsing (leave)"],i=>{if(i===0)claySupplies(()=>clayKeeper())}]]);return}
   const asked=new Set();
   const OPTS=[["What is the clay for?",[["Shopkeeper","Inka's art store goes through clay like nobody's business. Pots, bowls, little clay frogs. The frogs are very popular."]]],
     ["Why are all your glazes gray?",[["Shopkeeper","You noticed! Every color I mix comes out gray today. Started this morning, the same time the kilns went gray."],["Sarah","Only gray?"],["Shopkeeper","Only gray. Not a single other color."]]],
     ["Do you make all of this yourself?",[["Shopkeeper","Every pot on these shelves. My hands haven't been clean since I was six."]]]];
-  const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"Buy clay or a pot for myself","Ask what turned everything gray","I'll come back later"];
+  const menu=first=>{const left=OPTS.filter(o=>!asked.has(o[0]));const ch=[...left.map(o=>o[0]),"Buy something for myself","Ask what turned everything gray","I'll come back later"];
     start([["Shopkeeper",first?"Ask me anything. I've got nothing but time and gray glaze.":"Anything else?",ch,k=>{if(k===left.length){claySupplies(()=>menu(false));return}if(k===left.length+1){wrap();return}if(k>left.length)return;asked.add(left[k][0]);start(left[k][1],()=>menu(false))}]])};
   const wrap=()=>start([
     ["Shopkeeper","The kilns past the end of the road. They all went gray this morning, every one at once."],
