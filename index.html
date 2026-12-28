@@ -498,8 +498,7 @@ function gate(){
   start([
     ["Sarah","The key fits! Of course it fits. It's shaped like a flower. Everything today is shaped like a flower."],
     ["Narrator","The gate swings wide. Beyond it, the town hums with music, banners, and the faint smell of wet paint."],
-    ["Dab","Hang on. Where did that lightning come from? Who ripped the sky? Why doesn't anybody ask questions around here?!"],
-    ["Narrator","Excellent questions. Saved, for now, for Part 2."]
+    ["Dab","Hang on. Where did that lightning come from? Who ripped the sky? Why doesn't anybody ask questions around here?!"]
   ],()=>{showEndScreen=true;endT=0});
 }
 function guideFlower(){
@@ -1081,7 +1080,7 @@ function update(dt){
   if(scene==="beach"||scene==="lighthouse"){updateL3(dt,oldFeet);if(dlg.on){updateAction();return}}
   if(scene==="clay"||scene==="nook"){updateClay(dt,oldFeet);if(dlg.on){updateAction();return}}
   updateTreeFoes(dt,oldFeet);
-  for(const l of loot){if(l.got||l.scene!==scene)continue;l.wait=Math.max(0,(l.wait||0)-dt);l.vy+=1450*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;if(l.y>G-14){l.y=G-14;l.vy=-l.vy*.35;if(Math.abs(l.vy)<60)l.vy=0;l.vx*=.85}
+  for(const l of loot){if(l.got||l.scene!==scene)continue;l.wait=Math.max(0,(l.wait||0)-dt);l.vy+=1450*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;{const lo=worldMin()+30,hi=worldW()-30;if(l.x<lo||l.x>hi){l.x=clamp(l.x,lo,hi);l.vx=-l.vx*.4}}if(l.y>G-14){l.y=G-14;l.vy=-l.vy*.35;if(Math.abs(l.vy)<60)l.vy=0;l.vx*=.85}
     if(l.wait<=0&&Math.abs(center()-l.x)<28&&l.y>s.y-10&&l.y<s.y+s.h+10){l.got=true;burst(l.x,l.y,6,["#f4c84f","#fff"]);if(l.type==="coin")coins++;else{addItem(l.name);sayToast(l.name==="Turnip"?"Got a Turnip! Why was it locked up? You're afraid to ask.":"Got "+l.name+"!")}}}
   if(!s.wasGround&&s.ground&&s.squash>.95)s.squash=.9;
   if(s.y>H+40&&scene!=="clay"){if(scene==="festival"&&center()>HOLE.x-30&&center()<HOLE.x+HOLE.w+30){goScene("under",300,-90)}else{s.x=checkpoint;s.y=checkpointY??G-s.h;s.vy=0}}
