@@ -86,7 +86,6 @@ The game is a 2D side-scrolling platformer with a hub town and levels branching 
 | Space | Talk, open, use, go through a door (**one press**); advance dialogue |
 | Q | Use the equipped buddy's power |
 | E | Swap buddy |
-| F | Scoop's dig shortcut |
 | I | Pockets (inventory) |
 | R | Go back to the last checkpoint |
 | Esc | Close any window |
@@ -94,6 +93,8 @@ The game is a 2D side-scrolling platformer with a hub town and levels branching 
 Arrows plus Space pick dialogue choices.
 
 A pink **!** over Sarah means something nearby can be used with Space. The on-screen Activate button does the same thing as Space.
+
+**Touch controls (phones and tablets).** The **📱 Touch controls** button by the title shows on-screen buttons that send the same keys as the keyboard, so every new mechanic works on a phone for free. The buttons: cross pad (arrows), Jump (↑), Space, Q, E (Tab in a shop window), Pockets (I), Back (Esc), R, and ✕ to hide. Each finger is tracked on its own, so two buttons can be held at once. A hidden text box mirrors the speakeasy password box so the phone keyboard can type into it. Sideways, the pad sits over the game and the page fits the screen; upright, it sits under the game. **Rule:** any new key a mechanic needs must also get a touch button.
 
 ### Buddies (one equipped at a time; Q uses it)
 
@@ -536,7 +537,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
    - Half health: it bursts up and roars (screen shakes), then climbs onto a brick roof slab held up by two brick pillars and a chain tied to a red clay peg. It throws fire and rolling clay balls in turn. Dig down into the red clay footing beside each pillar until it tips, then wall-jump up the chimney and dig down through the peg set in the ledge.
    - The slab crashes down and **stuns** it (it can't kill it). Strike head or tail while it's dazed to finish it.
    - If it gets back up, it's angry: two decoy bumps roam the floor (only the real one shows the yellow tail tip) and it throws rolling clay balls.
-6. It coughs up the **Folded Door** and the **Pottery Degree**. The padlocks drop. In the Door Storeroom, unfold the door and go home.
+6. It coughs up the **Folded Door** and the **Pottery Degree**. The padlocks drop. The camera pans to the open floor left of the slab (x 760), where the Folded Door unfolds as the level end: one Space press goes home. There is no door on the right of the arena. The diggable arena floor is plain red clay; the pillars, slab and chimney walls are gray stone, so nothing red there is undiggable. (The old Door Storeroom room is kept only so older saves made there still work.)
 7. Back in town: the Undertown fossil with Scoop on Q (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
 
 ---

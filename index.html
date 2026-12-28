@@ -32,15 +32,77 @@
   .cheats h3{margin:0 0 10px;font-size:18px;color:#7d3028}
   .cheats h4{margin:8px 0;font-size:14px;color:#7a5050}
   .cheats .button{background:#c0392b;font-size:14px;padding:5px 11px;margin:0 6px 6px 0}
+  .touch-toggle{margin:0 0 10px 12px;vertical-align:top;font-size:14px;padding:6px 12px;background:#7a5fc4}
+  .touch-toggle[aria-pressed="true"]{background:#2b2540}
+  #stage{position:relative}
+  #pad{display:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  body.touch #pad{display:block}
+  .pad-group{position:absolute;display:grid;gap:8px;pointer-events:auto}
+  .pb{width:58px;height:58px;border:3px solid #2b2540;border-radius:50%;background:#fffdf6d9;color:#2b2540;font:800 15px/1 "Trebuchet MS",system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 0 #2b2540aa;touch-action:none;padding:0;cursor:pointer}
+  .pb.down{transform:translateY(3px);box-shadow:0 1px 0 #2b2540aa;background:#f4c84f}
+  .pb.big{width:72px;height:72px;font-size:17px;background:#f08a3cdd;color:#fff}
+  .pb.big.down{background:#c96a22}
+  .pb.small{width:auto;min-width:58px;height:34px;border-radius:12px;padding:0 10px;font-size:13px}
+  .pb[hidden]{display:none}
+  #dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}
+  #dpad .pb{border-radius:14px;font-size:22px}
+  #acts{grid-template-columns:repeat(2,auto);align-items:center;justify-items:center}
+  #menuBtns{display:flex;gap:8px;grid-template-columns:none}
+  #touchType{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
+  /* Landscape: the pad sits on top of the game, and the page fits the screen. */
+  @media (orientation:landscape){
+    body.touch{padding:4px}
+    body.touch h1,body.touch .touch-toggle{display:none}
+    body.touch main{width:min(100%,calc((100vh - 16px) * 16 / 9))}
+    body.touch #pad{position:absolute;inset:0;pointer-events:none}
+    body.touch #dpad{left:10px;bottom:10px}
+    body.touch #acts{right:10px;bottom:10px}
+    body.touch #menuBtns{right:10px;top:6px}
+    body.touch .pb{opacity:.82}
+  }
+  /* Portrait: the pad sits under the game like a handheld. */
+  @media (orientation:portrait){
+    body.touch{padding:8px}
+    body.touch h1{font-size:1.1rem;margin-bottom:6px}
+    body.touch #pad{position:relative;height:250px;margin-top:10px}
+    body.touch #dpad{left:4px;bottom:6px}
+    body.touch #acts{right:4px;bottom:6px}
+    body.touch #menuBtns{left:50%;top:0;transform:translateX(-50%)}
+  }
   #message{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 </style>
 </head>
 <body>
 <main>
   <h1>Sarah and the Fading World</h1>
+  <button class="button touch-toggle" id="touchToggle" type="button" aria-pressed="false" title="Show on-screen buttons for phones and tablets">📱 Touch controls</button>
+  <div id="stage">
   <canvas id="game" width="960" height="540" aria-label="Game screen"></canvas>
+  <div id="pad" aria-label="Touch controls">
+    <div class="pad-group" id="menuBtns">
+      <button class="pb small" data-k="i">Pockets</button>
+      <button class="pb small" data-k="Escape">Back</button>
+      <button class="pb small" data-k="r" title="Back to checkpoint">↺ R</button>
+      <button class="pb small" id="touchKb" hidden>⌨ Type</button>
+      <button class="pb small" id="touchHide" title="Hide touch controls">✕</button>
+    </div>
+    <div class="pad-group" id="dpad">
+      <span></span><button class="pb" data-k="ArrowUp" aria-label="Jump / up">▲</button><span></span>
+      <button class="pb" data-k="ArrowLeft" aria-label="Left">◀</button><span></span><button class="pb" data-k="ArrowRight" aria-label="Right">▶</button>
+      <span></span><button class="pb" data-k="ArrowDown" aria-label="Crouch / down">▼</button><span></span>
+    </div>
+    <div class="pad-group" id="acts">
+      <button class="pb" data-k="q" aria-label="Buddy power">Q<br>Buddy</button>
+      <button class="pb" data-k="e" aria-label="Swap buddy">E<br>Swap</button>
+      <button class="pb big" data-k="ArrowUp" aria-label="Jump">Jump</button>
+      <button class="pb big" data-k=" " aria-label="Space: talk / use">Space</button>
+    </div>
+  </div>
+  </div>
+  <input id="touchType" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type the password">
   <div class="controls">
-    <p class="help"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd>/<kbd>↑</kbd> jump or climb · <kbd>S</kbd>/<kbd>↓</kbd> climb down · <kbd>Space</kbd> activate / talk · <kbd>Q</kbd> Buddy power · <kbd>E</kbd> swap buddy · <kbd>F</kbd> shovel (once found) · <kbd>I</kbd> pockets · <kbd>R</kbd> back to checkpoint</p>
+    <p class="help"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd>/<kbd>↑</kbd> jump or climb · <kbd>S</kbd>/<kbd>↓</kbd> climb down · <kbd>Space</kbd> activate / talk · <kbd>Q</kbd> Buddy power · <kbd>E</kbd> swap buddy · <kbd>I</kbd> pockets · <kbd>R</kbd> back to checkpoint</p>
     <button class="button action" id="activate" disabled>Activate</button>
     <button class="button" id="inventory">Pockets</button>
     <button class="button" id="dlSave" title="Download your last Save Block save as a file">Download save</button>
@@ -875,6 +937,39 @@ window.addEventListener("keydown",e=>{
   keys.add(k);
 });
 window.addEventListener("keyup",e=>keys.delete(key(e.key)));window.addEventListener("blur",()=>keys.clear());
+// ---- Touch controls: on-screen buttons that press the same keys as the keyboard ----
+(()=>{
+  const body=document.body,tog=document.querySelector("#touchToggle"),pad=document.querySelector("#pad"),kbBtn=document.querySelector("#touchKb"),typer=document.querySelector("#touchType");
+  const held=new Map(); // pointerId -> key name, so two thumbs can hold two buttons
+  const count=k=>[...held.values()].filter(v=>v===k).length;
+  const send=(type,k)=>window.dispatchEvent(new KeyboardEvent(type,{key:k,bubbles:true,cancelable:true}));
+  // In a shop window, E flips between buying and selling (the keyboard's Tab).
+  const mapKey=k=>k==="e"&&trade?"Tab":k;
+  function openTyping(){if(!pwBox)return;typer.value=pwBox.text;typer.focus({preventScroll:true})}
+  function setTouch(on){body.classList.toggle("touch",on);tog.setAttribute("aria-pressed",on);tog.textContent=on?"📱 Hide touch controls":"📱 Touch controls";if(!on){for(const [id,k] of held){if(count(k)===1)send("keyup",k);held.delete(id)}pad.querySelectorAll(".down").forEach(b=>b.classList.remove("down"))}try{localStorage.setItem("sarah-touch",on?"1":"0")}catch(e){}setTimeout(()=>window.scrollTo(0,document.querySelector("#stage").offsetTop-(on?6:0)),50)}
+  tog.onclick=()=>{tog.blur();setTouch(!body.classList.contains("touch"))};
+  document.querySelector("#touchHide").addEventListener("pointerdown",e=>{e.preventDefault();setTouch(false)});
+  kbBtn.addEventListener("pointerdown",e=>{e.preventDefault();openTyping()});
+  pad.querySelectorAll("[data-k]").forEach(b=>{
+    const down=e=>{e.preventDefault();if(held.has(e.pointerId))return;try{b.setPointerCapture(e.pointerId)}catch(_){}
+      const k=mapKey(b.dataset.k);held.set(e.pointerId,k);b.classList.add("down");const wasPw=!!pwBox;
+      if(count(k)===1)send("keydown",k);
+      if(pwBox&&!wasPw)openTyping()}; // the password box just opened: bring up the phone keyboard
+    const up=e=>{if(!held.has(e.pointerId))return;const k=held.get(e.pointerId);held.delete(e.pointerId);if(!count(k))send("keyup",k);
+      if(!b.hasPointerCapture||![...held.keys()].some(id=>b.hasPointerCapture(id)))b.classList.remove("down")};
+    b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);
+    b.addEventListener("contextmenu",e=>e.preventDefault())});
+  // Typing passwords: the phone keyboard writes into a hidden box that mirrors the game's password box.
+  typer.addEventListener("input",()=>{if(pwBox)pwBox.text=typer.value.slice(0,20);else typer.blur()});
+  typer.addEventListener("keydown",e=>{e.stopPropagation();if(!pwBox){typer.blur();return}
+    if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();pwBox.text=typer.value.slice(0,20);pwKey({key:e.key,repeat:false,preventDefault(){}});typer.blur()}});
+  typer.addEventListener("keyup",e=>e.stopPropagation());
+  typer.addEventListener("blur",()=>{typer.value=""});
+  // started after the whole script has run, so the game state below exists
+  setTimeout(function watch(){kbBtn.hidden=!pwBox;if(!pwBox&&document.activeElement===typer)typer.blur();requestAnimationFrame(watch)});
+  let saved=null;try{saved=localStorage.getItem("sarah-touch")}catch(e){}
+  if(saved==="1")setTouch(true);
+})();
 const buddyBlurb=n=>n==="Scoop"?"Q digs down into red clay.":n==="Dab"?"Q brings hidden things back into view.":n==="Nib"?"Q jabs enemies.":"Stand at a fishing spot and press Space or Q to cast.";
 const worldW=()=>scene==="kiln"?KROOMS[l5.room].w:scene==="clay"?CL_W:scene==="beach"?BEACH_W:scene==="lighthouse"?W:scene==="outside"?WORLD:scene==="festival"?FEST_W:scene==="orchard"?ORCH_W:scene==="lake"?LAKE_W:scene==="under"?UNDER_W:W;
 const onLadder=()=>scene==="resident"&&ladderGiven&&Math.abs(center()-478)<34;

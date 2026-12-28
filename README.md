@@ -61,6 +61,8 @@ Open `index.html` in a desktop browser. The published build lives on GitHub Page
 
 A pink **!** above Sarah means there's something to do. The on-screen Activate button works like Space, and clicking the screen advances dialogue.
 
+**Playing on a phone or tablet.** Tap **📱 Touch controls** next to the title. On-screen buttons appear: a cross pad (◀ ▶ to move, ▲ to jump or climb, ▼ to crouch or climb down), **Jump**, **Space**, **Q Buddy**, **E Swap**, and a top row with **Pockets**, **Back** (Esc), **↺ R** and **✕** to hide them again. You can hold two at once, such as ▶ and Jump. Turned sideways, the buttons sit on top of the game and the game fills the screen; held upright, they sit under the game like a handheld. In a shop window, E flips between buying and selling. When the speakeasy asks for the password, the phone keyboard opens by itself (or tap **⌨ Type**). Tapping the game screen still picks dialogue answers and shop items. The game remembers whether you had touch controls on.
+
 **Your buddies (Q)**
 
 | Buddy | Found | What Q does |
@@ -332,10 +334,10 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 4. **Boss: The Kiln Burrower** (6 hits)
    - The doors padlock shut until it's beaten. The arena floor is red clay, with two slippery glaze puddles.
    - **Phase 1, the pit trap.** It tunnels toward you as a moving bump, then bursts up where you stand (cracks warn you first; run). **Dig a pit** with Scoop in its path (Q on the floor, up to three at a time). When it crosses a pit, it gets **stuck**. Strike its **head or yellow tail** with Scoop (or Nib). Do it three times.
-   - **Half health: it gets angry.** It bursts up and roars, then climbs onto a brick slab held up by **two brick pillars** and a chain tied to a **red clay peg** up on the right. It throws fireballs and rolling clay balls in turn: jump them. Dig down into the **red clay footing** beside each pillar (three digs each) until it tips, then **wall-jump up the chimney** and dig down through the peg in the ledge.
+   - **Half health: it gets angry.** It bursts up and roars, then climbs onto a gray stone slab held up by **two stone pillars** and a chain tied to a **red clay peg** up on the right. It throws fireballs and rolling clay balls in turn: jump them. Dig down into the **red clay footing** beside each pillar (three digs each) until it tips, then **wall-jump up the chimney** and dig down through the peg in the ledge.
    - **The crash.** Down comes the slab and **stuns** it. Strike its head or tail while it's dazed to finish it. If it gets back up first, it sends decoy bumps along the floor (the real one shows its yellow tail tip) and keeps throwing clay balls.
    - It coughs up your **Folded Door** and a **Pottery Degree**. Nib writes SARAH on the name line.
-5. **The Door Storeroom.** Unfold the door, and take it home. Dab and Nib celebrate the orange door (it gets a ✓ LEVEL 2 sign).
+5. **The door home.** The camera pans to the left of the arena, where the Folded Door unfolds on the clay floor. One Space press takes you home, and Dab and Nib celebrate the orange door (it gets a ✓ LEVEL 2 sign).
 
 **Creatures:** Teacups (two hits), moving Prickles (three Nib hits; jump their fireballs), the Kiln Burrower (12 XP).
 
@@ -459,7 +461,7 @@ The cheat panel under the game is locked. Type **Test1** and press Unlock.
 | Level 1 | Every section: beach, tide flats, dock, shipwreck, fishing, hoops, far rock, drawbridge, lighthouse, Green Gem detour, top, boss, plus all gems and the Shell Shield |
 | Chapter 2-1 | Landing, delivery road, canal, upper village, the gang, the Clay Store |
 | Chapters 2-2 and 2-3 | 2-2 start, Scoop, studio, staff track, caves, gallery, the Master Kiln door; 2-3 start (clay mine), the Burrower |
-| **After Level 2** | **Return home after Level 2**: town with Scoop, the mug, the Pottery Degree and Dog Food, ready to test the barn errand and the Potter |
+| **After Level 2** (last in the Level 2 group, after the Burrower) | **Back in town after Level 2**: town with Scoop, the mug, the Pottery Degree and Dog Food, ready to test the barn errand and the Potter |
 | Tools | +20 coins, level up, fill the Journal, clear the save, restart |
 
 `movement_test.html` is the original movement prototype, kept for reference.
@@ -509,3 +511,4 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - No more random clay. The mug fires while you keep going.
 - 2026-12-28 playtest round: digging is Scoop on Q, down into red clay only; only the equipped buddy acts; the Clay Mine has real floors and a rock wall on top; slippery glaze puddles; pendulum swing rings in the gallery; three gallery drop fights with a camera pan to the trampoline; paper tears on floors that give way; padlocks on locked doors and boss rooms; the Burrower can be hit on the head, gets angry at half health, and the slab stuns it; 2-3 no longer leads back into 2-2.
 - The development-draft notice and badge for 2-2 are gone.
+- 2026-12-28 late: phone and tablet touch controls (📱 button by the title); the Burrower coughs up the Folded Door, which unfolds on the arena floor as the way home (no unreachable door on the right); the Burrower arena floor is plain red clay and its pillars, slab and walls are gray stone; the "Back in town after Level 2" cheat moved to the end of the Level 2 cheats.
