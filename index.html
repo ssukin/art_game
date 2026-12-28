@@ -5354,23 +5354,24 @@ function updatePrizeWheel(dt){const w=kr.wheel;
   if(w&&w.v>0){w.ang+=w.v*dt;w.v=Math.max(0,w.v-4.2*dt);if(w.v===0){const n=PW_SLICES.length,a=((-Math.PI/2-w.ang)%(Math.PI*2)+Math.PI*4)%(Math.PI*2),i=Math.floor(a/(Math.PI*2/n))%n,r=PW_SLICES[i][0];
     if(r==="coin"){coins+=2;sayToast("Got 2 coins!")}else if(r==="apple"){addItem("Apple");sayToast("Got an Apple!")}else if(r==="clay"){addItem("Ball of Clay");sayToast("Got a Ball of Clay!")}
     else if(r==="cup")kr.foes.push({kind:"cup",x:PW_X+70,min:PW_X+20,max:PW_X+200,dir:1,hp:2,hpMax:2,alive:true,i:100+w.spins,inv:0,t:0,sc:1,w:44,h:36,base:G,hop:0,flat:0})}}
-  const r=kr.wheelRoll;if(r&&kr.cart){r.t+=dt;r.y=Math.min(G-22,r.y+260*dt);const tx=kr.cart.x+28;r.x+=Math.sign(tx-r.x)*Math.min(Math.abs(tx-r.x),300*dt);r.ang-=6*dt;
-    if(Math.abs(r.x-tx)<2&&r.y>=G-22){kr.wheelRoll=null;l5.flags.cartWheel=true;burst(tx,G-16,20,["#f4c84f","#fff","#8a8794"])}}}
+  const r=kr.wheelRoll;if(r&&kr.cart){r.t+=dt;r.y=Math.min(kr.cart.y-8,r.y+260*dt);const tx=kr.cart.x+28;r.x+=Math.sign(tx-r.x)*Math.min(Math.abs(tx-r.x),300*dt);r.ang-=6*dt;
+    if(Math.abs(r.x-tx)<2&&r.y>=kr.cart.y-8){kr.wheelRoll=null;l5.flags.cartWheel=true;burst(tx,G-16,20,["#f4c84f","#fff","#8a8794"])}}}
 function drawPrizeWheel(){if(l5.room!=="yard")return;npc("Wheel Keeper",PW_X+115);const on=prizeWheelOn()&&!kr.wheelRoll,w=kr.wheel||{ang:0};
   cut(()=>rr(PW_X-60,G-30,120,30,8),"#e5577b",{edge:5});for(const sx of[-40,40])cut(()=>rr(PW_X+sx-5,PW_Y,10,G-30-PW_Y,4),"#a8714a",{edge:3,shadow:false});
   cut(()=>{g.beginPath();g.moveTo(PW_X-8,PW_Y-70);g.lineTo(PW_X+8,PW_Y-70);g.lineTo(PW_X,PW_Y-56);g.closePath()},"#f4c84f",{edge:3,shadow:false});
-  if(on)drawWheelDisc(PW_X,PW_Y,w.ang);else{g.fillStyle="#2b2540";circle(PW_X,PW_Y,5);g.fill()}
-  const r=kr.wheelRoll;if(r)cartWheel(r.x,r.y,10,r.ang)}
-// every cart wheel matches the prize wheel's rim: a thick gray rim with an ink outline, little spokes inside
-function cartWheel(px,py,R,rot){g.save();g.translate(px,py);g.fillStyle="#5d4a5c";g.beginPath();g.arc(0,0,R,0,7);g.fill();g.rotate(rot);g.strokeStyle="#d8d2de";g.lineWidth=1.6;for(let k=0;k<6;k++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(R-2,0);g.stroke()}
-  g.lineWidth=Math.max(3,R*.3);g.strokeStyle="#8a8794";g.beginPath();g.arc(0,0,R,0,7);g.stroke();g.lineWidth=1.6;g.strokeStyle=INK;g.beginPath();g.arc(0,0,R+g.lineWidth*.2+R*.15,0,7);g.stroke();g.fillStyle="#f4c84f";circle(0,0,R*.25);g.fill();g.stroke();g.restore()}
-function drawWheelDisc(x,y,ang,small){const R=small?24:52,n=PW_SLICES.length;g.save();g.translate(x,y);g.rotate(ang);
+  drawWheelDisc(PW_X,PW_Y,w.ang,false,on)
+  const r=kr.wheelRoll;if(r)cartWheel(r.x,r.y,CART_WR,r.ang)}
+// every cart wheel matches the prize wheel's center: gray rim, gold outline, little spokes inside. The center pops off to become the cart's missing wheel
+const WHEEL_GOLD="#c9a23a",CART_WR=14;
+function cartWheel(px,py,R,rot,edge=WHEEL_GOLD){g.save();g.translate(px,py);g.fillStyle="#5d4a5c";g.beginPath();g.arc(0,0,R,0,7);g.fill();g.rotate(rot);g.strokeStyle="#d8d2de";g.lineWidth=1.6;for(let k=0;k<6;k++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(R-2,0);g.stroke()}
+  g.lineWidth=Math.max(3,R*.3);g.strokeStyle="#8a8794";g.beginPath();g.arc(0,0,R,0,7);g.stroke();g.lineWidth=edge===INK?1.6:2.6;g.strokeStyle=edge;g.beginPath();g.arc(0,0,R+1.2+R*.15,0,7);g.stroke();g.lineWidth=1.4;g.strokeStyle=INK;g.fillStyle="#f4c84f";circle(0,0,R*.25);g.fill();g.stroke();g.restore()}
+function drawWheelDisc(x,y,ang,small,hub=true){const R=small?24:52,n=PW_SLICES.length;g.save();g.translate(x,y);g.rotate(ang);
   for(let i=0;i<n;i++){g.fillStyle=PW_SLICES[i][1];g.beginPath();g.moveTo(0,0);g.arc(0,0,R,i*Math.PI*2/n,(i+1)*Math.PI*2/n);g.closePath();g.fill()}
   g.strokeStyle=INK;g.lineWidth=2;for(let i=0;i<n;i++){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(i*Math.PI*2/n)*R,Math.sin(i*Math.PI*2/n)*R);g.stroke()}
   g.lineWidth=small?4:6;g.strokeStyle="#8a8794";g.beginPath();g.arc(0,0,R,0,7);g.stroke();g.lineWidth=2;g.strokeStyle=INK;g.beginPath();g.arc(0,0,R+3,0,7);g.stroke();
   if(!small)for(let i=0;i<n;i++){const a=(i+.5)*Math.PI*2/n,px=Math.cos(a)*R*.62,py=Math.sin(a)*R*.62,t=PW_SLICES[i][0];g.save();g.translate(px,py);g.rotate(-ang);
     if(t==="coin")drawCoin(0,0,7);else if(t==="apple")drawIcon("Apple",0,0,.35);else if(t==="clay"){g.fillStyle="#b9734a";circle(0,0,7);g.fill();g.stroke()}else if(t==="cup"){g.fillStyle="#fffdf6";g.beginPath();g.moveTo(-7,-5);g.lineTo(7,-5);g.lineTo(5,6);g.lineTo(-5,6);g.closePath();g.fill();g.stroke()}else{g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.moveTo(-5,-5);g.lineTo(5,5);g.moveTo(5,-5);g.lineTo(-5,5);g.stroke()}g.restore()}
-  g.restore();if(!small){g.fillStyle="#2b2540";circle(x,y,9);g.fill();drawRing3(x,y)}}
+  g.restore();if(!small){if(hub)cartWheel(x,y,CART_WR,ang);else{g.fillStyle="#2b2540";circle(x,y,CART_WR+2);g.fill();g.strokeStyle=WHEEL_GOLD;g.lineWidth=2;g.beginPath();g.arc(x,y,CART_WR+2,0,7);g.stroke();g.fillStyle="#8a8794";circle(x,y,3);g.fill()}}}
 function kilnPlatforms(){
  const cfg=KROOMS[l5.room],p=(cfg.plats||[]).map(([x,y,w,o],key)=>({x,y,w,...(o||{}),key})).filter(q=>!((q.tip||q.crack)&&kr.tipS&&(kr.tipS[q.key]?.down>0)));
  if(cfg.crawl)p.push({x:cfg.crawl[0]-6,y:G-112,w:cfg.crawl[1]-cfg.crawl[0]+12,rock:true});
@@ -5589,7 +5590,7 @@ function kCart(x,y,tilt=0){g.save();g.translate(x,y);if(tilt)g.rotate(-.7*tilt);
   for(const bx of[-24,24])cut(()=>{g.beginPath();g.moveTo(bx-4,-50);g.lineTo(bx+4,-50);g.lineTo(bx+3,-12);g.lineTo(bx-3,-12);g.closePath()},"#8a8794",{edge:0,shadow:false,line:1.2});
   g.fillStyle="#e8e4dc";for(const bx of[-24,24])for(const yy of[-44,-30,-18]){circle(bx,yy,1.4);g.fill()}
   cut(()=>rr(-50,-54,100,8,4),"#9a9aa6",{edge:4,shadow:false});
-  for(const px of(kCartMissing?[-28]:[-28,28]))cartWheel(px,-4,10,x*.05);
+  for(const px of(kCartMissing?[-28]:[-28,28]))cartWheel(px,-8,CART_WR,x*.05);
   g.strokeStyle="#f4c84f";g.lineWidth=4;g.beginPath();g.arc(-55,-36,9,0,7);g.stroke();g.strokeStyle="#9a9aa6";g.lineWidth=3;g.beginPath();g.moveTo(-50,-40);g.lineTo(-46,-42);g.stroke();g.restore()}
 function drawKilnCartLine(){
  const cart=kr.cart,hook=cart.hook;if((hook&&hook.t>0)||cart.target!=null){const x=hook&&hook.t>0?hook.x:cart.x-55,y=hook&&hook.t>0?hook.y:cart.y-36;
@@ -5971,7 +5972,7 @@ const lift=minePoint(24,12);g.strokeStyle="#86b4c0";g.lineWidth=4;for(const dx o
  // rock wall: solid, and looks it
  for(let y=G-31,k=0;y>-60;y-=58,k++)for(const dx of[0,1])cut(()=>{g.beginPath();g.ellipse(2128+dx*40+(k%2?6:-2),y,30,32,0,0,7)},k%3?"#708b93":"#7f9aa1",{edge:4});
  // lift headframe: two posts, a beam and a pulley wheel over the shaft
- g.fillStyle="#1d1926";g.fillRect(lift.x-40,G-2,80,14);for(const dx of[-40,40])cut(()=>rr(lift.x+dx-5,G-150,10,150,3),"#6fa9b8",{edge:3});cut(()=>rr(lift.x-52,G-160,104,14,4),"#5f95a3",{edge:3});cartWheel(lift.x,G-172,16,time*(kr.mine?.liftT!=null?6:0));
+ g.fillStyle="#1d1926";g.fillRect(lift.x-40,G-2,80,14);for(const dx of[-40,40])cut(()=>rr(lift.x+dx-5,G-150,10,150,3),"#6fa9b8",{edge:3});cut(()=>rr(lift.x-52,G-160,104,14,4),"#5f95a3",{edge:3});cartWheel(lift.x,G-172,16,time*(kr.mine?.liftT!=null?6:0),INK);
  kDoor(cfg.w-80,"","#718f88");sprite(220,G-10,50,50,drawSaveBody);
  if(kr.mine)for(const f of kr.mineFoes)drawWare(f);
  drawParticles();drawSarah();
