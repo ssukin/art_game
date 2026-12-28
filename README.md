@@ -1,7 +1,7 @@
 # Sarah and the Fading World
 ### Official Player's Guide
 
-> *On festival morning, the sky tears open, a flower turns gray, and a paintbrush wakes up in Grandma's chest. Six rainbow doors appear above town. Only one girl and her little buddies can bring the color home.*
+> *On festival morning, the sky tears open, a flower turns gray, and a paintbrush wakes up in the designer's old chest. Six rainbow doors appear above town. Only one girl and her little buddies can bring the color home.*
 
 A paper-craft adventure platformer for the browser. Everything you see is cut paper drawn in code: one HTML file, no downloads.
 
@@ -18,7 +18,7 @@ A paper-craft adventure platformer for the browser. Everything you see is cut pa
 8. [Walkthrough: Level 2, Chapter 2-1, The Road to the Clay Store](#8-level-2-chapter-2-1-the-road-to-the-clay-store)
 9. [Walkthrough: Level 2, Chapter 2-2, The Kilns](#9-level-2-chapter-2-2-the-kilns)
 10. [Walkthrough: Level 2, Chapter 2-3, The Master Kiln](#10-level-2-chapter-2-3-the-master-kiln)
-11. [After Level 2: the Barn Errand and the Pottery Degree](#11-after-level-2-the-barn-errand-and-the-pottery-degree)
+11. [After Level 2: the Barn Errand and the Potter](#11-after-level-2-the-barn-errand-and-the-potter)
 12. [Shops, cooking and trading](#12-shops-cooking-and-trading)
 13. [Field guide: fish and creatures](#13-field-guide-fish-and-creatures)
 14. [Saving, health and XP](#14-saving-health-and-xp)
@@ -67,7 +67,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 
 | Buddy | Found | What Q does |
 |---|---|---|
-| **Dab**, a paintbrush | Grandma's chest, Level 0 | Paints faded or hidden things back into view. Hidden doodles pop into coins. |
+| **Dab**, a paintbrush | The designer's chest in Mrs. Maple's house, Level 0 | Paints faded or hidden things back into view. Hidden doodles pop into coins. |
 | **Nib**, a pencil | The festival | Jabs. Flips shelled enemies; the only way to hurt Prickles. |
 | **Reel**, a fishing pole | The shipwreck, Level 1 | Casts a line, and **hooks any ring**: a ring overhead swings you, a ring across a gap pulls you over, a ring on something that moves pulls it to you. |
 | **Scoop**, a shovel | The Abandoned Spur, Chapter 2-2 | Digs **down** into red clay (Q, Scoop equipped): patches in the floor, the mine's clay plugs, pits for the Burrower, and the Undertown fossil. Red clay is the only ground you can dig. |
@@ -94,14 +94,14 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
    - The mailbox holds a letter from the Festival Committee.
    - A flower says the fountain is spraying the wrong way.
    - The Road Chest Key opens the chest for a **Turnip**.
-   - **Jump into the fountain's stream** to ride it up to **Grandma's Chest Key**.
+   - **Jump into the fountain's stream** to ride it up to **Designer's Chest Key**.
    - A Save Block sits by the road.
    - Another flower gives 3 coins.
 4. **Secret:** climb the crates onto Mrs. Maple's roof for the **Festival Pin** (it gets you into the festival free).
 5. **The storm.** Past Mrs. Maple's house, lightning tears the sky. A flower at the end of the road turns gray, and ink **Smudges** appear. Stomp them.
 6. **Dab.**
    - Take the **ladder** leaning on the apple tree to Mrs. Maple. She props it on her shelf.
-   - Climb up and open Grandma's chest with the key. **Dab** pops out.
+   - Climb up and open the designer's chest with the key. **Dab** pops out.
 7. **Color returns.** Equip Dab, stand by the gray flower and press **Q**. The flower gives you the **Town Gate Key**. Unlock the gate at the far left to finish Part 1.
 
 **Don't miss:** past the ladder tree stands a **red barn** with a locked door and a turkey named **Gobble** in the pen. You can't get in yet (see [section 10](#10-after-level-2-the-barn-errand-and-the-pottery-degree)).
@@ -113,8 +113,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 **Objective:** Register, enjoy the festival, and find out what's wrong with the sky.
 
 **The orchard and registration**
-- **The rainbow sign.** A faded sign stands at the start of the orchard. Use Dab (Q) on it: a rainbow appears over six little squares. Remember that order.
-- **The color blocks.** Six blocks float over the path, and vines have grown across the hedge arch behind them. Jump and bump each block from below to change its color. When they read **red, orange, yellow, green, blue, purple**, the vines fall away and the arch opens.
+- The hedge arch is open. (The rainbow color blocks moved to the bottom of the 2-3 Clay Mine.)
 - Four apple trees (shake them with Space for 2 apples each) and a path to **the lake**, where a tree hides 5 coins.
 - The Registrar charges 5 coins, or nothing if you're **wearing** the Festival Pin (Pockets → Key Items → Wear).
 - You can also bargain once: guess her favorite color. **Cyan** gets you in free (she's a CMYK girl).
@@ -199,7 +198,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 
 **Creatures:** Sidecrabs (stomp only when their claws are down), Gulls (steal a coin, so hit them while they're low to get it back), Hermit Smudges (flip with Nib, then stomp).
 
-**Replay:** the red door (✓ LEVEL 1) can be replayed with the coast already restored.
+**Replay:** the red door can be replayed with the coast already restored.
 
 ---
 
@@ -207,7 +206,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 
 **Coming home**
 1. The beam drops Sarah out of the red door. **Gus's fixed elevator** brings her down, and Gus welcomes her home.
-2. **Mrs. Maple** points to the **orange door**. As a favor, Inka's prepaid **Clay Order** is waiting at the Clay Store on the other side. Bring it back to **Inka** for 15 coins.
+2. **Mrs. Maple** sees the **Red Star** and hints that its podium is up in the tall old oak by the lake (Reel's rings get you there). Placing it lights the red stripe over the plaza and **unlocks the orange door**. Talk to her again and she points to the orange door.
 3. **Quill** outside the library shows **The Great Sketchbook**: one page back in color, five still fading.
 
 **Place the Red Star.** Its podium sits on a branch of the tall old oak by the lake, left of the chicken coop. Equip **Reel**, stand under the gold ring on the rope (between the dog and the apple tree) and press **Q**: Reel pulls you onto the coop's ridge. Press **Q** again under the ring in the oak's leaves to reach the branch. Press **Space** at the podium and pick a flag color for the dock. The red stripe of the rainbow over the plaza lights up.
@@ -273,7 +272,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
     - The Teapot takes 7 hits and the Teacups take 5.
     - *Talk your way out?* Deny it twice and blame "the person at the beginning of the floor," and the fight waits until after the store.
 14. **The Clay Store**, a big teapot with a door in front and harmless smoke puffing from its spout.
-    - Shop, collect the **Clay Order**, and use the **Save Block** inside.
+    - Ask the shopkeeper what turned everything gray, shop, and use the **Save Block** inside.
     - When you leave, the ground shakes again. Down at the landing, **the Burrower bursts out of the ground and swallows your door home.** The Shopkeeper explains: it's been chewing the glaze lines under the kilns. **Chapter 2-1 complete!**
 
 **Creatures:** Clay Creatures (2 XP), Teacups (two hits: crack, then break), Teapots (gang only).
@@ -324,7 +323,9 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 1. **The Clay Mine.** A huge rock wall blocks the surface. Equip Scoop and dig the **red clay** by the timber frame to drop into the mine.
    - Three earth floors, each with one red clay plug: stand on it and dig down to the next floor. Teacups and teapots patrol each floor; stomp or jab them as usual.
    - A red clay patch at the bottom hides supplies. The ladder by the entrance climbs back out if you need to.
-   - The **blue lift** at the bottom right rides up past the rock wall to the way on.
+   - **The Burrower hunts you.** A moving bump follows you along whichever floor you stand on. If it catches you standing still, it rumbles and bites up (1 health). Keep moving, and dig while it's away.
+   - A **cracked gray stone** in the second floor is too hard for Scoop. Stand on it, let the bump come, and step away as it rumbles: the bite breaks the stone open (15 coins and a Health Potion).
+   - **The lift is missing.** At the bottom, use Dab on the faded sign to see a rainbow, then bump the six color blocks from below until they read red, orange, yellow, green, blue, purple. The **blue lift** appears and switches on; ride it up past the rock wall. (On the bottom floor the bump only patrols back and forth.)
 2. **The Kiln Flue.** A tall brick chimney to climb, with a **Save Block** at the bottom.
    - Two **tipping shelves** (don't linger), then a ledge, then two **cracked planks** with paper tears (keep moving).
    - The **wall-jump chimney**: kick back and forth up to the next ledge (watch the teacup up there).
@@ -336,27 +337,26 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
    - **Phase 1, the pit trap.** It tunnels toward you as a moving bump, then bursts up where you stand (cracks warn you first; run). **Dig a pit** with Scoop in its path (Q on the floor, up to three at a time). When it crosses a pit, it gets **stuck**. Strike its **head or yellow tail** with Scoop (or Nib). Do it three times.
    - **Half health: it gets angry.** It bursts up and roars, then climbs onto a gray stone slab held up by **two stone pillars** and a chain tied to a **red clay peg** up on the right. It throws fireballs and rolling clay balls in turn: jump them. Dig down into the **red clay footing** beside each pillar (three digs each) until it tips, then **wall-jump up the chimney** and dig down through the peg in the ledge.
    - **The crash.** Down comes the slab and **stuns** it. Strike its head or tail while it's dazed to finish it. If it gets back up first, it sends decoy bumps along the floor (the real one shows its yellow tail tip) and keeps throwing clay balls.
-   - It coughs up your **Folded Door** and a **Pottery Degree**. Nib writes SARAH on the name line.
+   - It coughs up your **Folded Door**.
 5. **The door home.** The camera pans to the left of the arena, where the Folded Door unfolds on the clay floor. One Space press takes you home, and Dab and Nib celebrate the orange door (it gets a ✓ LEVEL 2 sign).
 
 **Creatures:** Teacups (two hits), moving Prickles (three Nib hits; jump their fireballs), the Kiln Burrower (12 XP).
 
 ---
 
-## 11. After Level 2: the Barn Errand and the Pottery Degree
+## 11. After Level 2: the Barn Errand and the Potter
 
 **Place the Orange Star.** The Burrower drops it before it coughs up your door. Its podium is on top of the old gray stone chimney in the plaza, between the Pottery stall and Chef Crumb's kitchen. Equip **Scoop** and press **Q** on the red clay mound beside the chimney, then press **Space** to climb down the hole. You come up inside the chimney: **wall-jump** up (press ↑ as you touch each wall) and land on top. Place the star and pick the pennant color. The orange stripe lights up. (The Handmade Mug stays in your Pockets as a keepsake.)
 
-**The Pottery Degree**
-- The **Potter** from the kilns has followed the clay to town and set up a **POTTERY** stall left of the old chimney.
-- Show her your degree: it goes on her wall, she pays you 20 coins, and her stall becomes a clay shop.
-- Until you do, the yellow door upstairs says to see her first.
+**The Potter**
+- The **Potter** from the kilns has followed the clay to town and set up a **POTTERY** stall left of the old chimney. Her stall is a clay shop from the start.
+- The yellow door upstairs stays locked until the Orange Star is on its podium.
 
 **The Barn Errand** (tracked in Pockets → Hints)
 
 | Step | Where | What happens |
 |---|---|---|
-| 1 | First road, past the ladder tree | The barn is locked. Gobble the turkey says the dog by the lake keeps the key. |
+| 1 | First road, past the ladder tree | The barn is locked. A turkey struts in the pen (it doesn't talk). |
 | 2 | Lake coop (hub) | Give **Waffles** Dog Food. He gives 3 Fresh Eggs and asks for a giant bone. |
 | 3 | Undertown (after Level 2) | Equip **Scoop** and dig out the dinosaur: the **Dinosaur Fossil**, 30 coins and a **Dino Bone**. |
 | 4 | Lake coop | Give Waffles the bone. (He won't take it before the dog food: "dinner before dessert.") He unlocks the barn. |
@@ -404,7 +404,7 @@ Key Items can't be sold, and **Sell all fish** sells every fish at once.
 
 **Madame Fizz's Alchemy** (Undertown) brews a Health Potion from **a fish + 1 Seashell**, or **a fish + 3 coins**.
 
-**Trades:** Marina, 3 Seashells → Shell Shield. Waffles, Dog Food → 3 Fresh Eggs. Inka, Clay Order → 15 coins.
+**Trades:** Marina, 3 Seashells → Shell Shield. Waffles, Dog Food → 3 Fresh Eggs. 
 
 ---
 
@@ -461,7 +461,7 @@ The cheat panel under the game is locked. Type **Test1** and press Unlock.
 | Level 1 | Every section: beach, tide flats, dock, shipwreck, fishing, hoops, far rock, drawbridge, lighthouse, Green Gem detour, top, boss, plus all gems and the Shell Shield |
 | Chapter 2-1 | Landing, delivery road, canal, upper village, the gang, the Clay Store |
 | Chapters 2-2 and 2-3 | 2-2 start, Scoop, studio, staff track, caves, gallery, the Master Kiln door; 2-3 start (clay mine), the Burrower |
-| **After Level 2** (last in the Level 2 group, after the Burrower) | **Back in town after Level 2**: town with Scoop, the mug, the Pottery Degree and Dog Food, ready to test the barn errand and the Potter |
+| **After Level 2** (last in the Level 2 group, after the Burrower) | **Back in town after Level 2**: town with Scoop and the mug, ready to test the barn errand and the Potter |
 | Tools | +20 coins, level up, fill the Journal, clear the save, restart |
 
 `movement_test.html` is the original movement prototype, kept for reference.
@@ -513,3 +513,4 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 - The development-draft notice and badge for 2-2 are gone.
 - 2026-12-28 late: phone and tablet touch controls (📱 button by the title); the Burrower coughs up the Folded Door, which unfolds on the arena floor as the way home (no unreachable door on the right); the Burrower arena floor is plain red clay and its pillars, slab and walls are gray stone; the "Back in town after Level 2" cheat moved to the end of the Level 2 cheats.
 - 2026-12-28 night: Rainbow Stars replace the placed town objects. Each full level's boss drops a star (The Blot: red, the Kiln Burrower: orange), and every star has a matching podium in town that only that level's skill can reach. Placing one lights its stripe of a rainbow over the plaza. Also: the big teacups and teapots in the gallery drops use the 2-1 gang's jumps and steam, and the phone pad has no separate Jump button.
+- 2026-12-28 evening playtest: Level 1 now ends with the gems in the lamp, then the Red Star comes down the beam, then home. Mrs. Maple's finale is five short lines. The clay errand and the Pottery Degree are gone: placing the Red Star (its podium is hinted by Mrs. Maple) opens the orange door, and the Potter's stall is a shop from the start. Finished doors keep their own color (no signs). The rainbow color blocks moved from the orchard to the bottom of the Clay Mine, where they bring the lift; the Burrower hunts you through the mine and can crack a stone for you. Burrower bumps cost 1 health everywhere. The talking turkey is gone (the barn just says locked). The chest and key in Part 1 are the designer's, not Grandma's. Dab reveals the festival pencil trail in either order. Calmer store fronts, a redrawn cat, whole boulders, and no how-to messages at the bottom of the screen.

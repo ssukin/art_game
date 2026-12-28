@@ -160,7 +160,6 @@ A new seller must use this window (`openVendor` / `VENDORS`), not a dialogue men
 **Other trades**
 - Marina: 3 Seashells for the Shell Shield.
 - Waffles: Dog Food for 3 Fresh Eggs.
-- Inka: the Clay Order for 15 coins.
 
 ### Fishing
 - Equip Reel and press Space or Q at a fishing spot.
@@ -377,7 +376,7 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 
 ### What's out
 - **Monty / Professor Monochrome is out** of the game, along with any gray-hatted stranger, prophecy or "legendary adventurer" lines.
-- The clay order is only a **small favor for Inka**. The orange door is the real reason Sarah goes to Level 2.
+- **The clay errand is out** (Sarah, 2026-12-28). Placing the Red Star opens the orange door. In 2-1 Sarah visits the Clay Store to ask what turned everything gray. The **Pottery Degree is out** too; the Potter's stall is a shop from the start.
 
 ---
 
@@ -399,7 +398,7 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 - **Registrar:** entry fee, the bargaining color quiz ("CMYK girl"), contest entries.
 - **Potter Pat:** the festival Clay Corner (Ball of Clay or Lopsided Teapot).
 - **Chef Crumb:** cooking.
-- **Inka:** Art Supplies; balloons; the clay order.
+- **Inka:** Art Supplies; balloons.
 - **Lou:** has decorative binoculars; hints at Nib.
 - **Brie:** the butter-swan sculptor who chases Sarah.
 - **Announcer.**
@@ -467,14 +466,14 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 2. Road:
    - Mailbox letter.
    - Road chest (Turnip).
-   - Upward fountain (Grandma's Chest Key).
+   - Upward fountain (Designer's Chest Key).
    - Festival Pin on Mrs. Maple's roof.
 3. Storm: one flower goes gray and Smudges appear.
 4. Bring the ladder from the tree to Mrs. Maple. Climb to her grandmother's chest, which frees **Dab**.
 5. Dab restores the gray flower, which gives the **Town Gate Key**. The gate leads to Part 2.
 
 ### Level 0, Part 2 (festival)
-1. Orchard: Dab reveals a rainbow on the faded sign, then **six color blocks** block the hedge arch. Bump each one from below until they read red, orange, yellow, green, blue, purple. Then the Registrar: pay, bargain or wear the pin.
+1. Orchard: the hedge arch is open (the rainbow blocks moved to the 2-3 mine). Then the Registrar: pay, bargain or wear the pin.
 2. Festival:
    - Contest entries (optional).
    - Free Mr. Biscuits with butter.
@@ -515,7 +514,7 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 7. Collection pit, a **Save Block** on the near bank, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
 8. Crumbling uphill route, then the wide landing fight, then the **wall-jump chimney** (walk under the hanging wall, kick up between the two walls), then the uphill delivery lane.
 9. **Teapot gang**: revenge for the pots Sarah broke on the way up. Afterwards Dab says they were sticking up for their cousins, and Sarah notes the gray drips on the pots point to the kilns. The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
-10. Clay Store: questions, shopping, the prepaid Clay Order and a Save Block.
+10. Clay Store: ask what turned everything gray (the kilns, and something big burrowing under them), shopping and a Save Block.
 11. The ground shakes, the camera swings back down to the landing, and **the Burrower bursts up and swallows the door home**. The Shopkeeper names it. "Chapter 2-1 complete!" The boarded tunnel past the store (there all chapter; trying it early says it's boarded up) is now broken open and leads into 2-2.
 
 ### Chapter 2-2: The Kilns
@@ -531,7 +530,7 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 
 ### Chapter 2-3: The Master Kiln
 1. **Clay Mine surface:** a big rock wall blocks the way. The only way on is down: Scoop digs the red clay patch by the entrance.
-2. **The mine:** three earth floors stacked over a bottom tunnel, each with one red clay plug to dig down through, cups and teapots on each floor, a supply patch at the bottom, a ladder back up to the surface by the entrance. The lift at the bottom right rides up past the rock wall.
+2. **The mine:** three earth floors stacked over a bottom tunnel, each with one red clay plug to dig down through, cups and teapots on each floor, a supply patch at the bottom, a ladder back up to the surface by the entrance. The Burrower hunts Sarah through it: a moving bump follows her along the floor she stands on, stops under her, rumbles, and bites up (1 health). A cracked gray stone in the second floor can't be dug; lure the bite under it to break it (15 coins, Health Potion). At the bottom the lift is missing: Dab reveals a rainbow on the faded sign, and bumping the six color blocks into rainbow order makes the lift appear and switch on. On the bottom floor the bump only patrols, so the blocks stay fair.
 3. **The Kiln Flue** (vertical climb, Save Block at the bottom): tipping shelves, cracked planks, a wall-jump chimney, more tipping shelves, the exit opening at the top. No painted door on the wall.
 4. Burrower's Approach: Save Block and a sign. No exits back to 2-2.
 5. **The Kiln Burrower** (6 hits). Both doors padlock until it's beaten. The arena floor is red clay.
@@ -539,8 +538,8 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
    - Half health: it bursts up and roars (screen shakes), then climbs onto a brick roof slab held up by two brick pillars and a chain tied to a red clay peg. It throws fire and rolling clay balls in turn. Dig down into the red clay footing beside each pillar until it tips, then wall-jump up the chimney and dig down through the peg set in the ledge.
    - The slab crashes down and **stuns** it (it can't kill it). Strike head or tail while it's dazed to finish it.
    - If it gets back up, it's angry: two decoy bumps roam the floor (only the real one shows the yellow tail tip) and it throws rolling clay balls.
-6. It coughs up the **Folded Door** and the **Pottery Degree**. The padlocks drop. The camera pans to the open floor left of the slab (x 760), where the Folded Door unfolds as the level end: one Space press goes home. There is no door on the right of the arena. The diggable arena floor is plain red clay; the pillars, slab and chimney walls are gray stone, so nothing red there is undiggable. (The old Door Storeroom room is kept only so older saves made there still work.)
-7. Back in town: the Undertown fossil with Scoop on Q (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
+6. It coughs up the **Folded Door**. The padlocks drop. The camera pans to the open floor left of the slab (x 760), where the Folded Door unfolds as the level end: one Space press goes home. There is no door on the right of the arena. The diggable arena floor is plain red clay; the pillars, slab and chimney walls are gray stone, so nothing red there is undiggable. (The old Door Storeroom room is kept only so older saves made there still work.)
+7. Back in town: the Undertown fossil with Scoop on Q (gives the Dino Bone for the barn errand), the Potter's clay shop, and the Orange Star's podium (it unlocks the yellow door's padlock reason).
 
 ---
 
@@ -570,18 +569,22 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 3. "Then WHO was it?!" Answering **"It was the person at the beginning of the floor!"** sends them off to question the Villager. The fight then happens after Sarah leaves the Clay Store with the order, before the ending. Answering "It was me." means fight now.
 
 ### The barn errand (Sarah, 2026-12-28)
-Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn or fed Waffles.
-1. **Visible early:** past the ladder tree on the first road there's a red barn with a locked door and **Gobble the turkey** in a pen. Gobble says the dog by the lake keeps the key.
+Tracked in Pockets → Hints as "Errand: the barn" once Sarah has fed Waffles.
+1. **Visible early:** past the ladder tree on the first road there's a red barn with a locked door ("Locked.") and a turkey in a pen. The turkey doesn't talk (Sarah, 2026-12-28): players find the key through Waffles's quest.
 2. **Hub (after Level 1):** buy Dog Food from Polly and give it to **Waffles** at the lake coop. He gives 3 Fresh Eggs and asks for a giant bone.
 3. **After Level 2 (with Scoop):** dig the Undertown dinosaur fossil. It gives the Dinosaur Fossil keepsake, 30 coins and the **Dino Bone**.
 4. Give Waffles the bone (only after the dog food: "dinner before dessert"). He unlocks the barn.
 5. **Inside the barn:** chickens, hay, seeds and farm tools. It's a teaser for farming (not built yet).
 
-### The Pottery Degree (Sarah, 2026-12-28)
-- Beating the Kiln Burrower makes it cough up a **Pottery Degree** (Nib writes SARAH on it).
-- Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the old chimney. Show her the degree: it goes on the stall, she pays 20 coins, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
-- Until then, the yellow door's locked message says to show the Potter the degree first.
-- Admin cheat: **Return home after Level 2** puts Sarah in town with Scoop, the mug, the degree and Dog Food.
+### Removed 2026-12-28 (Sarah)
+- **Pottery Degree** and the **clay errand** (Clay Order, Inka's 15 coins) are gone, like the Fishing License. Old saves lose those items.
+- The Red Star opens the orange door; the Orange Star's podium is the yellow door's lock reason.
+- Admin cheat **Back in town after Level 2** gives Scoop and the mug only (no Dog Food; you buy it from Polly).
+- Level 1 ending order: The Blot is beaten, the gems go in the lamp, the lamp lights, the Red Star comes down the beam, then the beam takes Sarah home.
+- Mrs. Maple's festival finale is five short lines: the designer died this morning, the paintbrush and pencil chose Sarah, six gates upstairs, a star for each, and a balloon because the elevator isn't done.
+- Finished rainbow doors look like they did before (their own color, no sign, no sparkle dots inside).
+- The chest, key and Dab in Part 1 belonged to the town's designer, not Grandma ("Designer's Chest Key"; old saves carry it over).
+- No bottom-of-screen messages that tell the player how to solve something.
 
 ### Optional areas and secrets
 **Level 0**
@@ -653,7 +656,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 | Digging down into red clay (Scoop, Q) | 2-2 junction red clay patch | 2-2 hole to the Diggings, supply patches, **2-3 mine plugs**, **Burrower boss: pits, pillar footings, peg**, Undertown fossil | Wall jumps; boss fight |
 | Wall jump (Up against a wall in the air) | **2-1 chimney** before the delivery lane (added 2026-12-28) | 2-3 Kiln Flue chimney | **Boss: chimney up to the slab's peg** while dodging fireballs |
 | Bump/burrow from below (the Burrower's bump) | 2-1 road: harmless, pops Sarah up | 2-1 ending: it swallows the door | **Boss phase 1:** follow the bump, dig a pit in its path |
-| Order puzzle: bump blocks | **Orchard rainbow blocks** (added 2026-12-28; hint: Dab-revealed rainbow sign) | | Dab reveal; next: a later level could mix colors |
+| Order puzzle: bump blocks | **Clay Mine rainbow blocks** (moved from the orchard 2026-12-28; hint: Dab-revealed rainbow sign; they bring the lift) | | Dab reveal; next: a later level could mix colors |
 | Use a thing the "wrong" way | **2-2 prize wheel:** knock it off with Nib or Reel to fix the cart (added 2026-12-28) | | Reel pull a mover (the cart) |
 | Secret password | **Pet store back door** (added 2026-12-28; Nutty Nancy gives it) | | Talking to townsfolk |
 | Hide behind crates (Down) | Brie's chase | **One-off so far.** Not in the teapot gang fight (Sarah: no hiding there). Still on the ideas list for a later level. | |
