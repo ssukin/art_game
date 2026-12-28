@@ -533,7 +533,7 @@ function saveBlock(){setTimeout(saveGame,0);
 function sadFlower(){
   grayFlower.wig=1;
   if(flowerRestored){start([["Flower","I'm yellow! I'm SO yellow! Go on, the gate's waiting. Way, way back to the left."]]);return}
-  if(hasDab){sayToast("Equip Dab and press Q near the flower to restore its color.");return}
+  if(hasDab&&flowerTalked){start([["Flower","…so… gray…"]]);return}
   if(!flowerTalked){flowerTalked=true;const p=[
     ["Flower","*sniff* My color… it's gone! I'm gray! I look like a pencil sketch of myself!"],
     ["Sarah","Oh no. What happened?"],
@@ -1839,7 +1839,7 @@ function catStuck(){
     ["Sarah","Don't look at the swan. Don't look at the swan."],
     ["Narrator","Everyone looks at the swan."]
   ]);return}
-  if(!has("Butter Pat")){sayToast("Mr. Biscuits is still stuck. You need something slippery.");return}
+  if(!has("Butter Pat")){sayToast("Mr. Biscuits is still stuck.");return}
   start([
     ["Narrator","Sarah gently smears a little butter around the bars…"],
     ["Narrator","SHLOOOP! Mr. Biscuits pops free, lands on all four feet, and stares at Sarah for a long, long moment."],
@@ -2564,7 +2564,7 @@ function drawRainbowSign(){const x=RB_SIGN;cut(()=>rr(x-4,G-70,8,70,2),"#a8714a"
   for(let k=0;k<6;k++){g.fillStyle=RB_COLS[k];g.strokeStyle=INK;g.lineWidth=1.2;g.beginPath();g.roundRect(x-39+k*13,G-80,11,11,2);g.fill();g.stroke()}}
 function orchardInteract(){
   if(!onFloor())return null;const T=(l,f)=>[l,f,true];
-  if(near(RB_SIGN,28))return["Look at the sign",()=>{if(!l2.rbSign)sayToast("Faded gray. Maybe Dab can help.");else start([["Sarah","Red, orange, yellow, green, blue, purple. Every rainbow I've ever seen goes like that."]])}];
+  if(near(RB_SIGN,28))return["Look at the sign",()=>{if(!l2.rbSign)sayToast("Faded gray.");else start([["Sarah","Red, orange, yellow, green, blue, purple. Every rainbow I've ever seen goes like that."]])}];
   if(rbBlocked()&&near(RB_ARCH-50,36))return["Look at the hedge arch",()=>sayToast("Vines have grown across the arch.")];
   if(near(300,26))return["Read the sign",()=>start([["Sign","THE ORCHARD"]])];
   for(const x of ORCH_TREES)if(near(x,45)&&onFloor())return["Shake the tree",()=>shakeTree(x)];
@@ -2748,7 +2748,7 @@ function fishSpace(){
   if(fish.ph===4){fish.ph=5;fish.t=0;const n=rollFish("lake",fish.bait);fish.last=n;addItem(n);l2.fishCaught++;burst(fish.bx,G+14,18,["#7cc6f2","#fff","#f4c84f"]);
     sayToast(l2.fishCaught===1?"You caught a "+n+"! Reel: \"Our first fish! I'm going to cry. Do fishing poles cry?\"":"You caught a "+fishLine(n)+" (That's "+count(n)+" now.)");return}
   if(fish.ph===1)return;
-  fish.ph=0;sayToast("Too soon! You yanked the line before the fish bit, and it swam off. Wait for the bobber to get pulled under.");
+  fish.ph=0;sayToast("Too soon! It swam off.");
 }
 function updateFishing(dt){
   fish.t+=dt;fish.dip=Math.max(0,fish.dip-dt);
@@ -3073,7 +3073,7 @@ function openReelChest(){
   ],()=>{hasReel=true;equipped="Reel";sayToast("Reel joined you!")});
 }
 function lhDoor(){
-  if(!hasReel){sayToast("The lighthouse door is stuck tight. Maybe someone around here knows what's going on…");return}
+  if(!hasReel){sayToast("The lighthouse door is stuck tight.");return}
   if(!l3.replay&&(!has("Heart Necklace")||!has("Blue Gem"))){start([["Reel","Not yet! The lamp needs all three gems. Let's get the Red and Blue ones here on the beach first."+(has("Heart Necklace")?" The Blue one's still in the sea by the wreck.":has("Blue Gem")?" The Red one washed up in the sand somewhere.":"")]]);return}
   goScene("lighthouse",230);checkpointScene="lighthouse";checkpoint=300-s.w/2;checkpointY=G-s.h;
   if(!l3.inLH){l3.inLH=true;start([
