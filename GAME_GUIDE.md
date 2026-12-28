@@ -492,8 +492,8 @@ Later stars get their own podiums when those levels are built. The **Handmade Mu
 4. Fish up the Blue gem.
 5. Hoop swings, the mid-air pit hoop, the far-rock pull, the crates with gulls, then the drawbridge.
 6. Lighthouse climb:
-   - Three colored windows on the climb, always **green, red, blue** from the bottom up (Sarah, 2026-12-28). That order is the lamp order. They are in color from the start; no Dab step.
-   - The Green gem.
+   - Three colored windows on the climb, always **yellow, red, blue** from the bottom up (Sarah, 2026-12-28). That order is the lamp order. They are in color from the start; no Dab step.
+   - The Yellow gem.
 7. **The Blot.** Then gems in the lamp in window order lights the coast. A wrong order just pops the gems back out.
 8. The Red Star drops in when The Blot is beaten; light the lamp, then ride the beam home.
 
@@ -621,7 +621,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has fed Waffles.
 
 ### Order freedom
 - Part 2: the contest entries, Mr. Biscuits and the side areas can happen in any order. Prickles must fall before the results.
-- Level 1 gems: the Red gem (sand) and the Blue gem (fishing) come before the lighthouse. The Green gem is found during the climb. If it's missing, the deck has a drop-down gap back to it.
+- Level 1 gems: the Red gem (sand) and the Blue gem (fishing) come before the lighthouse. The Yellow gem is found during the climb. If it's missing, the deck has a drop-down gap back to it.
 - Hub: shops, the clay delivery to Inka and placing objects can happen in any order, and Level 1 can be replayed.
 
 ---
@@ -639,7 +639,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has fed Waffles.
 | Mechanic | Introduced (safe) | Comes back | Combined with |
 |---|---|---|---|
 | Stomp | Level 0 road, Smudges | Every level | Nib jab (Prickles can't be stomped); hanging pots |
-| Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem and dock, 2-1 fork sign and staircase | The lighthouse windows (green, red, blue, bottom to top) set the lamp order |
+| Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem and dock, 2-1 fork sign and staircase | The lighthouse windows (yellow, red, blue, bottom to top) set the lamp order |
 | Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Stomp (flip, then stomp) |
 | Reel: swing ring (pendulum, let go with momentum) | Level 1 hoops | Mid-air pit hoop; **2-2 gallery: two rings per crossing** | Pull rings in the same run; torn floors below |
 | Reel: pull across | Level 1 far rock | 2-1 canal banks | Ferry ride |

@@ -56,7 +56,7 @@ Rebuilt on 2026-12-27 from Sarah's plan. **Professor Monochrome / Monty is out o
 - **Second floor:** a long sky walkway with 6 door slots, `DOOR_SLOTS=[3380,3000,2620,2240,1860,1480]`. Gus's elevator is at the left end.
 - **Level 1 = the Watercolor Coast** (door 1, right end).
   - **1-1 Beach:** Marina the hermit crab (trades 3 Seashells for the Shell Shield, blocks 2 hits), digging with Dab (Heart Necklace = **Red gem**), Tide Flats, hidden dock painted back with Dab, shipwreck chest = **Reel** (fishing-pole buddy), fish until you hook the **Blue gem**.
-  - **1-2 Gray Lighthouse:** vertical climb, moving and crumbling platforms, ink drips, hidden **Green gem**, boss **The Blot** (giant ink squid). Light the lamp with Red, Green and Blue to restore the coast.
+  - **1-2 Gray Lighthouse:** vertical climb, moving and crumbling platforms, ink drips, hidden **Yellow gem**, boss **The Blot** (giant ink squid). Light the lamp with Red, Yellow and Blue to restore the coast.
   - The lamp's beam points home. Dab explains that a whole page shines its light back through its door like a bookmark. Sarah rides the beam home.
   - **Replayable** from its door: no boss, gems already in place, ride the beam home at the top.
 - **Back in town after Level 1:**

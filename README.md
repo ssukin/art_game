@@ -158,7 +158,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 | **Boss** | The Blot, a giant ink squid |
 | **Bring home** | The Red Star |
 
-**Objective:** Relight the lighthouse with three gems (Red, Green, Blue) so the coast keeps its color.
+**Objective:** Relight the lighthouse with three gems (Red, Yellow, Blue, the primary colors) so the coast keeps its color.
 
 ### 1-1: The Watercolor Coast
 1. **The beach.**
@@ -182,8 +182,8 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 1. **The climb.**
    - Moving platforms, and **cracked shelves** that crumble a second after you land (they grow back).
    - Ink drips fall from above. About 1 in 10 becomes a Smudge.
-2. **The windows.** Three colored windows line the climb: **green, red, blue** from the bottom up. **That bottom-to-top order is the lamp order**, the same every game.
-3. **The Green Gem.** Above the big landing, a painted-over nook on the left: ride the lift, cross a crumbling ledge, and stomp a path through the Smudges on the moving bar. Dab reveals the gem.
+2. **The windows.** Three colored windows line the climb: **yellow, red, blue** from the bottom up. **That bottom-to-top order is the lamp order**, the same every game.
+3. **The Yellow Gem.** Above the big landing, a painted-over nook on the left: ride the lift, cross a crumbling ledge, and stomp a path through the Smudges on the moving bar. Dab reveals the gem.
 4. **Before the boss:** a Health Potion and a **Save Block**.
 
 **Boss: The Blot**
@@ -458,7 +458,7 @@ The cheat panel under the game is locked. Type **Test1** and press Unlock.
 |---|---|
 | Level 0 | Part 2 start, the festival, after the chase, the results, the Smudge fight |
 | Hub | Back in town after Level 1, the return-home scene, the general store with fish and bait, Level 1 replay |
-| Level 1 | Every section: beach, tide flats, dock, shipwreck, fishing, hoops, far rock, drawbridge, lighthouse, Green Gem detour, top, boss, plus all gems and the Shell Shield |
+| Level 1 | Every section: beach, tide flats, dock, shipwreck, fishing, hoops, far rock, drawbridge, lighthouse, Yellow Gem detour, top, boss, plus all gems and the Shell Shield |
 | Chapter 2-1 | Landing, delivery road, canal, upper village, the gang, the Clay Store |
 | Chapters 2-2 and 2-3 | 2-2 start, Scoop, studio, staff track, caves, gallery, the Master Kiln door; 2-3 start (clay mine), the Burrower |
 | **After Level 2** (last in the Level 2 group, after the Burrower) | **Back in town after Level 2**: town with Scoop and the mug, ready to test the barn errand and the Potter |
