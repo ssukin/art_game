@@ -525,7 +525,7 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 
 ### The Pottery Degree (Sarah, 2026-12-28)
 - Beating the Kiln Burrower makes it cough up a **Pottery Degree** (Nib writes SARAH on it).
-- Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the mug stand. Show her the degree: it goes on the stall, she gives a Pot, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
+- Back in town, the **Potter** from the 2-2 studio has opened a **POTTERY** stall between Odds & Ends and the mug stand. Show her the degree: it goes on the stall, she pays 20 coins, and the stall becomes a shop (Ball of Clay, Pot) in the usual shop window.
 - Until then, the yellow door's locked message says to show the Potter the degree first.
 - Admin cheat: **Return home after Chapter 2-2** puts Sarah in town with Scoop, the mug, the degree and Dog Food.
 

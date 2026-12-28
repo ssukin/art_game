@@ -3831,7 +3831,7 @@ function townPotter(){
     ["Potter","Sarah! I followed the clay all the way here. Is that… a Pottery Degree? With your name on it?"],
     ["Sarah","The Burrower coughed it up. Nib filled in the name."],
     ["Potter","Then it's official. I'm opening a little pottery shop right here, and your degree goes on the wall."],
-    ["Potter","Come by for clay and pots any time. And the yellow door upstairs? I hear it's been rattling."]],()=>{addItem("Pot");sayToast("Got a Pot!")});return}
+    ["Potter","Here's your first pay as a real potter. Come by for clay any time. And the yellow door upstairs? I hear it's been rattling."]],()=>{coins+=20;sayToast("Got 20 coins!")});return}
   openVendor("potter")}
 function drawPotterStall(){if(!(scene==="festival"&&l2.hub&&l5.done))return;const x=POTTER_X;
   cut(()=>rr(x-70,G-58,140,58,10),"#e7b48c",{edge:5});woodGrain(x-68,G-56,136,54,"rgba(90,45,20,.15)",x);
