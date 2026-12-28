@@ -1944,19 +1944,11 @@ function skyDoor(){
 }
 function mapleFinale(){
   start([
-    ["Mrs. Maple","Sarah, dear! Are you all right? I saw it all from the kettle-corn line."],
-    ["Sarah","Mrs. Maple, what WAS that? Everything went gray!"],
-    ["Mrs. Maple","I said I'd tell you after the festival. Well. It's after the festival."],
-    ["Mrs. Maple","Somebody designed this town, dear. Every color, every curly roof. This morning, when the sky tore, our designer passed away."],
-    ["Mrs. Maple","Without a designer, the color fades. Bit by bit. You just saw how quickly."],
-    ["Dab","That's why the flower went gray this morning. And why that new floor showed up."],
-    ["Mrs. Maple","Six doors are waiting up there, one for every color. Whoever makes it through all six becomes the new designer."],
-    ["Nib","And the designer's pencil fell out of the sky and waited for one person. That's me. I'm the pencil."],
-    ["Sarah","You waited for ME?"],
-    ["Nib","You said teal. Nobody else said teal."],
-    ["Mrs. Maple","And Grandmother's paintbrush popped out of a chest for you. I don't think any of that is an accident."],
-    ["Mrs. Maple","Start with the red door. Gus still hasn't fixed that elevator, so I brought a friend."],
-    ["Mrs. Maple","Hold still… there. He's tied to your backpack. One good hop and he'll float you right up. He's a good boy, but he's mostly air."]
+    ["Mrs. Maple","Our designer died this morning, dear. That's why everything is going gray."],
+    ["Mrs. Maple","The paintbrush and the pencil have chosen you to be next."],
+    ["Mrs. Maple","Six gates appeared upstairs this morning, one for each color. Bring our colors back, and quickly! Without a designer to protect us, the whole town will fade."],
+    ["Mrs. Maple","Make it through a gate and you'll get a star in its color to place in town."],
+    ["Mrs. Maple","The elevator isn't finished, so here's a balloon from the festival. Jump, and up you'll go! Gus should have it fixed by the time you're back."]
   ],()=>{loot=loot.filter(l=>l.name!=="Smudgy Key");l2.mapleDone=true;l2.dogGone=true;dogOn=true});
 }
 function dropDoorKey(m){spill(m.x,G-60,"item","Smudgy Key",-s.face*60);burst(m.x,G-50,18,["#b98ad8","#fff","#f4c84f"])}
@@ -4041,8 +4033,8 @@ function returnHome(){
     ["Gus","Oh, and is that a new fishing pole? Take it down to the lake! Those fish have been bored all festival."],
     ["Sarah","We made it! The coast is colorful again, and we're… home."],
     ["Mrs. Maple","Sarah! You're back! And you smell like the seaside."],
-    ["Mrs. Maple","Is that a Red Star? Oh, my. That belongs on a podium somewhere around town."],
-    ["Mrs. Maple","Set it in place and it'll light the red of a rainbow over the town square. If I were a star, I'd want a view. Maybe up in the tall old oak by the lake?"]
+    ["Mrs. Maple","The Red Star! Find it a podium, and the red of the rainbow will light up over the town square."],
+    ["Mrs. Maple","If I were a star, I'd want a view. Maybe up in the tall old oak by the lake? That new fishing pole might get you there."]
   ],()=>{chapterCard={t:0,title:"Level 0",sub:"Back in Town"}});
 }
 function hubInteract(){
