@@ -859,11 +859,10 @@ window.addEventListener("keydown",e=>{
     return}
   if((k===" "||k==="q")&&!e.repeat&&fishScene()&&fish.ph>0){fishSpace();return}
   if(scene==="kiln"&&kr.mine&&mineDirection(k)){e.preventDefault();kr.mine.aim=mineDirection(k);if(kr.mine.aim[0])s.face=kr.mine.aim[0];keys.add(k);return}
-  if(k==="f"&&!e.repeat&&hasShovel()){if(scene==="kiln")kilnShovel();else if(scene==="under"&&near(2920,85))digTownFossil();return}
   if(scene==="kiln"&&k==="r"&&!e.repeat){kilnFall(false);return}
   if(scene==="kiln"&&kr.cart?.riding&&(k==="ArrowUp"||k==="w"||k==="ArrowDown"||k==="s")&&!e.repeat){kilnLeaveCart(k==="w"||k==="ArrowUp");keys.add(k);return}
   if(scene==="kiln"&&kr.cart?.riding){if(k==="a"||k==="ArrowLeft"){s.face=kr.cart.direction=-1;kr.cart.rolling=true}if(k==="d"||k==="ArrowRight"){s.face=kr.cart.direction=1;kr.cart.rolling=true}}
-  if(scene==="kiln"&&kr.cart?.riding&&kilnHasFork()&&k==="q"&&!e.repeat){kilnReel();return}
+  if(scene==="kiln"&&kr.cart?.riding&&kilnHasFork()&&k==="q"&&!e.repeat&&equipped==="Reel"){kilnReel();return}
   if(k===" "&&!e.repeat){const it=getInteract();if(it)it[1]();return}
   if((k==="ArrowUp"||k==="w")&&!e.repeat&&(scene==="clay"||(scene==="kiln"&&KROOMS[l5.room]?.blocks))&&!s.ground&&time-(s.wallAt??-9)<.22){s.vy=-560;s.kickV=-s.wallSide*280;s.kickT=.2;s.face=-s.wallSide;s.wallAt=-9;burst(center()+s.wallSide*20,s.y+30,6,["#fff","#e9b98c"])}
   if((k==="ArrowUp"||k==="w")&&s.ground&&!e.repeat&&!onLadder()){
@@ -875,7 +874,7 @@ window.addEventListener("keydown",e=>{
   keys.add(k);
 });
 window.addEventListener("keyup",e=>keys.delete(key(e.key)));window.addEventListener("blur",()=>keys.clear());
-const buddyBlurb=n=>n==="Scoop"?"Q digs soft ground or swings the shovel. F is a shortcut.":n==="Dab"?"Q brings hidden things back into view.":n==="Nib"?"Q jabs enemies.":"Stand at a fishing spot and press Space or Q to cast.";
+const buddyBlurb=n=>n==="Scoop"?"Q digs down into red clay.":n==="Dab"?"Q brings hidden things back into view.":n==="Nib"?"Q jabs enemies.":"Stand at a fishing spot and press Space or Q to cast.";
 const worldW=()=>scene==="kiln"?KROOMS[l5.room].w:scene==="clay"?CL_W:scene==="beach"?BEACH_W:scene==="lighthouse"?W:scene==="outside"?WORLD:scene==="festival"?FEST_W:scene==="orchard"?ORCH_W:scene==="lake"?LAKE_W:scene==="under"?UNDER_W:W;
 const onLadder=()=>scene==="resident"&&ladderGiven&&Math.abs(center()-478)<34;
 
@@ -1307,7 +1306,7 @@ function drawBarn(){const x=BARN_X,b=G;
   cut(()=>{g.beginPath();g.arc(x,b-190,20,0,7)},"#fff3d6",{edge:5,shadow:false});g.fillStyle="#e7c46a";g.beginPath();g.arc(x,b-190,15,0,Math.PI);g.fill();
   archDoor(x,b,96,118,l2.barnOpen?"#8d5a36":"#a8443a","#fff3d6");
   g.strokeStyle="#fff3d6";g.lineWidth=4;g.beginPath();g.moveTo(x-40,b-6);g.lineTo(x-4,b-70);g.moveTo(x+40,b-6);g.lineTo(x+4,b-70);g.stroke();
-  if(!l2.barnOpen){cut(()=>rr(x-9,b-64,18,15,4),"#f4c84f",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(x,b-64,6,Math.PI,0);g.stroke()}
+  drawPadlock("barn",x,b,96,118,!l2.barnOpen);
   for(const hx of[x+150,x+175]){cut(()=>rr(hx-14,b-26,28,26,8),"#e7c46a",{edge:4})}
 }
 function drawBarnInside(){
@@ -1338,7 +1337,7 @@ function drawOutside(){
   drawOutsideBackground();
   g.save();g.translate(-camera,0);
   drawGround();
-  drawGate(180);drawHouse(360,300,210,140,"#ffe9c7","#e5577b","SARAH'S HOUSE",doorOpen);drawMailbox();
+  drawGate(180);drawPadlock("townGate",261,G,120,140,!gateOpen&&!complete);drawHouse(360,300,210,140,"#ffe9c7","#e5577b","SARAH'S HOUSE",doorOpen);drawMailbox();
   drawFountain();drawChest(821,G-38,firstChestOpen);
   sprite(1201,G-10+Math.sin(time*2)*3,50,50,drawSaveBody);groundShadow(1201,G+2,20);
   drawCrates();drawHouse(1430,300,170,140,"#e3f2ff","#3b8fd6","MRS. MAPLE'S",residentDoorOpen);
@@ -2257,7 +2256,7 @@ function drawRainbowDoor(x,fy,i,state){const col=RAINBOW[i],c=state?col:mixHex(c
     if(!state){cut(()=>rr(x-9,fy-128,18,15,3),"#c9c2b4",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(x,fy-128,6,Math.PI,0);g.stroke()}}
   g.save();g.translate(x,fy-176);g.rotate(Math.sin(time*1.4+i)*.06);cut(()=>{g.beginPath();star(0,0,10,4.5)},c,{edge:4,shadow:false});g.restore()}
 function drawSkyDoor(){
-  drawRainbowDoor(DOOR_X,l2.doorY??FLOOR2.y,0,(l2.doorOpen||l2.hub)?2:1);}
+  drawRainbowDoor(DOOR_X,l2.doorY??FLOOR2.y,0,(l2.doorOpen||l2.hub)?2:1);drawPadlock("rd0",DOOR_X,l2.doorY??FLOOR2.y,84,158,!l2.mapleDone&&!l2.doorOpen&&!l2.hub)}
 function drawSkyClouds(){
   CLOUDS.forEach((c,i)=>{const x=c.x,y=c.y,w=c.w;cut(()=>{g.beginPath();g.moveTo(x,y+16);g.arc(x+w*.22,y+6,w*.2,Math.PI*.8,Math.PI*1.9);g.arc(x+w*.52,y,w*.26,Math.PI*1.05,Math.PI*1.95);g.arc(x+w*.8,y+6,w*.2,Math.PI*1.2,Math.PI*2.2);g.lineTo(x+w,y+16);g.closePath()},"#fffdf8",{edge:6,line:2});
     g.strokeStyle="#c8dff0";g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(x+8,y+12);g.lineTo(x+w-8,y+12);g.stroke();g.setLineDash([]);
@@ -2606,7 +2605,7 @@ function meetReel(){
     ["Reel","Stand at the end of the dock and press Space or Q to cast. Watch the bobber. When it gets yanked under — press Space or Q again, fast! You've got two seconds. No pressure. Lots of pressure."]
   ],()=>{hasReel=true;equipped="Reel";burst(1000,G-30,16,["#7cc6f2","#fff","#f4c84f"]);sayToast("Reel joined you!")});
 }
-function castLine(bx){equipped="Reel";fish.bait=false;if(has("Bait")){useOne("Bait");fish.bait=true;sayToast("Baited the hook! ("+count("Bait")+" bait left)")}fish.bx=bx??1330+Math.random()*80;s.face=fish.bx<center()?-1:1;fish.ph=1;fish.t=0}
+function castLine(bx){if(!needBuddy("Reel"))return;fish.bait=false;if(has("Bait")){useOne("Bait");fish.bait=true;sayToast("Baited the hook! ("+count("Bait")+" bait left)")}fish.bx=bx??1330+Math.random()*80;s.face=fish.bx<center()?-1:1;fish.ph=1;fish.t=0}
 function rodTip(){return[center()+36*s.face,s.y+4]}
 function fishSpace(){
   if(fish.ph===4&&scene==="beach"){fish.ph=5;fish.t=0;fishCatchBeach();return}
@@ -2707,7 +2706,7 @@ function underInteract(){
   if(near(770,34)||near(870,30))return T("Talk to the Bouncer",bouncer);
   {const hu=underHubInteract();if(hu)return hu}
   for(const [x,txt] of UNDER_SIGNS)if(!(l2.hub&&[1500,1900,2305].includes(x))&&near(x,34))return["Read the sign",()=>start([["Sign",l2.hub&&HUB_SIGNS[x]||txt]])];
-  if(near(2920,65))return[hasShovel()&&!l5.fossilDone?"Excavate the fossil (F)":"Inspect the fossil",()=>{if(hasShovel()&&!l5.fossilDone){digTownFossil();return}if(l5.fossilDone&&!l2.boneGot){l2.boneGot=true;addItem("Dino Bone");sayToast("Got the Dino Bone!");return}start([["Dab",l5.fossilDone?"A whole dinosaur! You really dug deep for this one.":"We need a shovel to uncover the rest of this fossil."]])}];
+  if(near(2920,65))return["Inspect the fossil",()=>{if(hasShovel()&&!l5.fossilDone){start([["Scoop","A dinosaur, under all that dirt! I can dig it out."]]);return}if(l5.fossilDone&&!l2.boneGot){l2.boneGot=true;addItem("Dino Bone");sayToast("Got the Dino Bone!");return}start([["Dab",l5.fossilDone?"A whole dinosaur! You really dug deep for this one.":"We need a shovel to uncover the rest of this fossil."]])}];
   return null;
 }
 function bouncer(){
@@ -3274,6 +3273,13 @@ function drawShack(){const lit=l3.lit,wall="#f6c9b6",roof="#2fb3a7";
   cut(()=>rr(244,G-70,160,70,8),"#c58a52",{edge:5});woodGrain(244,G-70,160,70,"rgba(70,35,15,.2)",3);cut(()=>rr(238,G-74,172,10,5),"#a8714a",{edge:3,shadow:false});
   for(const [sx,c] of[[268,"#fff3d6"],[300,"#f6c9b6"],[338,"#fff3d6"],[372,"#f6c9b6"]]){cut(()=>{g.beginPath();g.moveTo(sx,G-64);for(let k=0;k<=4;k++){const a=Math.PI*(1+k/4);g.lineTo(sx+Math.cos(a)*10,G-56+Math.sin(a)*10)}g.closePath()},c,{edge:3,shadow:false,line:1.2})}
 }
+// Locked doors wear a big padlock on crossed chains, visible from far away. When the door unlocks, the lock drops off.
+const LOCK_SEEN={};
+function drawPadlock(id,cx,base,w,h,locked,sc=1){let a=1,dy=0;if(locked)LOCK_SEEN[id]=1;else{const t0=LOCK_SEEN[id];if(t0===1)LOCK_SEEN[id]=time;const st=LOCK_SEEN[id];if(st==null||st===1)return;const k=(time-st)/.9;if(k>=1)return;a=1-k;dy=k*k*140}
+ g.save();g.globalAlpha=a;g.translate(0,dy);const top=base-h+h*.22,bot=base-h*.12;
+ for(const [x0,y0,x1,y1] of[[cx-w/2-4,top,cx+w/2+4,bot],[cx+w/2+4,top,cx-w/2-4,bot]]){const n=Math.max(4,Math.round(Math.hypot(x1-x0,y1-y0)/12));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.strokeStyle=INK;g.lineWidth=4.5*sc;g.beginPath();g.ellipse(x,y,6*sc,3.6*sc,Math.atan2(y1-y0,x1-x0)+(i%2?Math.PI/2:0)*.0,0,7);g.stroke();g.strokeStyle="#b9bcc6";g.lineWidth=2.4*sc;g.stroke()}}
+ const py=base-h*.5+h*.17;g.translate(cx,py);g.scale(sc,sc);g.strokeStyle=INK;g.lineWidth=9;g.beginPath();g.arc(0,-14,13,Math.PI,0);g.stroke();g.strokeStyle="#c9cdd6";g.lineWidth=5;g.stroke();
+ cut(()=>rr(-20,-16,40,34,7),"#f4c84f",{edge:4});g.fillStyle=INK;circle(0,-3,4.5);g.fill();g.beginPath();g.moveTo(-2.5,-1);g.lineTo(2.5,-1);g.lineTo(3.5,10);g.lineTo(-3.5,10);g.closePath();g.fill();g.restore()}
 function archDoor(cx,base,w,h,col="#8d5a36",frame="#d9d3e0"){const r=w/2,x=cx-r,top=base-h;
   const fp=()=>{g.beginPath();g.moveTo(x-8,base);g.lineTo(x-8,top+r);g.arc(cx,top+r,r+8,Math.PI,0);g.lineTo(x+w+8,base);g.closePath()};cut(fp,frame,{edge:6});
   const dp=()=>{g.beginPath();g.moveTo(x,base);g.lineTo(x,top+r);g.arc(cx,top+r,r,Math.PI,0);g.lineTo(x+w,base);g.closePath()};cut(dp,col,{edge:0,shadow:false,line:1.5});
@@ -4543,12 +4549,14 @@ function clayReelQ(){const c=center();
   if(s.ground&&near(CL_DOCK,40)){castLine(canalSpot());return true}
   return false}
 function canalSpot(){s.face=-1;return 6050+Math.random()*170}
+// Only the equipped buddy ever acts (Sarah, 2026-12-28). If the wrong one is out, a short locked hint says who can.
+function needBuddy(n){if(equipped===n)return true;sayToast(n+" can do that. Press E to switch buddies.");return false}
 function hookFerry(){
   if(!hasReel){sayToast("The ferry is way over on the other side. You'd need something long to reach it…");return}
-  equipped="Reel";l4.hookT=3;const toNear=l4.ferry>.5;l4.ferryGo=toNear?0:1;s.face=toNear?1:-1;
+  if(!needBuddy("Reel"))return;l4.hookT=3;const toNear=l4.ferry>.5;l4.ferryGo=toNear?0:1;s.face=toNear?1:-1;
   l4.pull=null;if(!l4.hooked){l4.hooked=true;start([["Reel","One ring, one hook, one very strong fishing pole. Watch this!"]])}}
 function ferryRide(){if(!hasReel){sayToast("The other bank is a long way off. You'd need something long to reach it…");return}
-  equipped="Reel";l4.ferryGo=l4.ferry<.5?1:0;l4.pull=l4.ferryGo;l4.hookT=0;s.face=l4.ferryGo?1:-1;burst(HOOPS[l4.pull].x,HOOPS[l4.pull].y,8,["#fff","#f4c84f"])}
+  if(!needBuddy("Reel"))return;l4.ferryGo=l4.ferry<.5?1:0;l4.pull=l4.ferryGo;l4.hookT=0;s.face=l4.ferryGo?1:-1;burst(HOOPS[l4.pull].x,HOOPS[l4.pull].y,8,["#fff","#f4c84f"])}
 function villager(){const n=l4.villager++;const asked=new Set();
   const OPTS=[["Where is the Clay Store?",[["Villager","All the way at the top of the hill. Just keep heading right and keep climbing. You can't miss it. Well, you can. But try not to."]]],
     ["Has anything strange happened today?",[["Villager","Funny you ask. The kilns up past the Clay Store went gray this morning. Gray smoke, gray glaze, gray everything."],["Dab","The fading. It's reached this page too."]]],
@@ -4682,8 +4690,7 @@ function plank4(x,y,w,h,col){cut(()=>rr(x,y,w,h,5),col,{edge:5});woodGrain(x,y,w
 function drawPlat4(p){
   if(p.beam)return;
   if(p.crack){const c=crackS(p);if(c.gone>0&&c.fy>700)return;const sh=c.gone>0?0:c.t>0?Math.sin(time*60)*2.2*c.t/.6:0;g.save();g.translate(sh,c.gone>0?c.fy:0);if(c.gone>0)g.globalAlpha=Math.max(0,1-c.fy/500);
-    cut(()=>rr(p.x,p.y,p.w,14,4),p.plank?"#c58a52":"#e3a878",{edge:5});g.strokeStyle=p.plank?"#8d5a36":"#a8483a";g.lineWidth=1.6;g.beginPath();
-    g.moveTo(p.x+p.w*.28,p.y+1);g.lineTo(p.x+p.w*.36,p.y+8);g.lineTo(p.x+p.w*.3,p.y+13);g.moveTo(p.x+p.w*.7,p.y+1);g.lineTo(p.x+p.w*.64,p.y+7);g.lineTo(p.x+p.w*.72,p.y+13);g.moveTo(p.x+p.w*.5,p.y+2);g.lineTo(p.x+p.w*.54,p.y+10);g.stroke();g.restore();return}
+    cut(()=>rr(p.x,p.y,p.w,14,4),p.plank?"#c58a52":"#e3a878",{edge:5});paperTear(p.x+p.w*.5,p.y+2,.8);g.restore();return}
   if(p.faded&&!l4.stairs){g.save();g.globalAlpha=.28+Math.sin(time*2+p.stair)*.08;g.strokeStyle="#fff";g.lineWidth=2;g.setLineDash([6,6]);g.strokeRect(p.x,p.y,p.w,14);g.restore();return}
   if(p.block){const bot=p.h>60&&!p.hang?floorAt(p.x+p.w)+6:p.y+p.h;cut(()=>rr(p.x,p.y,p.w,bot-p.y,6),"#9a4a30",{edge:6});g.save();rr(p.x,p.y,p.w,bot-p.y,6);g.clip();bricks(p.x,p.y,p.w,bot-p.y,"#c8643c");g.restore();cut(()=>rr(p.x-3,p.y-3,p.w+6,8,4),"#d9cbb8",{edge:3,shadow:false});return}
   if(p.tip){const st=tipS(p);const ang=st.down>0?.75:Math.min(.32,st.t*.3)+(st.t>0?Math.sin(time*40)*.02:0);g.save();g.translate(p.x+4,p.y+7);g.rotate(ang);
@@ -4776,7 +4783,7 @@ function drawCottage(x,base,w,h,wall,roof,i){const shut=null;
   archWin(x+12,base-h+26,24,30,shut);if(w>110)archWin(x+w-36,base-h+26,24,30,shut);
   const dp=()=>{g.beginPath();g.moveTo(x+w/2-14,base);g.lineTo(x+w/2-14,base-36);g.arc(x+w/2,base-36,14,Math.PI,0);g.lineTo(x+w/2+14,base);g.closePath()};
   cut(dp,"#8d5a36",{edge:5,shadow:false});g.save();dp();g.clip();for(let px=x+w/2-7;px<x+w/2+14;px+=7){g.fillStyle="rgba(40,20,10,.3)";g.fillRect(px,base-54,1.5,54)}g.restore();g.fillStyle="#f4c84f";circle(x+w/2+8,base-24,2.4);g.fill();
-  vase(x+w+10,base,2,"#c8643c",.7);vase(x-10,base,0,"#e8b38a",.7)}
+  vase(x+w+10,base,2,"#c8643c",.7);vase(x-10,base,0,"#e8b38a",.7);drawPadlock("cottage"+x,x+w/2,base,28,50,true,.7)}
 function bricks(x,y,w,h,col,bh=13,bw=28){const dk=mixHex(col,"#3a1a10",.18),lt=mixHex(col,"#ffffff",.16);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
   for(let r=0,yy=y+2;yy<y+h;r++,yy+=bh){for(let xx=x-(r%2?bw/2:0)+2;xx<x+w;xx+=bw){const hv=hash(xx*.37+yy);g.fillStyle=hv<.33?dk:hv>.7?lt:col;g.beginPath();g.roundRect(xx,yy,bw-3,bh-3,3.5);g.fill();g.fillStyle="rgba(255,255,255,.22)";g.fillRect(xx+3,yy+1.5,bw-9,1.5)}}g.restore()}
 function drawMontyInset(){
@@ -4932,7 +4939,7 @@ SHOP_TALK.clay=()=>clayKeeper();
 function afterL4End(){showEndScreen=false;complete=false}
 function lockedDoor(){sayToast(l5.done&&!l2.degreeShown&&near(DOOR_SLOTS[2],44)?"Locked. Show the Potter by the market your Pottery Degree first.":"Locked. The doors open in rainbow order.")}
 function drawFloorDoors(){const fy=FLOOR2.y;
-  for(let i=1;i<6;i++){const x=DOOR_SLOTS[i];if(x<camera-80||x>camera+W+80)continue;drawRainbowDoor(x,fy,i,doorOpenState(i))}}
+  for(let i=1;i<6;i++){const x=DOOR_SLOTS[i];if(x<camera-80||x>camera+W+80)continue;drawRainbowDoor(x,fy,i,doorOpenState(i));drawPadlock("rd"+i,x,fy,84,158,doorOpenState(i)===0)}}
 function doorOpenState(i){if(i===1)return l2.door2?2:(l2.hub?1:0);if(i===2)return l2.door3?2:0;return 0}
 
 // ===========================================================================
@@ -4955,20 +4962,42 @@ const KROOMS={
  cache:{name:"The Freight Store",w:1500,style:"cave",back:"deep",next:"ante",plats:[[760,350,170]],foes:[["cup",970]]},
  ante:{name:"The Burrower's Approach",w:1900,style:"cave",save:240,back:"flue",next:"worm",plats:[[650,350,190],[1040,330,180]],foes:[["cup",700],["cup",1120],["cup",1450]]},
  worm:{name:"The Kiln Burrower",w:2400,style:"boss",back:"ante",next:"exit",top:-200,plats:[[420,G-100,150],[1680,G-100,150]],
-  blocks:[{x:2150,y:G-430,w:30,h:350,wall:1},{x:2250,y:G-420,w:30,h:420,wall:1},{x:2250,y:G-420,w:150,h:26}],plugs:[{id:"pC",x:2330,y:G-470,w:40,h:50,peg:1}],foes:[]},
+  blocks:[{x:2150,y:G-430,w:30,h:350,wall:1},{x:2250,y:G-420,w:30,h:420,wall:1},{x:2250,y:G-420,w:62,h:26},{x:2352,y:G-420,w:48,h:26}],plugs:[{id:"pC",x:2312,y:G-420,w:40,h:26,peg:1}],foes:[]},
  exit:{name:"The Door Storeroom",w:1400,style:"studio",save:250,back:"worm",next:null,foes:[]},
  gate:{name:"The Master Kiln",w:1700,style:"kiln",save:200,back:"tiles",next:null,foes:[]},
  flue:{name:"The Kiln Flue",w:960,style:"flue",save:210,back:"digmaze",next:"ante",top:-880,exitAt:{x:350,y:G-1110},
   plats:[[560,G-95,100,{tip:1}],[720,G-185,100,{tip:1}],[660,G-330,90,{crack:1}],[490,G-390,90,{crack:1}],[520,G-880,90,{tip:1}],[680,G-950,90,{tip:1}]],
   blocks:[{x:0,y:G-1400,w:40,h:1400,wall:1},{x:830,y:G-270,w:130,h:26},{x:40,y:G-450,w:380,h:26},{x:118,y:G-800,w:36,h:270,wall:1},{x:118,y:G-800,w:330,h:26},{x:820,y:G-1030,w:140,h:26},{x:290,y:G-1110,w:430,h:26}],
-  plugs:[{id:"p1",x:118,y:G-530,w:36,h:80},{id:"p2",x:430,y:G-1200,w:40,h:90}],
+
   coins:[[610,G-140],[770,G-230],[705,G-375],[535,G-435],[80,G-600],[80,G-700],[565,G-925],[725,G-995],[600,G-1160]],
   foes:[["cup",470],["cup",300,G-800]]}
 };
-const GLAZE_CROSSINGS=[{a:1300,b:2050,hook:1675},{a:2450,b:3200,hook:2825},{a:3600,b:4350,hook:3975}],GLAZE_VALVE=4500;
-for(const [r,track,x]of[["delivery","rails",2200],["spur","rails",1000],["caves","stafftrack",2050],["ante","deep",1640],["cache","deep",1100]])Object.assign(KROOMS[r],{returnTrack:track,returnPos:x});
+const GLAZE_CROSSINGS=[{a:1300,b:2050},{a:2450,b:3200},{a:3600,b:4350}],GLAZE_VALVE=4500,GLAZE_VALVE_A=900;
+// Slippery gray glaze puddles. Each feed pipe fills its own; shutting the valve dries them. The Burrower's arena leaks glaze too, until it's beaten.
+const GLAZE_PUDDLES={tiles:[{a:430,b:640,feed:"A"},{a:1010,b:1230,feed:"A"},{a:2230,b:2420,feed:"B"},{a:3330,b:3560,feed:"B"}],worm:[{a:620,b:820},{a:1540,b:1740}]};
+function kilnPuddles(){const L=GLAZE_PUDDLES[l5.room]||[];if(l5.room==="worm"&&l5.bossDone)return[];return L.filter(p=>!p.feed||!l5.flags["valve"+p.feed])}
+function onGlaze(){const x=center();return s.ground&&s.y+s.h>G-4&&kilnPuddles().some(p=>x>p.a&&x<p.b)}
+// Floors that give way. Every one shows the same little paper tear.
+function kilnDropFloors(){return l5.room==="tiles"?GLAZE_CROSSINGS.map((c,i)=>({a:c.a,b:c.b,k:"galleryFloor"+i})):l5.room==="yard"?[{a:2150,b:2520,k:"yardDrop"}]:[]}
+function paperTear(x,y,sc=1){g.save();g.translate(x,y);g.scale(sc,sc);g.fillStyle="#2b2540";g.beginPath();g.moveTo(-15,0);g.lineTo(-9,5);g.lineTo(-4,1);g.lineTo(1,7);g.lineTo(6,2);g.lineTo(15,4);g.lineTo(9,9);g.lineTo(2,11);g.lineTo(-4,7);g.lineTo(-10,9);g.closePath();g.fill();
+ g.fillStyle="#fffaf0";g.strokeStyle="rgba(43,37,64,.6)";g.lineWidth=1.2;g.beginPath();g.moveTo(1,7);g.lineTo(6,2);g.lineTo(15,4);g.quadraticCurveTo(14,-6,6,-5);g.closePath();g.fill();g.stroke();g.restore()}
+function drawGlazePuddle(p,alpha=1){const w=p.b-p.a,cx=(p.a+p.b)/2,wob=Math.sin(time*2.4+p.a)*1.5;g.save();g.globalAlpha=alpha;
+ const shape=()=>{g.beginPath();g.moveTo(p.a-6,G+4);g.bezierCurveTo(p.a-4,G-8,p.a+w*.15,G-14-wob,p.a+w*.3,G-11);g.bezierCurveTo(p.a+w*.42,G-9,p.a+w*.48,G-16+wob,p.a+w*.62,G-13);g.bezierCurveTo(p.a+w*.78,G-10,p.a+w*.9,G-15-wob,p.b+2,G-8);g.quadraticCurveTo(p.b+8,G,p.b+6,G+4);g.closePath()};
+ cut(shape,"#9fa5b3",{edge:4});g.save();shape();g.clip();const gr=g.createLinearGradient(0,G-16,0,G+4);gr.addColorStop(0,"#d6dae3");gr.addColorStop(1,"#8f95a3");g.fillStyle=gr;g.fillRect(p.a-8,G-18,w+16,24);
+ g.fillStyle="rgba(255,255,255,.85)";const sh=(time*38)%Math.max(1,w-70);g.beginPath();g.ellipse(p.a+34+sh,G-8,20,2.6,-.05,0,7);g.fill();g.beginPath();g.ellipse(p.a+w*.25,G-3,10,1.8,0,0,7);g.fill();g.restore();
+ g.fillStyle="#c9cdd6";circle(p.a+w*.72,G-9+Math.sin(time*3+p.a)*1.2,3.2);g.fill();g.strokeStyle="rgba(43,37,64,.5)";g.lineWidth=1;g.stroke();g.restore()}
+function drawValveWheel(x,y,rot){g.save();g.translate(x,y);g.rotate(rot);g.strokeStyle=INK;g.lineWidth=9;g.beginPath();g.arc(0,0,26,0,7);g.stroke();g.strokeStyle="#c9573f";g.lineWidth=6;g.beginPath();g.arc(0,0,26,0,7);g.stroke();
+ for(let k=0;k<4;k++){g.rotate(Math.PI/2);g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.moveTo(14,0);g.lineTo(25,0);g.stroke();g.strokeStyle="#c9573f";g.lineWidth=3.5;g.beginPath();g.moveTo(14,0);g.lineTo(25,0);g.stroke()}g.restore();drawRing3(x,y)}
+// Two swing rings over each crossing. Reel swings Sarah like a pendulum; Q grabs the next ring, Up lets go with the swing's speed.
+const GLAZE_RINGS=GLAZE_CROSSINGS.flatMap(c=>[{x:c.a+250,y:70},{x:c.a+500,y:70}]);
+for(const [r,track,x]of[["delivery","rails",2200],["spur","rails",1000],["caves","stafftrack",2050],["cache","deep",1100]])Object.assign(KROOMS[r],{returnTrack:track,returnPos:x});
 for(const [r,track]of[["returnRails","rails"],["returnStaff","stafftrack"],["returnDeep","deep"]])KROOMS[r]={name:"The Track Return Tunnel",w:2000,style:"cave",back:"returnOrigin",returnToTrack:track,plats:[[650,350,170],[1200,330,180]],foes:[["cup",800],["cup",1440]]};
-for(let i=0;i<3;i++)KROOMS["glazepit"+i]={name:"Below the kilns",w:1450,style:"cave",pit:i,foes:[["cup",450],["cup",800],["cup",1140]]};
+// Each drop under the gallery is a fight. Beat everyone and a trampoline drops in (the camera shows it) to bounce you back up.
+{const BIGCUP={sc:1.35,hp:5,gang:1,range:260},BIGPOT={sc:1.9,hp:7,gang:1,range:260};
+ KROOMS.glazepit0={name:"Below the kilns",w:1450,style:"cave",pit:0,foes:[["cup",500],["cup",820],["cup",1120,null,BIGCUP]]};
+ KROOMS.glazepit1={name:"Below the kilns",w:1450,style:"cave",pit:1,foes:[["pot",500,null,{hp:3}],["pot",820,null,{hp:3}],["pot",1120,null,BIGPOT]]};
+ // the third drop: the whole teapot gang, steam vents, and the hill's rolling clay balls (same speed and timing as 2-1). Platforms are the safe spots.
+ KROOMS.glazepit2={name:"Below the kilns",w:1450,style:"cave",pit:2,vents:[560,990],balls:{every:2.3,speed:520},plats:[[330,320,170],[740,300,170],[1130,320,170]],foes:[["cup",470,null,BIGCUP],["pot",860,null,BIGPOT],["cup",1230,null,BIGCUP]]};}
 let l5={},kr={},kTitleT=-99,devNotice=null,pottery=null,checkpointKilnRoom="yard";
 function resetL5(){l5={started:false,room:"yard",seen:{},flags:{},dug:{},dead:{},chests:{},carts:{},mugState:"none",mugHeight:45,mugTrim:0,mugHandle:"round",mugHeat:0,bossDone:false,done:false,fossilDigs:0,fossilDone:false};kr={}}
 resetL5();
@@ -4976,8 +5005,8 @@ Object.assign(LOOKS,{"Wheel Keeper":{...LOOKS["Mr. Umber"],top:"#e5577b",bottom:
 Object.assign(speakerColor,{"Wheel Keeper":"#c9406a","Potter":"#348a79","Kiln Clerk":"#b87439"});
 KEY_ITEMS.push("Shovel","Unfired Mug","Handmade Mug","Folded Door","Dinosaur Fossil");
 Object.assign(INFO,{
- Scoop:["Your shovel buddy. Equip with E, then Q to dig soft clay. Dab shows where the good clay is.","Equip"],
- "Unfired Mug":["Your wheel-thrown mug, still soft. Trim the foot, add a handle, then take it to the studio kiln.",null],
+ Scoop:["Your shovel buddy. Equip with E, then Q to dig. Scoop digs red clay, wherever you see it.","Equip"],
+ "Unfired Mug":["Your mug, still soft. Step 2: trim the foot and pick a handle. Step 3: the studio kiln.",null],
  "Handmade Mug":["Your own handmade mug, fired in the studio kiln. Stamped on the bottom: a tiny striped awning over a little stand. It feels like it belongs somewhere back home.","Admire"],
  "Folded Door":["Your way home. The Burrower swallowed it and coughed it back up, folded small. Unfold it somewhere roomy.",null],
  "Dinosaur Fossil":["The dinosaur fossil you uncovered in Undertown. A magnificent paper skeleton. It folds flat.","Admire"],
@@ -4993,13 +5022,13 @@ function drawScoopBody(){
 }
 function discoverScoop(){
  if(hasScoop){kilnChest("spur",2230);return}kilnChest("spur",2230);hasScoop=true;equipped="Scoop";l5.flags.scoopFound=true;burst(2230,G-75,48,["#f4c84f","#8acbb5","#fff"]);
- start([["Scoop","Fresh air! I thought I'd be in that toolbox forever. I'm Scoop."],["Sarah","A shovel with opinions. You'll fit right in."],["Scoop","Equip me with E, then press Q to dig. Most of this dirt is gritty, but Dab can spot the good clay."]]);
+ start([["Scoop","Fresh air! I thought I'd be in that toolbox forever. I'm Scoop."],["Sarah","A shovel with opinions. You'll fit right in."],["Scoop","Equip me with E, then press Q to dig. See red clay? I can dig it."]]);
 }
 function staffEntry(){
  if(has("Ball of Clay")){l5.flags.ignoredSign=true;l5.flags.staffAdmitted=true;kilnEnter("studio",180);return}
- start([["Potter","You'll need a ball of workable clay to enter the pottery studio."],["Potter",hasScoop?"Scoop can dig that pile beside the entrance. Most of it's gritty, though. Look for the good seam. Or buy clay at the Clay Store.":"You can buy clay at the Clay Store, or find Scoop in the old toolbox at the end of the abandoned spur. He can dig that pile beside this entrance."]]);
+ start([["Potter","You'll need a ball of workable clay to enter the pottery studio."],["Potter",hasScoop?"Dig the red clay beside the entrance with Scoop, or buy a ball at the Clay Store.":"You can buy clay at the Clay Store, or find Scoop in the old toolbox at the end of the abandoned spur. He can dig the red clay beside this entrance."]]);
 }
-function requirePotterMug(){if(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState))return true;start([["Potter","The next door is for potters. Make a mug first: shape it at the wheel, trim the foot, add a handle, then put it in the little kiln."]]);return false}
+function requirePotterMug(){if(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState))return true;start([["Potter","The next door is for potters. Make a mug first: shape it on the wheel, trim the foot, then put it in the kiln."]]);return false}
 function requestChapter22(){if(dlg.on||trade)return;keys.clear();devNotice={choice:0};updateAction()}
 function devNoticeChoose(){const go=devNotice.choice===0;devNotice=null;keys.clear();if(go)startLevel5();else updateAction()}
 function devNoticeKey(k,repeat){if(k==="Escape"){devNotice=null;updateAction();return}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","a","d","w","s"].includes(k))devNotice.choice=1-devNotice.choice;if((k===" "||k==="Enter")&&!repeat)devNoticeChoose()}
@@ -5020,10 +5049,10 @@ function startLevel5(){
 function kilnEnter(room,x=180,opts={}){
  if(!KROOMS[room])room="yard";kTitleT=time;l5.room=room;l5.seen[room]=true;level=5;scene="kiln";camY=0;complete=false;showEndScreen=false;fish.ph=0;keys.clear();
  SCENE_NPCS.kiln=room==="yard"?{"Wheel Keeper":PW_X+115}:room==="junction"?{"Potter":1120}:room==="studio"?{"Potter":600}:room==="gate"?{"Potter":560}:room==="waiting"?{"Kiln Clerk":440}:{};
- const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px,base],i)=>({kind,x:px,min:px-95,max:px+95,dir:i%2?1:-1,hp:kind==="prickle"?3:2,hpMax:kind==="prickle"?3:2,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:1,w:44,h:36,base:base??G,hop:0,flat:0})),tipS:{},cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
- if(room==="worm"&&!l5.bossDone){delete l5.dug["plug:worm:pC"];delete l5.flags["plugh:worm:pC"];kr.worm={hp:6,max:6,phase:"track",t:0,x:1800,dir:-1,pits:[],pillars:[{x:1000,hp:3},{x:1400,hp:3}],slabY:0,hit:false,hurt:0,cool:1.2,spit:1.5,tailX:0,tailY:G-24};if(hasScoop)equipped="Scoop"}
+ const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px,base,o={}],i)=>{const hp=o.hp??(kind==="prickle"?3:2),rg=o.range??95;return{kind,x:px,min:px-rg,max:px+rg,dir:i%2?1:-1,hp,hpMax:hp,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:o.sc??1,gang:o.gang,w:kind==="pot"?60:44,h:kind==="pot"?50:36,base:base??G,hop:0,flat:0}}),balls:[],ballT:1.2,pan:null,tipS:{},cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
+ if(room==="worm"&&!l5.bossDone){delete l5.dug["plug:worm:pC"];delete l5.flags["plugh:worm:pC"];kr.worm={hp:6,max:6,phase:"track",t:0,x:1800,dir:-1,pits:[],pillars:[{x:1000,hp:3},{x:1400,hp:3}],slabY:0,hit:false,hurt:0,cool:1.2,spit:1.5,tailX:0,tailY:G-24}}
  s.x=clamp(x-s.w/2,30,cfg.w-s.w-30);s.y=(opts.feet??G)-s.h;s.vy=0;s.ground=true;s.plat=null;s.inv=0;camera=clamp(s.x-350,0,cfg.w-W);dab.x=center()-35;dab.y=s.y+20;
- if(!opts.loading&&room==="tiles"&&!l5.flags.montyKilns){l5.flags.montyKilns=true;start([["Dab","Gray glaze, pouring over every drawing on the wall."],["Reel","Those two pipes feed it. We can shut them off."]])}
+ if(!opts.loading&&room==="tiles"&&!l5.flags.montyKilns){l5.flags.montyKilns=true;start([["Dab","Gray glaze, pouring over the paintings and puddling on the floor. Careful, it's slippery!"],["Reel","Those two pipes feed it. We can shut them off."]])}
  
  if(!opts.loading&&room==="worm"&&!l5.bossDone&&hasScoop&&!l5.flags.wormIntro){l5.flags.wormIntro=true;start([["Sarah","There it is. Give back our door!"],["Scoop","It's a digger, like me. Dig a pit where it's heading, and it'll get stuck."],["Dab","Then that yellow tail is all yours."]])}
  if(!opts.loading){kr.entry={room,x:center()};if(l5.mugState==="firing"&&room!=="studio")l5.flags.mugExplored=true}
@@ -5039,10 +5068,10 @@ function kilnTravel(to){
 }
 function kilnDoorBack(){const r=l5.room,to=KROOMS[r].back;if(to==="village"){kilnExitToVillage();return}const dest=to==="returnOrigin"?(l5.returnOrigin||"studio"):to==="route"?(l5.flags.track==="spur"?"spur":"delivery"):to;if(dest)kilnEnter(dest,to==="returnOrigin"?(KROOMS[dest].returnPos||300)-70:dest==="junction"?(r==="waiting"?550:1040):KROOMS[dest].w-180)}
 function kilnCanLeave(){const r=l5.room;
- if(r==="digmaze"&&!mineState().done)return"The path continues through the clay mine. Use Scoop to dig toward the blue lift.";
+ if(r==="digmaze"&&!mineState().done)return"Dig down through the red clay into the mine, then ride the blue lift up.";
  if(r==="rails"&&!l5.flags.track)return"Choose a track at the switch in the middle of the tunnel.";
- if(r==="studio"&&!(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState)))return"Make a mug first. Shape it, trim it, add a handle, and put it in the kiln.";
- if(r==="tiles"&&!(l5.flags.valveA&&l5.flags.valveB))return"Stop both glaze feeds. Turn the first valve and use Reel to reach the final chain.";
+ if(r==="studio"&&!(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState)))return"Make a mug first: shape it, trim it, then put it in the kiln.";
+ if(r==="tiles"&&!(l5.flags.valveA&&l5.flags.valveB))return"Shut both glaze feeds: hook the red valve wheel, then the chain at the far end.";
  if(r==="worm"&&!l5.bossDone)return"Not while that Burrower is still down here.";
  if(r==="ante"&&!hasShovel())return"Find Scoop in the old toolbox at the end of the abandoned spur before going deeper.";
  return null;
@@ -5053,12 +5082,12 @@ function kilnUpperTrack(){return ["spur","caves","upper"].includes(kilnTrack())}
 function kilnSwitch(){
  if(!kilnHasFork()||!hasReel||kr.cart?.locked)return;
  if(l5.room==="rails")l5.flags.track=kilnTrack()==="delivery"?"spur":"delivery";else if(l5.room==="stafftrack")l5.flags.staffTrack=kilnTrack()==="caves"?"store":"caves";else l5.flags.deepTrack=kilnTrack()==="upper"?"lower":"upper";
- equipped="Reel";if(kr.cart)kr.cart.hook={x:KROOMS[l5.room].w-470,y:G-100,t:.5};
+ if(kr.cart)kr.cart.hook={x:KROOMS[l5.room].w-470,y:G-100,t:.5};
 }
 function kilnBoardCart(){
  const cart=kr.cart;if(!cart||cart.tilt>.05||cart.cooldown>0)return;
  cart.riding=cart.rolling=true;cart.direction=cart.x>KROOMS[l5.room].w-500?-1:1;cart.target=null;cart.speed=0;s.x=cart.x-s.w/2;s.y=cart.y-18-s.h;s.vy=0;s.ground=true;s.plat=null;s.duck=false;s.face=cart.direction;keys.clear();
- if(kilnHasFork()){equipped="Reel";if(l5.room==="rails")l5.flags.track||="delivery";else if(l5.room==="stafftrack")l5.flags.staffTrack||="caves";else l5.flags.deepTrack||="upper"}
+ if(kilnHasFork()){if(l5.room==="rails")l5.flags.track||="delivery";else if(l5.room==="stafftrack")l5.flags.staffTrack||="caves";else l5.flags.deepTrack||="upper"}
 }
 function kilnReel(){
  if(kr.cart?.riding){if(kilnHasFork())kilnSwitch();return}
@@ -5066,9 +5095,10 @@ function kilnReel(){
  if(l5.room==="yard"&&kr.cart&&near(kr.cart.x,250)&&!l5.flags.cartClear&&!l5.flags.cartWheel){sayToast("It won't roll on three wheels.");return}
  if(l5.room==="yard"&&kr.cart&&near(kr.cart.x,250)&&!l5.flags.cartClear){l5.flags.cartClear=true;kr.cart.hook={x:kr.cart.x-55,y:kr.cart.y-36,t:.6};burst(kr.cart.x,G-65,10,["#a6d9ed","#fff"]);return}
  if(l5.room==="tiles"){
-  const i=GLAZE_CROSSINGS.findIndex(c=>(center()>c.a-210&&center()<c.a+90)||(center()>c.b-90&&center()<c.b+210));
-  if(i>=0&&s.y+s.h<G+100){startGlazeGrapple(i);return}
-  if(near(GLAZE_VALVE,200)&&!l5.flags.valveB){l5.flags.valveB=true;burst(GLAZE_VALVE,G-160,20,["#a6d9ed","#fff"]);return}
+  if(kr.swing){const r=kilnRingTarget();if(r)startKilnSwing(r,true);else letGoKilnSwing();return}
+  if(near(GLAZE_VALVE_A,110)&&!l5.flags.valveA){l5.flags.valveA=true;kr.valveSpin=1;kr.dryA=time;burst(GLAZE_VALVE_A,G-150,16,["#a6d9ed","#fff","#f4c84f"]);return}
+  {const r=kilnRingTarget();if(r&&s.y+s.h<G+100){startKilnSwing(r);return}}
+  if(near(GLAZE_VALVE,200)&&!l5.flags.valveB){l5.flags.valveB=true;kr.dryB=time;burst(GLAZE_VALVE,G-160,20,["#a6d9ed","#fff"]);return}
  }
  if(kr.cart&&Math.abs(kr.cart.x-center())<400&&!kr.cart.riding){kr.cart.target=clamp(center()+s.face*75,160,KROOMS[l5.room].w-200);return}
 }
@@ -5076,59 +5106,62 @@ function kilnDab(){
  const r=l5.room;
  if(r==="spur"&&near(1330,320)){l5.flags.spurBridge=true;burst(1380,G-30,20);return}
  if(r==="tiles")return;
- if(r==="junction"&&near(950,240)&&!l5.flags.seam){l5.flags.seam=true;burst(950,G-24,22,["#f4c84f","#fff","#e9b98c"]);return}
  const id=r+":doodle";if(!l5.chests[id]){l5.chests[id]=true;coins+=4;burst(center(),s.y,14,["#f4c84f","#fff"])}
 }
 function kilnBlocks(){const cfg=KROOMS[l5.room],b=[...(cfg.blocks||[])];for(const p of cfg.plugs||[])if(!l5.dug["plug:"+l5.room+":"+p.id])b.push({...p,plug:1});return b}
-function kilnPlugAt(){for(const p of KROOMS[l5.room].plugs||[]){if(l5.dug["plug:"+l5.room+":"+p.id])continue;const gap=s.face>0?p.x-(s.x+s.w):s.x-(p.x+p.w);if(gap>-6&&gap<46&&s.y<p.y+p.h-4&&s.y+s.h>p.y+4)return p}return null}
-function digPlug(p){if(p.peg&&kr.worm&&kr.worm.phase!=="roof"){burst(p.x+p.w/2,p.y+p.h/2,6,["#b8b3b0","#fff"]);return}const k="plugh:"+l5.room+":"+p.id;l5.flags[k]=(l5.flags[k]||0)+1;setScoopDig(s.face,0);burst(p.x+p.w/2,p.y+p.h/2,14,["#cfa57d","#f1d6b5","#fff"]);shake=.08;if(l5.flags[k]>=(p.hits||2)){l5.dug["plug:"+l5.room+":"+p.id]=true;burst(p.x+p.w/2,p.y+p.h/2,24,["#cfa57d","#e9b98c","#fff"])}}
+function kilnPlugAt(){for(const p of KROOMS[l5.room].plugs||[]){if(l5.dug["plug:"+l5.room+":"+p.id])continue;if(s.ground&&Math.abs(s.y+s.h-p.y)<8&&center()>p.x-14&&center()<p.x+p.w+14)return p}return null}
+function digPlug(p){if(p.peg&&kr.worm&&kr.worm.phase!=="roof"){burst(p.x+p.w/2,p.y+p.h/2,6,["#b8b3b0","#fff"]);return}const k="plugh:"+l5.room+":"+p.id;l5.flags[k]=(l5.flags[k]||0)+1;setScoopDig(0,1);burst(p.x+p.w/2,p.y+p.h/2,14,DIG_FX);shake=.08;if(l5.flags[k]>=(p.hits||2)){l5.dug["plug:"+l5.room+":"+p.id]=true;burst(p.x+p.w/2,p.y+p.h/2,24,DIG_FX)}}
 function kilnPlatState(p){return kr.tipS[p.key]||(kr.tipS[p.key]={t:0,down:0})}
 function updateKilnPlats(dt){for(const k in kr.tipS){const st=kr.tipS[k];if(st.down>0){st.down-=dt;if(st.down<=0){st.down=0;st.t=0}}else if(!(s.plat&&s.plat.key==k))st.t=Math.max(0,st.t-dt*.5)}
  const p=s.plat;if(p&&(p.tip||p.crack)){const st=kilnPlatState(p);st.t+=dt;if(st.t>(p.tip?.55:.45)){st.down=p.tip?1.4:3.2;st.t=0;s.ground=false;s.plat=null;burst(p.x+p.w/2,p.y+4,p.crack?16:6,p.crack?["#c58a52","#8d5a36","#fff"]:["#fff","#cfa57d"])}}}
 function drawKilnPlat(p){const st=kr.tipS?.[p.key]||{t:0,down:0};
- if(p.crack){if(st.down>0)return;const sh=st.t>0?Math.sin(time*60)*2.2*st.t/.45:0;g.save();g.translate(sh,0);cut(()=>rr(p.x,p.y,p.w,14,4),"#c58a52",{edge:5});g.strokeStyle="#8d5a36";g.lineWidth=1.6;g.beginPath();g.moveTo(p.x+p.w*.28,p.y+1);g.lineTo(p.x+p.w*.36,p.y+8);g.lineTo(p.x+p.w*.3,p.y+13);g.moveTo(p.x+p.w*.7,p.y+1);g.lineTo(p.x+p.w*.64,p.y+7);g.lineTo(p.x+p.w*.72,p.y+13);g.stroke();g.restore();return}
+ if(p.crack){if(st.down>0)return;const sh=st.t>0?Math.sin(time*60)*2.2*st.t/.45:0;g.save();g.translate(sh,0);cut(()=>rr(p.x,p.y,p.w,14,4),"#c58a52",{edge:5});paperTear(p.x+p.w*.5,p.y+2,.8);g.restore();return}
  const tilt=st.down>0?Math.min(1,(1.4-st.down)*6)*1.15:st.t>0?Math.sin(time*40)*.04*st.t/.55:0;
  cut(()=>{g.beginPath();g.moveTo(p.x+6,p.y+12);g.lineTo(p.x+24,p.y+12);g.lineTo(p.x+8,p.y+34);g.closePath()},"#8d5a36",{edge:3,shadow:false});
  g.save();g.translate(p.x+8,p.y+7);g.rotate(tilt);cut(()=>rr(-8,-7,p.w,14,4),"#d9a86a",{edge:4});g.strokeStyle="rgba(90,55,30,.35)";g.lineWidth=1.2;g.beginPath();g.moveTo(0,0);g.lineTo(p.w-20,0);g.stroke();g.restore()}
-function drawKilnBlock(b){if(b.plug){const hits=l5.flags["plugh:"+l5.room+":"+b.id]||0;cut(()=>rr(b.x,b.y,b.w,b.h,10),"#d8b991",{edge:5});g.fillStyle="rgba(150,105,70,.35)";for(let i=0;i<4;i++){g.beginPath();g.arc(b.x+b.w*(.25+(i%2)*.5),b.y+b.h*(.2+i*.2),3,0,7);g.fill()}
+function drawKilnBlock(b){if(b.plug){const hits=l5.flags["plugh:"+l5.room+":"+b.id]||0;cut(()=>rr(b.x,b.y,b.w,b.h,10),RED_CLAY,{edge:5});redClayFlecks(b.x,b.y,b.w,b.h,b.x);g.fillStyle="rgba(90,30,20,.35)";for(let i=0;i<4;i++){g.beginPath();g.arc(b.x+b.w*(.25+(i%2)*.5),b.y+b.h*(.2+i*.2),3,0,7);g.fill()}
   for(let i=0;i<hits;i++){g.strokeStyle="#9c7557";g.lineWidth=2.6;g.beginPath();g.moveTo(b.x+b.w*.3+i*8,b.y+8);g.lineTo(b.x+b.w*.6+i*4,b.y+b.h*.45);g.lineTo(b.x+b.w*.35+i*6,b.y+b.h-8);g.stroke()}return}
+ if(b.earth){cut(()=>rr(b.x,b.y,b.w,b.h,6),"#8a6a52",{edge:5});g.fillStyle="rgba(60,40,30,.28)";for(let x=b.x+14;x<b.x+b.w-8;x+=37){const h=hash(x*.37+b.y);g.beginPath();g.ellipse(x+h*12,b.y+14+h*(b.h-24),3+h*3,2+h*2,0,0,7);g.fill()}cut(()=>rr(b.x-1,b.y-3,b.w+2,8,4),"#a98767",{edge:3,shadow:false});return}
  cut(()=>rr(b.x,b.y,b.w,b.h,5),"#9a4a30",{edge:5});g.save();rr(b.x,b.y,b.w,b.h,5);g.clip();bricks(b.x,b.y,b.w,b.h,"#c8643c");g.restore();if(b.h<=30||b.w>80)cut(()=>rr(b.x-2,b.y-3,b.w+4,8,4),"#d9cbb8",{edge:3,shadow:false})}
 function kilnSolids(){
  const r=l5.room,solids=[];for(const b of kilnBlocks())solids.push(b);
- const cc=KROOMS[r].crawl;if(cc&&!s.duck)solids.push({x:cc[0],w:cc[1]-cc[0],y:G-112,h:68});
+ const cc=KROOMS[r].crawl;if(cc&&!s.duck&&!kr.cart?.riding)solids.push({x:cc[0],w:cc[1]-cc[0],y:G-112,h:68,crawl:1});
  if(r==="yard"&&!l5.flags.cartClear)solids.push({x:kr.cart.x-55,w:110,y:G-95,h:95});
- for(const d of kilnDigs())if(d.wall&&!l5.dug[d.id])solids.push({x:d.x-40,w:80,y:G-175,h:175});
  return solids;
 }
+// RED CLAY: the one look that means "Scoop can dig this". Deep red with lighter flecks, used for every diggable thing in Level 2.
+const RED_CLAY="#b4472f",DIG_FX=[RED_CLAY,"#d0674a","#fff"];
+function redClayFlecks(x,y,w,h,seed=0){g.fillStyle="rgba(255,190,160,.35)";for(let k=0;k<Math.max(3,(w*h)/900|0);k++){const a=hash(seed+k*3.7),b=hash(seed*1.3+k*5.1);g.beginPath();g.ellipse(x+6+a*(w-12),y+6+b*(h-12),2.6,1.6,a*3,0,7);g.fill()}}
 function kilnDigs(){
  const r=l5.room;
- if(r==="junction")return[{id:"entryClay",x:950,repeatClay:true},{id:"service",x:1640,wall:true,tunnel:true}];
- if(r==="caves")return[{id:"caveA",x:660,wall:true},{id:"treasureA",x:1020},{id:"caveB",x:1780,wall:true},{id:"treasureB",x:2210},{id:"caveC",x:3000,wall:true}];
+ if(r==="junction")return[{id:"entryClay",x:950,repeatClay:true},{id:"service",x:1640,tunnel:true}];
+ if(r==="caves")return[{id:"treasureA",x:1020},{id:"treasureB",x:2210}];
  if(r==="deep")return[{id:"railCache",x:2690}];
  if(r==="spur")return[{id:"oldCache",x:2000}];
+ if(r==="mine")return[{id:"mineCache",x:420}];
  return[];
 }
 function kilnDig(d){
- if(!hasShovel()){start([["Dab","Soft clay. A shovel would get through it."]]);return}
- if(d.repeatClay){l5.flags.clayAttempts=(l5.flags.clayAttempts||0)+1;burst(d.x,G-15,12,["#cfa57d","#b7ada0","#fff"]);if(l5.flags.seam){addItem("Ball of Clay");l5.dug[d.id]=true;sayToast("Got a Ball of Clay!")}else sayToast("Too gritty. Dab can spot the good clay.");return}
- const strikes=d.wall?3:1;l5.flags[d.id+":hits"]=(l5.flags[d.id+":hits"]||0)+1;burst(d.x,G-55,15,["#cfa57d","#f1d6b5","#fff"]);
- if(l5.flags[d.id+":hits"]>=strikes){l5.dug[d.id]=true;if(!d.wall){coins+=12;addItem("Turnip");if(d.id==="oldCache")addItem("Health Potion")}}
+ if(!hasShovel()){start([["Dab","Red clay. A shovel would get through it."]]);return}
+ if(d.repeatClay){burst(d.x,G-15,14,[RED_CLAY,"#d0674a","#fff"]);addItem("Ball of Clay");l5.dug[d.id]=true;sayToast("Got a Ball of Clay!");return}
+ const strikes=d.wall?3:1;l5.flags[d.id+":hits"]=(l5.flags[d.id+":hits"]||0)+1;burst(d.x,G-55,15,DIG_FX);
+ if(l5.flags[d.id+":hits"]>=strikes){l5.dug[d.id]=true;if(d.tunnel){burst(d.x,G-10,24,[RED_CLAY,"#d0674a","#fff"]);return}if(!d.wall){coins+=12;addItem("Turnip");if(d.id==="oldCache")addItem("Health Potion")}}
 }
 function kilnShovel(){
- if(l5.room==="digmaze"){if(kr.mine){mineDig();return}if(near(520,90)){enterMine();return}}
- if(!hasShovel()||kr.shovelT>0)return;equipped="Scoop";kr.shovelT=.32;scoopSwingT=.32;scoopMode="strike";
+ if(l5.room==="digmaze"){if(near(520,90)&&!l5.flags.mineHole){l5.flags.mineHole=true;setScoopDig(0,1);burst(520,G-10,26,[RED_CLAY,"#d0674a","#fff"]);shake=.15;enterMine();return}}
+ if(!hasShovel()||kr.shovelT>0||equipped!=="Scoop")return;kr.shovelT=.32;scoopSwingT=.32;scoopMode="strike";
  if(kr.worm&&shovelWorm())return;
  const plug=kilnPlugAt();if(plug){digPlug(plug);return}
- const d=kilnDigs().find(d=>!l5.dug[d.id]&&Math.abs(d.x-center())<125&&s.y+s.h>G-100);if(d){if(d.wall)setScoopDig(Math.sign(d.x-center())||s.face,0);else setScoopDig(0,1);kilnDig(d)}else setScoopDig(0,1);
+ const d=kilnDigs().find(d=>!l5.dug[d.id]&&Math.abs(d.x-center())<70&&s.ground&&s.y+s.h>G-6);setScoopDig(0,1);if(d)kilnDig(d);
 }
-function kilnJab(){if(kr.mine){mineAttack(2);return}if(kr.worm&&strikeWormTail())return;if(prizeWheelOn()&&Math.abs(center()+s.face*40-PW_X)<70&&popPrizeWheel())return;const hx=center()+s.face*55;for(const f of kr.foes||[])if(f.alive&&Math.abs(f.x-hx)<48&&s.y+s.h>(f.base??G)-(f.kind==="prickle"?100:75)&&s.y<(f.base??G))hitKilnFoe(f)}
-function hitKilnFoe(f){if(f.inv>0||!f.alive)return;const base=f.base??G;f.hp--;f.inv=.45;f.dir*=-1;burst(f.x,base-35,10,["#fff","#cfa57d"]);if(f.hp<=0){f.alive=false;l5.dead[l5.room+":"+f.i]=true;coins++;gainXP(f.kind==="prickle"?"Prickles":"Teacup Monster",f.x,base-65)}}
+function kilnJab(){if(kr.mine){mineAttack(2);return}if(kr.worm&&strikeWormTail())return;if(prizeWheelOn()&&Math.abs(center()+s.face*40-PW_X)<70&&popPrizeWheel())return;const hx=center()+s.face*55;for(const f of kr.foes||[])if(f.alive&&Math.abs(f.x-hx)<48+(f.sc-1)*30&&s.y+s.h>(f.base??G)-(f.kind==="prickle"?100:75*f.sc)&&s.y<(f.base??G))hitKilnFoe(f)}
+function hitKilnFoe(f){if(f.inv>0||!f.alive)return;const base=f.base??G;f.hp--;f.inv=.45;f.dir*=-1;burst(f.x,base-35,10,["#fff","#cfa57d"]);if(f.hp<=0){f.alive=false;l5.dead[l5.room+":"+f.i]=true;coins++;gainXP(f.kind==="prickle"?"Prickles":f.kind==="pot"?"Teapot Monster":"Teacup Monster",f.x,base-65)}}
 function potterTalk(){
  const opts=[hasShovel()?"About Scoop":"Where can I find Scoop?","Ask about the gray tiles","Can I try the pottery wheel?","Buy clay or a pot","Goodbye"];
  start([["Potter","The gray is coming from down in the clay caves. What do you need?",opts,i=>{
-  if(i===0){start([["Potter",hasScoop?"Scoop digs soft ground. The good clay runs in seams. Dab has a knack for spotting them.":"Scoop is in the old toolbox at the end of the abandoned spur. Take the spur at the freight fork; the return tunnels let you try another track."]]);return}
+  if(i===0){start([["Potter",hasScoop?"Scoop digs red clay. That's the only kind worth digging down here.":"Scoop is in the old toolbox at the end of the abandoned spur. Take the spur at the freight fork; the return tunnels let you try another track."]]);return}
   if(i===1){l5.flags.tilesClue=true;start([["Potter","The kilns started firing gray tiles on their own this morning. They're covering the drawings underneath."],["Dab","Then we need to stop those kilns."]]);return}
-  if(i===2){start([["Potter","Absolutely. The first lump of clay is on me. Pull up your mug on the pottery wheel, trim the foot, and add a handle. The little studio kiln can fire it."]]);return}
+  if(i===2){start([["Potter","Absolutely. The first lump of clay is on me. Step 1: shape it on the wheel. Step 2: trim the foot at the bench and pick a handle. Step 3: into the little kiln."]]);return}
   if(i===3)openClaySupplies(()=>potterTalk());
  }]]);
 }
@@ -5141,7 +5174,8 @@ function clerkTalk(){
 }
 function kilnChest(id,x){if(l5.chests[id])return;l5.chests[id]=true;coins+=20;addItem("Turnip",2);if(id==="spur")addItem("Soup");burst(x,G-40,24,["#f4c84f","#fff"]);sayToast("Treasure: 20 coins and supplies!")}
 function kilnInteract(){
- if(l5.room==="digmaze"){if(kr.mine)return mineInteract();if(near(520,65))return["Climb down into the clay mine",enterMine]}
+ if(l5.room==="digmaze"){if(near(520,65)&&l5.flags.mineHole)return["Climb down into the clay mine",()=>enterMine()];if(mineState().done&&near(minePoint(24,12).x,60))return["Ride the lift down",()=>enterMine(true)]}
+ if(l5.room==="mine"&&s.ground){if(near(100,45)&&s.y+s.h<G-700)return["Climb the ladder out",()=>{kilnEnter("digmaze",600);camY=0}];if(near(1700,60)&&s.y+s.h>G-6)return["Ride the lift up",()=>{kr.liftUp={t:0};keys.clear()}]}
  if(!s.ground&&!kr.cart?.riding)return null;const r=l5.room,cfg=KROOMS[r],at=(x,n=45)=>Math.abs(center()-x)<n;
  if(kr.cart?.riding){if(kilnHasFork()&&!kr.cart.locked)return["Switch track (Q)",kilnSwitch];return["Leave cart (Down)",()=>kilnLeaveCart(false)]}
  if(cfg.returnTrack&&at(cfg.returnPos,45))return["Explore the track-return tunnel",openTrackReturn];
@@ -5151,6 +5185,8 @@ function kilnInteract(){
  if(hasScoop&&kilnPlugAt())return["Dig the soft clay (Q / F)",kilnShovel];
  if(l5.room==="yard"&&at(PW_X+115,45))return["Talk to the Wheel Keeper",wheelKeeper,true];
  if(prizeWheelOn()&&!kr.wheelRoll&&at(PW_X,70))return[l5.flags.freeSpin?"Look at the prize wheel":"Spin the prize wheel",()=>l5.flags.freeSpin?start([["Wheel Keeper","One spin per visitor. House rules."]]):wheelKeeper()];
+ const bossLock=r==="worm"&&!l5.bossDone;
+ if(bossLock&&(at(80)||at(cfg.w-80,55)))return["Try the door",()=>sayToast("Locked until the Burrower is beaten.")];
  if(at(80)&&cfg.back)return["Back through the tunnel",kilnDoorBack];
  if(kr.cart&&kr.cart.tilt<.05&&at(kr.cart.x,85))return["Get in the cart",kilnBoardCart];
  if(kilnHasFork()&&at(cfg.w-470,65))return["Set track switch",kilnSwitch];
@@ -5158,21 +5194,19 @@ function kilnInteract(){
  if(r==="junction"){
   if(at(550))return["LEFT — Visitors",()=>{l5.flags.leftDoor=true;kilnEnter("waiting",180)}];
   if(at(1040))return["Enter the pottery studio",staffEntry];
-  if(at(1640)&&l5.dug.service)return["Diggers maintenance tunnel",()=>{if(requirePotterMug())kilnEnter("caves",260)}];
+  if(at(1640)&&l5.dug.service)return["Climb down the hole",()=>{if(requirePotterMug())kilnEnter("caves",260)}];
  }
  if(r==="waiting"){
   if(at(400,70))return["Talk to the kiln clerk",clerkTalk];
  }
  if(r==="studio"){
   if(at(600,70))return["Talk to the potter",potterTalk];
-  if(at(1250,70))return["Make a mug on the wheel",beginMug];
-  if(at(1570,65))return[l5.mugState==="pulled"?"Trim the foot of your mug":"Inspect the trimming bench",()=>{if(l5.mugState==="pulled")startTrim();else start([["Potter","Pull a mug at the wheel first, then bring it here to trim its foot."]])}];
-  if(at(1880,65))return["Use the studio kiln",mugKiln];
+  if(at(1250,70))return[l5.mugState==="none"?"Step 1: shape a mug on the wheel":"Look at the wheel",beginMug];
+  if(at(1570,65))return[l5.mugState==="pulled"?"Step 2: trim the foot":"Look at the trimming bench",()=>{if(l5.mugState==="pulled")startTrim();else start([["Potter",l5.mugState==="none"?"Step 1 first: shape your mug on the wheel.":"That foot is trimmed. Step 3 is the kiln."]])}];
+  if(at(1880,65))return[l5.mugState==="trimmed"?"Step 3: put your mug in the kiln":"Look at the kiln",mugKiln];
   if(at(2320)&&l5.flags.honest&&hasShovel())return["Clerks service passage — gallery",()=>{if(requirePotterMug())kilnEnter("tiles",180)}];
  }
  if(r==="tiles"){
-  if(at(900,80)&&!l5.flags.valveA)return["Close glaze feed A",()=>{l5.flags.valveA=true;burst(900,G-90,12)}];
-  if(at(GLAZE_VALVE,100)&&!l5.flags.valveB)return["Pull the glaze-feed chain",()=>{equipped="Reel";kilnReel()}];
  }
  if(r==="gate"){
   if(at(560,70))return["Talk to the potter",gatePotter];
@@ -5184,13 +5218,12 @@ function kilnInteract(){
  if(r==="exit"){
   if(at(550)&&!l5.done&&has("Folded Door"))return["Unfold the door",recoverKilnDoor];
   if(at(550)&&l5.done)return["Take the door home",returnFromKiln];
-  if(at(850))return["Studio service cart",()=>kilnEnter("studio",1880)];
  }
  if(cfg.pit!=null&&l5.flags["galleryPitWon"+cfg.pit]&&at(170,60))return["Bounce back up",()=>startGlazeBounce(cfg.pit)];
- const dig=kilnDigs().find(d=>!l5.dug[d.id]&&at(d.x,100));if(dig)return[hasShovel()?"Dig soft clay (Q / F)":"Inspect soft clay",()=>{if(hasScoop)kilnShovel();else kilnDig(dig)}];
  if(cfg.next&&!cfg.exitAt&&!kilnHasFork()&&at(cfg.w-80,55))return["Enter the tunnel",()=>{const reason=kilnCanLeave();if(reason)start([["Dab",reason]]);else kilnTravel(cfg.next)}];
  return null;
 }
+function drawDigHole(x){cut(()=>{g.beginPath();g.ellipse(x,G+3,44,12,0,0,7)},"#1d1926",{edge:3,shadow:false});g.strokeStyle="#9c754e";g.lineWidth=4;for(const dx of[-14,14]){g.beginPath();g.moveTo(x+dx,G-18);g.lineTo(x+dx,G+8);g.stroke()}g.lineWidth=3;g.beginPath();g.moveTo(x-14,G-9);g.lineTo(x+14,G-9);g.stroke()}
 function drawCrawlRock(a,b){
  // A low squeeze under a boulder. The prize shows in the gap, so the way in is the clue.
  g.fillStyle="#1d1926";g.beginPath();g.roundRect(a-4,G-48,b-a+8,50,[18,18,0,0]);g.fill();
@@ -5233,23 +5266,26 @@ function kilnPlatforms(){
  if(l5.room==="spur"&&l5.flags.spurBridge)p.push({x:1240,y:G,w:300});
  return p;
 }
-function kilnVents(){return l5.room==="tiles"&&l5.flags.valveA&&l5.flags.valveB?[]:KROOMS[l5.room].vents||[]}
+function kilnVents(){const cfg=KROOMS[l5.room];if(cfg.pit!=null&&l5.flags["galleryPitWon"+cfg.pit])return[];return l5.room==="tiles"&&l5.flags.valveA&&l5.flags.valveB?[]:cfg.vents||[]}
 function kilnGround(x){
- if(l5.room==="tiles"&&GLAZE_CROSSINGS.some((c,i)=>l5.flags["galleryFloor"+i]&&x>c.a&&x<c.b))return false;
+ const drops=kilnDropFloors();if(drops.some(f=>x>f.a&&x<f.b))return !drops.some(f=>l5.flags[f.k]&&x>f.a&&x<f.b);
  return !(KROOMS[l5.room].gaps||[]).some(([a,b])=>x>a&&x<b);
 }
-function startGlazeGrapple(i){
- if(kr.grapple||kr.bounce||!hasReel)return;const c=GLAZE_CROSSINGS[i],right=center()<(c.a+c.b)/2;
- equipped="Reel";keys.clear();kr.grapple={i,t:0,x:center(),feet:s.y+s.h,to:right?c.b+85:c.a-85};s.ground=false;s.vy=0;s.plat=null;s.face=right?1:-1;
-}
-function openTrackReturn(){const cfg=KROOMS[l5.room];l5.returnOrigin=l5.room;kilnEnter(cfg.returnTrack==="rails"?"returnRails":cfg.returnTrack==="stafftrack"?"returnStaff":"returnDeep",180)}
-function startTrackReturnBounce(){const track=KROOMS[l5.room].returnToTrack;if(!track||kr.returnBounce)return;keys.clear();kr.returnBounce={track,t:0};s.x=KROOMS[l5.room].w-170-s.w/2;s.vy=0;s.ground=false}
-function startGlazeBounce(i){if(kr.bounce||!l5.flags["galleryPitWon"+i])return;keys.clear();kr.bounce={i,t:0};s.x=170-s.w/2;s.ground=false;s.vy=0}
+function kilnRingTarget(){if(l5.room!=="tiles")return null;const cur=kr.swing?.r,mv=kr.swing?Math.sign(Math.cos(kr.swing.th)*kr.swing.w)||s.face:s.face;let best=null;
+ for(const r of GLAZE_RINGS){if(r===cur)continue;const dx=(r.x-center())*mv;if(dx>(s.ground?20:-20)&&dx<330&&r.y<s.y+40&&(!best||dx<(best.x-center())*mv))best=r}return best}
+function startKilnSwing(r,keepV){const dx=center()-r.x,dy=Math.max(10,s.y-r.y),L=clamp(Math.hypot(dx,dy),180,300),th=Math.atan2(dx,dy);
+ let vx,vy;if(keepV&&kr.swing){const w=kr.swing;vx=w.L*Math.cos(w.th)*w.w;vy=-w.L*Math.sin(w.th)*w.w}else{vx=s.ground?s.face*160:(kr.flyVx||0);vy=s.ground?0:s.vy}
+ kr.swing={r,L,th,w:(vx*Math.cos(th)-vy*Math.sin(th))/L,t:0,upOff:false};kr.flyVx=0;s.ground=false;s.plat=null;burst(r.x,r.y,8,["#fff","#f4c84f"])}
+function letGoKilnSwing(drop){const w=kr.swing;kr.swing=null;if(drop){kr.flyVx=0;s.vy=60;return}const vx=w.L*Math.cos(w.th)*w.w,vy=-w.L*Math.sin(w.th)*w.w;kr.flyVx=vx;s.vy=Math.min(vy,0)-260;s.ground=false;s.face=Math.sign(vx)||s.face}
+function updateKilnSwing(dt){const w=kr.swing,r=w.r;w.t+=dt;const dir=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);
+ w.w+=(-(1450/w.L)*Math.sin(w.th)+dir*2.2*Math.cos(w.th))*dt;w.w*=1-dt*.15;w.th=clamp(w.th+w.w*dt,-1.4,1.4);
+ s.x=r.x+w.L*Math.sin(w.th)-s.w/2;s.y=r.y+w.L*Math.cos(w.th)-4;s.vy=0;s.ground=false;s.plat=null;if(Math.abs(w.w)>.2)s.face=Math.sign(w.w*Math.cos(w.th))||s.face;
+ const up=keys.has("w")||keys.has("ArrowUp");if(!up)w.upOff=true;if(up&&w.upOff&&w.t>.15)letGoKilnSwing();else if((keys.has("s")||keys.has("ArrowDown"))&&w.t>.15)letGoKilnSwing(true);
+ camera=clamp(s.x-350,0,worldW()-W)}
+function startGlazeBounce(i){if(kr.bounce||kr.swing||!l5.flags["galleryPitWon"+i])return;keys.clear();kr.bounce={i,t:0};s.x=170-s.w/2;s.ground=false;s.vy=0}
 function updateGlazeTravel(dt){
  if(kr.returnBounce){const b=kr.returnBounce;b.t+=dt;s.y=G-s.h-b.t*920;if(b.t>=.65){l5.carts[b.track]=300;kilnEnter(b.track,240)}return true}
- if(kr.grapple){const a=kr.grapple;a.t+=dt;const u=Math.min(1,a.t/1.65),k=u*u*(3-2*u);s.x=a.x+(a.to-a.x)*k-s.w/2;s.y=a.feet+(G-a.feet)*u-Math.sin(u*Math.PI)*210-s.h;s.vy=0;s.ground=false;
-  if(u===1){kr.grapple=null;s.y=G-s.h;s.ground=true}camera=clamp(s.x-350,0,worldW()-W);return true;
- }
+ if(kr.swing){updateKilnSwing(dt);return true}
  if(kr.bounce){const b=kr.bounce;b.t+=dt;s.y=G-s.h-b.t*920;if(b.t>=.65)kilnEnter("tiles",GLAZE_CROSSINGS[b.i].a-100);return true}
  return false;
 }
@@ -5260,7 +5296,12 @@ function kilnCartExit(upper=kilnUpperTrack()){
  kilnEnter(to,180,{cartArrival:aboard});if(aboard){kilnBoardCart();kr.cart.speed=speed;l5.carts[to]=kr.cart.x}
 }
 function updateKiln(dt){
- const cfg=KROOMS[l5.room];s.inv=Math.max(0,s.inv-dt);kr.shovelT=Math.max(0,(kr.shovelT||0)-dt);
+ const cfg=KROOMS[l5.room];
+ if(kr.liftUp){kr.liftUp.t+=dt;s.x=1700-s.w/2;s.y=G-s.h-kr.liftUp.t*520;s.vy=0;s.ground=false;camY=clamp(s.y-260,cfg.top??0,0);camera=clamp(s.x-350,0,cfg.w-W);if(kr.liftUp.t>2.2){mineState().done=true;kilnEnter("digmaze",2380);camY=0}return}
+ // Reward pan: show the trampoline dropping in, then come back. Nothing moves or hurts meanwhile.
+ if(kr.pan){const p=kr.pan;p.t+=dt;const e=u=>u*u*(3-2*u),k=p.t<.7?e(p.t/.7):p.t<1.9?1:p.t<2.6?1-e((p.t-1.9)/.7):0;camera=p.from+(0-p.from)*k;
+  if(p.t>.85&&!p.thud){p.thud=1;shake=.25;burst(170,G-20,24,["#f4c84f","#7cc6f2","#fff"])}if(p.t>=2.6){kr.pan=null;camera=p.from}keys.clear();return}
+ s.inv=Math.max(0,s.inv-dt);kr.shovelT=Math.max(0,(kr.shovelT||0)-dt);if(kr.valveSpin){kr.valveSpin=Math.max(0,kr.valveSpin-dt*.6);kr.valveRot=(kr.valveRot||0)+kr.valveSpin*dt*9}
  if(l5.mugState==="firing"){l5.mugHeat+=dt;if(l5.mugHeat>=25)l5.mugState="fired"}
  if(kr.mine){updateMine(dt);return}
  if(updateGlazeTravel(dt))return;
@@ -5282,19 +5323,19 @@ function updateKiln(dt){
   // Both exits are visible before the switch locks. The selected rail rises smoothly.
   const lift=kilnHasFork()&&kilnUpperTrack()?140*clamp((cart.x-(cfg.w-620))/340,0,1):0;
   cart.y=G-12-lift;l5.carts[l5.room]=cart.x;
-  if(riding){const aim=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);if(aim)s.face=aim;s.x=cart.x-s.w/2;s.y=cart.y-18-s.h;s.vy=0;s.ground=true;s.plat=null;s.duck=false;s.walk=0}
+  if(riding){const aim=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);if(aim)s.face=aim;s.x=cart.x-s.w/2;s.y=cart.y-18-s.h;s.vy=0;s.ground=true;s.plat=null;{const cc=cfg.crawl;s.duck=!!(cc&&cart.x+50>cc[0]&&cart.x-50<cc[1])};s.duck=false;s.walk=0}
   if(riding&&kilnHasFork()&&cart.x>=cfg.w-780&&!l5.flags.switchExplained){l5.flags.switchExplained=true;camera=clamp(s.x-200,0,cfg.w-W);start([["Reel","Two tracks, two doors! Press Q to hook the switch and change tracks while we're rolling. Pick before we reach the fork."]]);return}
  }
- if(!riding){let dir=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground;const oldX=s.x,cc=cfg.crawl,inCrawl=cc&&oldFeet>G-20&&oldX+s.w>cc[0]&&oldX<cc[1];if(inCrawl){s.duck=true;s.vy=Math.max(0,s.vy)}if((s.kickT||0)>0){s.kickT-=dt;s.x=clamp(s.x+s.kickV*dt,15,cfg.w-s.w-15)}else s.x=clamp(s.x+dir*(s.duck?90:245)*dt,15,cfg.w-s.w-15);
+ if(!riding){let dir=(keys.has("d")||keys.has("ArrowRight")?1:0)-(keys.has("a")||keys.has("ArrowLeft")?1:0);s.duck=(keys.has("s")||keys.has("ArrowDown"))&&s.ground;const oldX=s.x,cc=cfg.crawl,inCrawl=cc&&oldFeet>G-20&&oldX+s.w>cc[0]&&oldX<cc[1];if(inCrawl){s.duck=true;s.vy=Math.max(0,s.vy)}if((s.kickT||0)>0){s.kickT-=dt;s.x=clamp(s.x+s.kickV*dt,15,cfg.w-s.w-15)}else{const sp=dir*(s.duck?90:245);if(onGlaze()){s.slipV=(s.slipV??sp)+(sp-(s.slipV??sp))*Math.min(1,dt*1.1)}else s.slipV=sp;s.x=clamp(s.x+s.slipV*dt,15,cfg.w-s.w-15)}if(kr.flyVx){if(s.ground)kr.flyVx=0;else{s.x=clamp(s.x+kr.flyVx*dt,15,cfg.w-s.w-15);kr.flyVx*=1-dt*.4}}
   if(inCrawl&&!has("Breakfast Plate Recipe")&&Math.abs(center()-(cc[0]+cc[1])/2)<30){addItem("Breakfast Plate Recipe");sayToast("Got the Breakfast Plate Recipe!");burst(center(),G-30,22,["#f4c84f","#fff","#e7a84f"])}if(dir)s.face=dir;s.walk=dir&&s.ground?s.walk+dt*14:0;
-  if(l5.room==="tiles"&&s.ground&&oldFeet>=G-3){const i=GLAZE_CROSSINGS.findIndex(c=>center()>c.a+8&&center()<c.b-8);if(i>=0&&!l5.flags["galleryFloor"+i]){l5.flags["galleryFloor"+i]=true;burst(center(),G,20,["#a57c59","#d8b991","#fff"])}}
+  if(s.ground&&oldFeet>=G-3){const fl=kilnDropFloors().find(f=>center()>f.a+8&&center()<f.b-8&&!l5.flags[f.k]);if(fl){l5.flags[fl.k]=true;shake=.2;burst(center(),G,22,["#a57c59","#d8b991","#fff"])}}
   for(const wall of kilnSolids())if(s.x+s.w>wall.x&&s.x<wall.x+wall.w&&s.y+s.h>wall.y+3&&s.y<wall.y+(wall.h??999)){const side=oldX+s.w<=wall.x+2?1:oldX>=wall.x+wall.w-2?-1:0;if(side>0)s.x=wall.x-s.w;else if(side<0)s.x=wall.x+wall.w;if(side&&wall.wall&&!s.ground){s.wallAt=time;s.wallSide=side;if(s.vy>140)s.vy=140}}
   const oldTop=s.y;s.vy+=1450*dt;s.y+=s.vy*dt;s.ground=false;s.plat=null;
   for(const b of kilnBlocks())if(s.vy<0&&s.x+s.w>b.x+3&&s.x<b.x+b.w-3&&s.y<b.y+b.h&&oldTop>=b.y+b.h-6){s.y=b.y+b.h;s.vy=0}
   const ps=kilnPlatforms();for(const b of kilnBlocks())ps.push({x:b.x,y:b.y,w:b.w,block:1});if(kilnGround(center()))ps.push({x:s.x-30,y:G,w:s.w+60});
   for(const p of ps)if(s.vy>=0&&s.x+s.w>p.x&&s.x<p.x+p.w&&oldFeet<=p.y+8&&s.y+s.h>=p.y){s.y=p.y-s.h;s.vy=0;s.ground=true;s.plat=p;if(p.moving)s.x+=p.dx}
   const cart=kr.cart;if(cart&&cart.tilt<.05&&cart.cooldown<=0&&s.vy>=0&&Math.abs(center()-cart.x)<48&&oldFeet<=cart.y-47&&s.y+s.h>=cart.y-52){kilnBoardCart();riding=true}
-  if(s.y>G+160){if(l5.room==="tiles"){const i=GLAZE_CROSSINGS.findIndex(c=>center()>c.a&&center()<c.b);if(i>=0){kilnEnter("glazepit"+i,240,{feet:-20});s.ground=false;return}}kilnFall();return}
+  if(s.y>G+160){if(l5.room==="tiles"){const i=GLAZE_CROSSINGS.findIndex(c=>center()>c.a&&center()<c.b);if(i>=0){kilnEnter("glazepit"+i,240,{feet:-20});s.ground=false;s.inv=1.5;return}}kilnFall();return}
  }
  if(kr.tipS)updateKilnPlats(dt);
  if(cfg.coins)cfg.coins.forEach(([x,y],i)=>{const k=l5.room+":coin"+i;if(!l5.chests[k]&&Math.abs(center()-x)<24&&s.y<y+14&&s.y+s.h>y-14){l5.chests[k]=true;coins++;burst(x,y,8,["#f4c84f","#fff"])}});
@@ -5304,23 +5345,27 @@ function updateKiln(dt){
   if(f.kind==="prickle"&&Math.abs(center()-f.x)<560){const prev=f.fireClock||0;f.fireClock=prev+dt;if(prev<2.7&&f.fireClock>=2.7)f.shootDir=Math.sign(center()-f.x)||f.dir;
    if(f.fireClock>=3.4){f.fireClock=0;const dir=f.shootDir||f.dir;kr.fireballs.push({x:f.x+dir*30,y:G-58,vx:dir*230,t:0})}
   }
-  const h=f.kind==="prickle"?90:34,fb=f.base??G;if(Math.abs(center()-f.x)<(s.w/2+(f.kind==="prickle"?22:20))&&s.y+s.h>fb-h&&s.y<fb){if(f.kind!=="prickle"&&s.vy>0&&oldFeet<=fb-h+16){s.vy=-450;hitKilnFoe(f)}else if(f.inv<=0)kilnDamage()}
+  const h=f.kind==="prickle"?90:(f.kind==="pot"?44:34)*f.sc,fb=f.base??G;if(Math.abs(center()-f.x)<(s.w/2+(f.kind==="prickle"?22:(f.kind==="pot"?26:20)*f.sc))&&s.y+s.h>fb-h&&s.y<fb){if(f.kind!=="prickle"&&s.vy>0&&oldFeet<=fb-h+16){s.vy=-450;hitKilnFoe(f)}else if(f.inv<=0)kilnDamage()}
  }
  for(const ball of kr.fireballs){ball.t+=dt;ball.x+=ball.vx*dt;if(ball.arc){ball.vy+=900*dt;ball.y+=ball.vy*dt;if(ball.y>G-14){ball.y=G-14;ball.vy=0;ball.arc=0;ball.vx=Math.sign(ball.vx||1)*190;burst(ball.x,G-8,6,["#f6c15e","#e96537"])}}
   if(kr.cart?.riding&&Math.abs(ball.x-kr.cart.x)<62&&ball.y>kr.cart.y-53&&ball.y<kr.cart.y+12){ball.t=9;burst(ball.x,ball.y,6,["#f6c15e","#c4ac8b"])}
   else if(ball.x>s.x-9&&ball.x<s.x+s.w+9&&ball.y>s.y-9&&ball.y<s.y+s.h+9){ball.t=9;kilnDamage()}
  }kr.fireballs=kr.fireballs.filter(b=>b.t<(b.life||2.8));
  if(cfg.returnToTrack&&s.ground&&Math.abs(center()-(cfg.w-170))<48)startTrackReturnBounce();
- if(cfg.pit!=null){const key="galleryPitWon"+cfg.pit;if(!l5.flags[key]&&kr.foes.every(f=>!f.alive)){l5.flags[key]=true;burst(170,G-30,24,["#f4c84f","#7cc6f2","#fff"])}
+ if(cfg.balls&&!l5.flags["galleryPitWon"+cfg.pit]){kr.ballT-=dt;if(kr.ballT<=0){kr.ballT=cfg.balls.every;kr.balls.push({x:cfg.w+40,y:G,dir:-1,speed:cfg.balls.speed,rot:0});shake=Math.max(shake,.12)}}
+ for(const b of kr.balls||[]){b.x+=b.dir*b.speed*dt;b.rot+=b.dir*b.speed*dt/32;if(b.x<-60||b.x>KROOMS[l5.room].w+60)b.dead=true;const cx=b.x,cy=G-32,px=clamp(cx,s.x,s.x+s.w),py=clamp(cy,s.y,s.y+s.h);if(Math.hypot(cx-px,cy-py)<26)kilnDamage()}
+ if(kr.balls)kr.balls=kr.balls.filter(b=>!b.dead);
+ if(cfg.pit!=null){const key="galleryPitWon"+cfg.pit;if(!l5.flags[key]&&kr.foes.every(f=>!f.alive)){l5.flags[key]=true;kr.balls=[];kr.pan={t:0,from:camera};keys.clear()}
   if(l5.flags[key]&&s.ground&&Math.abs(center()-170)<48)startGlazeBounce(cfg.pit);
  }
  camera=clamp(s.x-(riding&&kilnHasFork()?200:350),0,cfg.w-W);if(cfg.top!=null){const ty=clamp(s.y-260,cfg.top,0);camY+=(ty-camY)*Math.min(1,dt*6)}else camY=0;
 }
 function kilnDamage(){if(s.inv>0)return;hurtHP(1);s.inv=1.3;s.vy=-260;if(health<=0)crumple()}
 function beginMug(){
- if(l5.mugState!=="none"){start([["Potter",l5.mugState==="pulled"?"Bring your mug to the trimming bench, just to the right.":l5.mugState==="trimmed"?"Your mug is ready for the little studio kiln.":"You've already made your mug. Check the studio kiln if it's still firing."]]);return}
+ if(l5.mugState!=="none"){start([["Potter",l5.mugState==="pulled"?"Step 2: carry it to the trimming bench, just to the right.":l5.mugState==="trimmed"?"Step 3: put it in the little kiln.":"Your mug is in the kiln. I'll bring it to you at the Master Kiln."]]);return}
  pottery={stage:"pull",height:20,t:0,presses:0,hits:0};keys.clear();
 }
+const TRIM_ZONE=.5;
 function startTrim(){pottery={stage:"trim",height:l5.mugHeight,t:0,presses:0,hits:0};keys.clear()}
 function potteryKey(k,repeat){
  if(k==="Escape"){pottery=null;keys.clear();return}
@@ -5332,18 +5377,17 @@ function updatePottery(dt){pottery.t+=dt;if(pottery.stage==="pull"&&keys.has(" "
 function potteryAction(){
  if(!pottery)return;
  if(pottery.stage==="pull"){l5.mugHeight=Math.round(pottery.height);l5.mugState="pulled";pottery=null;keys.clear();if(!has("Unfired Mug"))addItem("Unfired Mug");return}
- const angle=(pottery.t*2.6)%(Math.PI*2);if(Math.abs(angle-Math.PI*1.5)<.65)pottery.hits++;pottery.presses++;
+ const angle=(pottery.t*2.6)%(Math.PI*2);if(Math.abs(angle-Math.PI*.5)<TRIM_ZONE)pottery.hits++;pottery.presses++;pottery.flash={t:pottery.t,ok:Math.abs(angle-Math.PI*.5)<TRIM_ZONE};
  if(pottery.presses>=3){l5.mugTrim=pottery.hits;pottery=null;keys.clear();start([["Potter","A proper little foot! What kind of handle?",["Round handle","Heart handle","A gloriously crooked handle"],i=>{l5.mugHandle=["round","heart","crooked"][i];l5.mugState="trimmed"}]])}
 }
 function mugKiln(){
- if(l5.mugState==="trimmed"){removeItem("Unfired Mug");l5.mugState="firing";l5.mugHeat=0;l5.flags.mugExplored=false;start([["Potter","Into the kiln it goes! It'll fire while you go on ahead. I'll bring it to you when it's done."]]);return}
- if(l5.mugState==="fired"){l5.mugState="collected";addItem("Handmade Mug");start([["Potter","Your mug is ready! A "+l5.mugHandle+" handle and a personality all its own."]]);return}
- start([["Potter",l5.mugState==="firing"?"Still firing. Go on ahead, and I'll bring it to you.":l5.mugState==="collected"?"Keep that mug. You made it yourself.":"Pull your mug at the wheel, trim the foot, and add a handle first."]]);
+ if(l5.mugState==="trimmed"){removeItem("Unfired Mug");l5.mugState="firing";l5.mugHeat=0;l5.flags.mugExplored=false;start([["Potter","Step 3: into the kiln it goes! It fires while you go on ahead. I'll meet you at the Master Kiln with it."]]);return}
+ start([["Potter",l5.mugState==="firing"||l5.mugState==="fired"?"Step 3 is done. Your mug is firing. Go on ahead, and I'll bring it to you at the Master Kiln.":l5.mugState==="collected"?"Keep that mug. You made it yourself.":l5.mugState==="pulled"?"Step 2 first: trim the foot at the bench.":"Step 1 first: shape your mug on the wheel."]]);
 }
 function digTownFossil(){if(l5.fossilDone||!hasShovel())return;setScoopDig(0,1);l5.fossilDigs++;burst(2940,G-80,22,["#9d7955","#f3ead2","#fff"]);if(l5.fossilDigs>=3){l5.fossilDone=true;l2.boneGot=true;addItem("Dinosaur Fossil");addItem("Dino Bone");coins+=30;start([["Dab","A whole dinosaur! And it folds flat. Of course it does."],["Sarah","One bone came loose. A really, really big one."],["Dab","Somebody we know would LOVE that."]],()=>sayToast("Got the Dino Bone!"))}}
 const MASTER_X=1240;
 function gatePotter(){
- if(l5.mugState!=="collected"&&!has("Handmade Mug")){start([["Potter","There you are! I brought your mug straight from the kiln. Still warm."],["Sarah","It's… actually really nice."],["Potter","Spoken like a real potter. The Master Kiln only opens for potters. Show it your mug."]],()=>{l5.mugState="collected";addItem("Handmade Mug");sayToast("Got the Handmade Mug!")});return}
+ if(l5.mugState!=="collected"&&!has("Handmade Mug")){start([["Potter","There you are! Your mug, straight from the kiln. Still warm."],["Sarah","It's… actually really nice."],["Potter","Spoken like a real potter. The Master Kiln only opens for potters. Show it your mug."]],()=>{l5.mugState="collected";addItem("Handmade Mug");sayToast("Got the Handmade Mug!")});return}
  start([["Potter",l5.flags.masterOpen?"Mind the Burrower down there. And mind your mug.":"The Master Kiln only opens for potters. Show that round door your mug."]]);
 }
 function openMasterKiln(){l5.flags.masterOpen=true;flash=.5;shake=.3;burst(MASTER_X,G-105,40,["#f4c84f","#fff","#e69a4e"]);
@@ -5354,7 +5398,8 @@ function drawMasterKiln(){const x=MASTER_X,open=l5.flags.masterOpen;g.save();g.t
    g.fillStyle="#3c3048";rr(x-17,cy-22,34,40,7);g.fill();g.strokeStyle="#3c3048";g.lineWidth=7;g.beginPath();g.arc(x+19,cy-2,11,-1.4,1.4);g.stroke();
    if(has("Handmade Mug")){g.save();g.globalAlpha=.4+Math.sin(time*3)*.25;g.strokeStyle="#f4c84f";g.lineWidth=3;g.beginPath();g.arc(x,cy,62,0,7);g.stroke();g.restore()}}
  else{g.save();g.globalAlpha=.6+Math.sin(time*2)*.15;const gl=g.createRadialGradient(x,cy,6,x,cy,70);gl.addColorStop(0,"rgba(255,236,170,.95)");gl.addColorStop(1,"rgba(255,160,80,0)");g.fillStyle=gl;g.beginPath();g.arc(x,cy,70,0,7);g.fill();g.restore();
-   cut(()=>{g.beginPath();g.ellipse(x-72,cy,12,56,0,0,7)},"#8c6a7a",{edge:4,shadow:false})}}
+   cut(()=>{g.beginPath();g.ellipse(x-72,cy,12,56,0,0,7)},"#8c6a7a",{edge:4,shadow:false})}
+ drawPadlock("master",x,cy+58,116,116,!open,1.1)}
 function recoverKilnDoor(){start([["Sarah","Here goes. Carefully…"],["Dab","It's working! Look at the color. That's our door, all right."]],()=>{l5.done=true;l4.doorGone=false;removeItem("Folded Door");burst(550,G-80,40,["#4a9a85","#f4c84f","#fff"])})}
 function returnFromKiln(){
  if(!l5.done)return;level=2;l2.hub=true;l2.hubStep=Math.max(3,l2.hubStep||0);complete=false;showEndScreen=false;kr={};keys.clear();goScene("festival",DOOR2_X,FLOOR2.y-s.h);checkpointScene="festival";checkpoint=700-s.w/2;checkpointY=null;checkpointShop=null;camY=clamp(s.y-150,FLOOR2.y-250,0);
@@ -5363,15 +5408,15 @@ function returnFromKiln(){
 function objectiveL5(){
  if(l5.done)return"Take the door home. The Pottery Degree is for the Potter in town.";
  if(kr.worm)return"Beat the Kiln Burrower with Scoop.";
- if(l5.flags.ch23){if(l5.room==="digmaze")return kr.mine?"Dig toward the blue lift.":mineState().done?"Head on toward the Burrower.":"Climb down into the clay mine.";return"Find the Burrower and win back the door."}
+ if(l5.flags.ch23){if(l5.room==="mine")return"Dig down through the red clay plugs to the lift.";if(l5.room==="digmaze")return kr.mine?"Find the blue lift.":mineState().done?"Head on toward the Burrower.":"Dig down through the red clay into the mine.";return"Find the Burrower and win back the door."}
  if(l5.room==="gate")return l5.flags.masterOpen?"Enter the Master Kiln.":has("Handmade Mug")?"Show the round door your mug.":"Talk to the Potter.";
  if(!l5.flags.cartClear)return"Get the tipped cart rolling.";
  if(!hasShovel())return"Find Scoop at the end of the abandoned spur.";
- if(!["firing","fired","collected"].includes(l5.mugState))return l5.seen.studio?"Make a mug in the pottery studio.":"Bring a ball of good clay to the pottery studio.";
+ if(!["firing","fired","collected"].includes(l5.mugState))return l5.seen.studio?"Make a mug in the pottery studio.":"Bring a ball of red clay to the pottery studio.";
  if(l5.room==="tiles")return"Shut off both gray glaze feeds.";
  return"Follow the Burrower's tunnel to the Master Kiln.";
 }
-function beatsL5(){return[["Fix the cart",l5.flags.cartClear],["Choose a freight track",!!l5.flags.track],["Find Scoop",hasShovel()],["Dig good clay",l5.flags.seam||l5.mugState!=="none"],["Make a mug",["firing","fired","collected"].includes(l5.mugState)],["Shut off the gray glaze",l5.flags.valveA&&l5.flags.valveB],["Open the Master Kiln",l5.flags.masterOpen],["Dig through the clay mine",mineState().done],["Beat the Kiln Burrower",l5.bossDone],["Win back the door",l5.done]]}
+function beatsL5(){return[["Fix the cart",l5.flags.cartClear],["Choose a freight track",!!l5.flags.track],["Find Scoop",hasShovel()],["Dig red clay",!!l5.dug.entryClay||has("Ball of Clay")||l5.mugState!=="none"],["Make a mug",["firing","fired","collected"].includes(l5.mugState)],["Shut off the gray glaze",l5.flags.valveA&&l5.flags.valveB],["Open the Master Kiln",l5.flags.masterOpen],["Dig through the clay mine",mineState().done],["Beat the Kiln Burrower",l5.bossDone],["Win back the door",l5.done]]}
 
 // The Kiln Burrower: Scoop's final exam.
 // 1) it tunnels toward Sarah; a pit dug in its path traps it and the tail pops up.
@@ -5381,27 +5426,31 @@ const WORM_SLAB={x:950,w:500,y:G-250};
 function wormTail(w){return{x:clamp(w.x-w.dir*230,170,2230),y:G-24}}
 function updateWorm(dt){
  const w=kr.worm;w.t+=dt;w.hurt=Math.max(0,w.hurt-dt);w.cool=Math.max(0,(w.cool||0)-dt);
+ if(w.angry&&["track","warn","bite"].includes(w.phase)){w.decoys||=[{x:500,dir:1},{x:1800,dir:-1}];for(const d of w.decoys){d.x+=d.dir*230*dt;if(d.x<260||d.x>2060)d.dir*=-1;if(Math.random()<dt*10)burst(d.x,G-4,1,DIG_FX);if(w.pits.some(p=>Math.abs(p.x-d.x)<20))d.x+=d.dir*40}
+  w.throwT=(w.throwT??2)-dt;if(w.throwT<=0&&w.phase==="track"){w.throwT=3.2;const dir=Math.sign(center()-w.x)||1;kr.balls.push({x:w.x+dir*30,y:G,dir,speed:520,rot:0});burst(w.x,G-20,14,DIG_FX);shake=Math.max(shake,.12)}}
  if(w.phase==="track"){const sp=200+(w.max-w.hp)*25,tx=clamp(center(),200,2100);if(Math.abs(tx-w.x)>4){w.dir=Math.sign(tx-w.x);w.x+=w.dir*Math.min(Math.abs(tx-w.x),sp*dt)}
-  if(Math.random()<dt*14)burst(w.x-w.dir*18,G-4,1,["#c9a27e","#e8cfae"]);
+  if(Math.random()<dt*14)burst(w.x-w.dir*18,G-4,1,DIG_FX);
   const pit=w.pits.find(p=>Math.abs(p.x-w.x)<20);if(pit){w.pits=w.pits.filter(p=>p!==pit);w.x=pit.x;w.phase="stuck";w.t=0;w.hit=false;const tl=wormTail(w);w.tailX=tl.x;w.tailY=tl.y;shake=.3;burst(w.x,G-20,26,["#c9a27e","#e8cfae","#fff"]);return}
   if(w.cool<=0&&Math.abs(tx-w.x)<22&&s.y+s.h>G-150){w.phase="warn";w.t=0;w.target=w.x}}
  else if(w.phase==="warn"){if(w.t>.75){w.phase="bite";w.t=0;shake=.25;burst(w.target,G-10,18,["#c9a27e","#e8cfae"])}}
  else if(w.phase==="bite"){if(w.t>.2&&w.t<.95&&Math.abs(center()-w.target)<62&&s.y+s.h>G-150)kilnDamage();if(w.t>1.3){w.phase="track";w.t=0;w.cool=1.1}}
- else if(w.phase==="stuck"){if((w.hit&&w.t>w.hitT+.7)||w.t>4.2){if(w.hp<=3&&!w.roofDone){w.phase="climb";w.t=0;shake=.4}else{w.phase="track";w.t=0;w.cool=1.4}}}
+ else if(w.phase==="stuck"){if((w.hit&&w.t>w.hitT+.7)||w.t>4.2){if(w.hp<=3&&!w.roofDone){w.phase="roar";w.t=0;w.angry=true;shake=.6}else{w.phase="track";w.t=0;w.cool=1.4}}}
+ else if(w.phase==="roar"){shake=Math.max(shake,.25);if(Math.random()<dt*30)burst(w.x+(Math.random()-.5)*80,G-40-Math.random()*60,1,["#fff3dc","#e96537"]);if(w.t>1.5){w.phase="climb";w.t=0}}
  else if(w.phase==="climb"){if(w.t>1.6){w.phase="roof";w.t=0;w.x=WORM_SLAB.x+WORM_SLAB.w/2}}
- else if(w.phase==="roof"){w.dir=center()<w.x?-1:1;w.spit-=dt;if(w.spit<=0){w.spit=2.3;kr.fireballs.push({x:w.x+w.dir*40,y:WORM_SLAB.y-30,vx:clamp((center()-w.x)/1.15,-430,430),vy:-240,arc:1,t:0,life:4.4})}
+ else if(w.phase==="roof"){w.dir=center()<w.x?-1:1;w.spit-=dt;if(w.spit<=0){w.spit=2.3;w.alt=!w.alt;if(w.alt){const dir=Math.sign(center()-w.x)||1;kr.balls.push({x:w.x+dir*(WORM_SLAB.w/2+40),y:G,dir,speed:520,rot:0})}else kr.fireballs.push({x:w.x+w.dir*40,y:WORM_SLAB.y-30,vx:clamp((center()-w.x)/1.15,-430,430),vy:-240,arc:1,t:0,life:4.4})}
   const pegGone=l5.dug["plug:worm:pC"];if(pegGone&&w.pillars.every(p=>p.hp<=0)){w.phase="fall";w.t=0;shake=.6}}
- else if(w.phase==="fall"){w.slabY=Math.min(G-34-WORM_SLAB.y,900*w.t*w.t);if(w.t>.75){w.roofDone=true;w.phase="dazed";w.t=0;w.hp--;w.hurt=.5;shake=.8;w.slabY=G-34-WORM_SLAB.y;w.x=WORM_SLAB.x+WORM_SLAB.w/2;w.dir=center()<w.x?1:-1;const tl=wormTail(w);w.tailX=tl.x;w.tailY=tl.y;kr.fireballs=[];burst(w.x,G-20,50,["#c8643c","#e9b98c","#fff"]);if(w.hp<=0)defeatWorm()}}
+ else if(w.phase==="fall"){w.slabY=Math.min(G-34-WORM_SLAB.y,900*w.t*w.t);if(w.t>.75){w.roofDone=true;w.phase="dazed";w.t=0;w.hp=Math.max(1,w.hp-1);w.hurt=.5;shake=.8;w.slabY=G-34-WORM_SLAB.y;w.x=WORM_SLAB.x+WORM_SLAB.w/2;w.dir=center()<w.x?1:-1;const tl=wormTail(w);w.tailX=tl.x;w.tailY=tl.y;kr.fireballs=[];burst(w.x,G-20,50,["#c8643c","#e9b98c","#fff"])}}
  else if(w.phase==="dazed"){if(w.t>6.5){w.phase="track";w.t=0;w.cool=1.5}}
 }
 function strikeWormTail(){const w=kr.worm;if(!w)return false;if(!["stuck","dazed"].includes(w.phase))return false;
- if(Math.abs(center()+s.face*35-w.tailX)>115||Math.abs(s.y+s.h-w.tailY)>140)return false;
+ const hx=center()+s.face*35,onTail=Math.abs(hx-w.tailX)<=115&&Math.abs(s.y+s.h-w.tailY)<=140,onHead=Math.abs(hx-w.x)<=95&&s.y+s.h>G-170;
+ if(!onTail&&!onHead)return false;
  if(w.hurt>0||(w.phase==="stuck"&&w.hit))return true;
  w.hp--;w.hit=true;w.hitT=w.t;w.hurt=.45;burst(w.tailX,w.tailY-8,28,["#f4cb57","#7bd6ca","#fff"]);shake=.2;if(w.hp<=0)defeatWorm();return true}
 function shovelWorm(){const w=kr.worm;if(strikeWormTail())return true;
- if(w.phase==="roof"){const p=w.pillars.find(p=>p.hp>0&&Math.abs(center()+s.face*30-p.x)<58&&s.y+s.h>G-6);if(p){p.hp--;setScoopDig(s.face,0);shake=.12;burst(p.x,G-120,18,["#cfa57d","#f1d6b5","#fff"]);return true}}
+ if(w.phase==="roof"){const p=w.pillars.find(p=>p.hp>0&&Math.abs(center()-(p.x+60))<45&&s.y+s.h>G-6);if(p){p.hp--;setScoopDig(0,1);shake=.12;burst(p.x,G-120,18,DIG_FX);return true}}
  if(kilnPlugAt())return false;
- if(s.ground&&s.y+s.h>G-4){const x=clamp(center()+s.face*40,240,2080);if(w.pits.length<3&&!w.pits.some(p=>Math.abs(p.x-x)<80)&&!w.pillars.some(p=>Math.abs(p.x-x)<40&&p.hp>0)){w.pits.push({x,t:0});setScoopDig(0,1);burst(x,G-10,16,["#cfa57d","#e9b98c","#fff"])}else{setScoopDig(0,1);burst(x,G-6,5,["#cfa57d"])}return true}
+ if(s.ground&&s.y+s.h>G-4){const x=clamp(center()+s.face*40,240,2080);if(w.pits.length<3&&!w.pits.some(p=>Math.abs(p.x-x)<80)&&!w.pillars.some(p=>Math.abs(p.x-x)<40&&p.hp>0)){w.pits.push({x,t:0});setScoopDig(0,1);burst(x,G-10,16,DIG_FX)}else{setScoopDig(0,1);burst(x,G-6,5,DIG_FX)}return true}
  return false}
 function defeatWorm(){const w=kr.worm;l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;kr.wormGone={x:w.x,t:0};kr.fireballs=[];burst(w.x,G-60,60,["#35b8b2","#e9b98c","#fff","#f4c84f"]);
  start([["Dab","It's coughing something up!"],["Sarah","Our door! All folded up, but it's our door!"],["Dab","And… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Scoop","Look at the glaze lines. They're running in color again."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],
@@ -5464,10 +5513,10 @@ function drawKiln(){
  if(flue){const gl=g.createLinearGradient(0,cfg.top-200,0,G);gl.addColorStop(0,"rgba(255,170,90,.35)");gl.addColorStop(1,"rgba(255,170,90,0)");g.fillStyle=gl;g.fillRect(0,cfg.top-300,cfg.w,G-cfg.top+300)}
  else if(cave){const cy0=cfg.top||0;g.save();g.translate(0,cy0);g.fillStyle="#282335";g.fillRect(0,-400,cfg.w,475);for(let x=0;x<cfg.w;x+=140){cut(()=>{g.beginPath();g.moveTo(x,60);g.lineTo(x+35,135+(x%3)*7);g.lineTo(x+75,65);g.closePath()},"#574255",{edge:4,shadow:false})}g.restore()}
  else if(!flue)bgProp(()=>{{for(let x=0;x<cfg.w;x+=440){if(x<camera-240||x>camera+W+20)continue;cut(()=>rr(x,130,12,310,4),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,12,310,"rgba(60,30,15,.2)",x,true);cut(()=>rr(x,130,220,11,5),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,220,11,"rgba(60,30,15,.2)",x+1);g.strokeStyle="#a77a5b";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(x+12,170);g.lineTo(x+40,141);g.stroke()}}});
- for(let x=0;x<cfg.w;x+=80){if(!kilnGround(x+40))continue;const base=cave?"#a57c59":"#cda06f";g.fillStyle=mixHex(base,"#3a2010",.3);g.fillRect(x,G,80,110);
+ for(let x=0;x<cfg.w;x+=80){if(!kilnGround(x+40))continue;const base=l5.room==="worm"&&x+40>240&&x+40<2080?RED_CLAY:cave?"#a57c59":"#cda06f";g.fillStyle=mixHex(base,"#3a2010",.3);g.fillRect(x,G,80,110);
    for(let r=0;r<4;r++)for(let c=0;c<(r%2?3:2);c++){const tw=r%2?26:40,tx=x+c*tw+(r%2?1:0),ty=G+r*26+(r?2:0),h=hash(tx*.13+r*5.1);g.fillStyle=mixHex(base,h<.5?"#ffffff":"#5a3020",.04+h*.1);g.beginPath();g.roundRect(tx+1.5,ty+1.5,tw-3,23,5);g.fill();g.fillStyle="rgba(255,255,255,.25)";g.fillRect(tx+5,ty+3,tw-10,2)}
    g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(x,G);g.lineTo(x+80,G);g.stroke();g.strokeStyle=inkFor(base);g.lineWidth=1.8;g.beginPath();g.moveTo(x,G);g.lineTo(x+80,G);g.stroke();g.lineWidth=2}
- for(const [a,b] of(cfg.gaps||[])){g.fillStyle="#221e2c";g.fillRect(a,G,b-a,H-G);if(cfg.cart&&!kilnHasFork())for(let px=a+30;px<b-10;px+=70){cut(()=>{g.beginPath();g.moveTo(px-4,G);g.lineTo(px+4,G);g.lineTo(px+10,H);g.lineTo(px-10,H);g.closePath()},"#7a5e4e",{edge:3,shadow:false});g.strokeStyle="rgba(122,94,78,.8)";g.lineWidth=3;g.beginPath();g.moveTo(px,G+8);g.lineTo(px+70,H-10);g.stroke()}}
+ for(const [a,b] of(cfg.gaps||[])){if(l5.room==="yard"&&!l5.flags.yardDrop){for(const x of[a+70,(a+b)/2,b-70])paperTear(x,G+3);continue}g.fillStyle="#221e2c";g.fillRect(a,G,b-a,H-G);if(cfg.cart&&!kilnHasFork())for(let px=a+30;px<b-10;px+=70){cut(()=>{g.beginPath();g.moveTo(px-4,G);g.lineTo(px+4,G);g.lineTo(px+10,H);g.lineTo(px-10,H);g.closePath()},"#7a5e4e",{edge:3,shadow:false});g.strokeStyle="rgba(122,94,78,.8)";g.lineWidth=3;g.beginPath();g.moveTo(px,G+8);g.lineTo(px+70,H-10);g.stroke()}}
  if(["yard","delivery","tiles"].includes(l5.room))bgProp(()=>{for(let x=350;x<cfg.w;x+=680)kKiln(x,l5.room!=="tiles"||!(l5.flags.valveA&&l5.flags.valveB))},.7);
  if(cfg.crawl)drawCrawlRock(cfg.crawl[0],cfg.crawl[1]);
  for(const b of kilnBlocks())drawKilnBlock(b);
@@ -5478,29 +5527,36 @@ function drawKiln(){
  if(kr.cart&&!kilnHasFork())kRail(l5.room==="yard"?625:100,cfg.w-220,G-12);
  if(l5.room==="spur"&&!l5.flags.spurBridge)kilnHiddenSparkle(1380,G-46);
  if(kilnHasFork())drawKilnFork();
- if(l5.room==="junction"){kDoor(550,"VISITORS");kDoor(1040,"STAFF","#6b8e83");if(l5.dug.service)kDoor(1640,"","#9c754e");npc("Potter",1120)}
+ if(l5.room==="junction"){kDoor(550,"VISITORS");kDoor(1040,"STAFF","#6b8e83");if(l5.dug.service)drawDigHole(1640);npc("Potter",1120)}
  if(l5.room==="waiting"){npc("Kiln Clerk",440,1,-32);paneledCounter(290,220,46,"#bf946b","#8d5a36");for(let x=695;x<1000;x+=150)armchair(x,G,"#b18caa")}
  if(l5.room==="studio"){
   npc("Potter",600);bgProp(()=>{for(let x=760;x<1100;x+=240)drawStack(x,G,2,.8)});
-  drawMugWheel(1250);drawTrimBench(1570);kKiln(1880,l5.mugState==="firing",true);if(l5.mugState==="fired")drawPersonalMug(1880,G-90,.7);
-  if(l5.flags.honest)kDoor(2320,"","#6b8e83");
+  drawMugWheel(1250);drawTrimBench(1570);kKiln(1880,l5.mugState==="firing"||l5.mugState==="fired",true);
+  if(l5.flags.honest){kDoor(2320,"","#6b8e83");drawPadlock("studioPass",2320,G,58,140,!(has("Handmade Mug")||["firing","fired","collected"].includes(l5.mugState)))}
  }
  if(l5.room==="tiles"){
-  for(let x=350;x<2750;x+=230){cut(()=>rr(x,G-220,130,110,4),l5.flags.valveA&&l5.flags.valveB?"#e6b49a":"#9c9a9b",{edge:5});g.fillStyle=l5.flags.valveA?"#e1a45e":"#77787e";g.fillRect(x+12,G-205,106,10);if(l5.flags.valveA&&l5.flags.valveB){g.fillStyle="#8ec8cf";g.fillRect(x+12,G-188,106,64);g.fillStyle="#f6d56b";circle(x+92,G-169,12);g.fill();g.fillStyle="#72a271";g.beginPath();g.moveTo(x+12,G-124);g.lineTo(x+48,G-170);g.lineTo(x+90,G-124);g.fill()}else{g.strokeStyle="#73717a";g.lineWidth=7;g.beginPath();g.moveTo(x+20,G-170);g.lineTo(x+110,G-150);g.moveTo(x+20,G-140);g.lineTo(x+110,G-165);g.stroke()}}
-  g.strokeStyle=l5.flags.valveA?"#7ca883":"#c38b59";g.lineWidth=6;g.beginPath();g.arc(900,G-65,18,0,7);g.moveTo(882,G-65);g.lineTo(918,G-65);g.moveTo(900,G-83);g.lineTo(900,G-47);g.stroke();g.strokeStyle="#c9c5b7";g.lineWidth=5;g.beginPath();g.moveTo(GLAZE_VALVE,150);g.lineTo(GLAZE_VALVE,290);g.stroke();g.strokeStyle="#f4c84f";g.lineWidth=4;g.beginPath();g.arc(GLAZE_VALVE,301,12,0,7);g.stroke();
+  const cover=(l5.flags.valveA?0:.5)+(l5.flags.valveB?0:.5);
+  bgProp(()=>{for(let x=350;x<4700;x+=460){cut(()=>rr(x,G-232,136,112,6),"#9c754e",{edge:4});g.fillStyle="#8ec8cf";g.fillRect(x+10,G-222,116,92);g.fillStyle="#f6d56b";circle(x+98,G-202,11);g.fill();g.fillStyle="#72a271";g.beginPath();g.moveTo(x+10,G-130);g.quadraticCurveTo(x+50,G-180,x+92,G-130);g.fill();g.fillStyle="#e7a8c0";g.beginPath();g.moveTo(x+60,G-130);g.quadraticCurveTo(x+100,G-165,x+126,G-130);g.fill();
+    if(cover>0){const h=92*cover;g.fillStyle="#a7acb8";g.beginPath();g.moveTo(x+10,G-222);g.lineTo(x+126,G-222);g.lineTo(x+126,G-222+h);for(let i=6;i>=0;i--)g.quadraticCurveTo(x+10+i*19.3+9,G-222+h+(i%2?9:-2),x+10+i*19.3,G-222+h);g.closePath();g.fill();g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.ellipse(x+40,G-214,18,2.5,0,0,7);g.fill()}}
+   // feed pipes along the ceiling, pouring into their puddles
+   for(const [feed,x0,x1] of[["A",500,1130],["B",2300,4500]]){g.fillStyle="#8d8a96";g.fillRect(x0,34,x1-x0,16);for(const p of GLAZE_PUDDLES.tiles.filter(p=>p.feed===feed)){const px=(p.a+p.b)/2;g.fillRect(px-8,34,16,90);g.fillRect(px-13,118,26,10);
+     if(!l5.flags["valve"+feed]){g.fillStyle="#a7acb8";g.fillRect(px-6,128,12,G-138);g.fillStyle="rgba(255,255,255,.6)";g.fillRect(px-3,128,3,G-138);g.fillStyle="#8d8a96"}}}
+   g.fillStyle="#8d8a96";g.fillRect(GLAZE_VALVE_A-8,34,16,G-34);},.75);
+  drawValveWheel(GLAZE_VALVE_A,G-80,kr.valveRot||0);
+  g.strokeStyle="#c9c5b7";g.lineWidth=5;g.beginPath();g.moveTo(GLAZE_VALVE,40);g.lineTo(GLAZE_VALVE,286);g.stroke();drawRing3(GLAZE_VALVE,301);
+  for(const p of GLAZE_PUDDLES.tiles){const dt0=kr["dry"+p.feed];if(!l5.flags["valve"+p.feed])drawGlazePuddle(p);else if(dt0&&time-dt0<1.6)drawGlazePuddle(p,1-(time-dt0)/1.6)}
+  for(const r of GLAZE_RINGS){g.strokeStyle="#88818b";g.lineWidth=4;g.setLineDash([7,4]);g.beginPath();g.moveTo(r.x,0);g.lineTo(r.x,r.y-16);g.stroke();g.setLineDash([]);drawRing3(r.x,r.y)}
   for(const [i,c] of GLAZE_CROSSINGS.entries()){
-   if(l5.flags["galleryFloor"+i]){g.fillStyle="#221e2c";g.fillRect(c.a,G,c.b-c.a,H-G)}else{g.strokeStyle="#9b785b";g.lineWidth=1;for(let x=c.a+40;x<c.b;x+=130){g.beginPath();g.moveTo(x,G+4);g.lineTo(x+9,G+15);g.lineTo(x+4,G+23);g.stroke()}}
-   g.strokeStyle="#88818b";g.lineWidth=5;g.beginPath();g.moveTo(c.hook,75);g.lineTo(c.hook,145);g.stroke();g.strokeStyle="#f4c84f";g.lineWidth=5;g.beginPath();g.arc(c.hook,160,16,0,7);g.stroke();
+   if(l5.flags["galleryFloor"+i]){g.fillStyle="#221e2c";g.fillRect(c.a,G,c.b-c.a,H-G)}else for(const x of[c.a+90,(c.a+c.b)/2,c.b-90])paperTear(x,G+3);
   }
  }
- if(l5.room==="junction"&&!l5.dug.entryClay){if(l5.flags.seam){g.strokeStyle="#f4c84f";g.lineWidth=4;g.lineCap="round";g.beginPath();g.moveTo(920,G-6);g.quadraticCurveTo(940,G-20,955,G-14);g.quadraticCurveTo(968,G-8,982,G-20);g.stroke();g.fillStyle="#fff7c9";for(const [sx,sy] of[[930,G-16],[962,G-12],[978,G-24]]){g.globalAlpha=.6+Math.sin(time*4+sx)*.35;star(sx,sy,3,1.2);g.fill()}g.globalAlpha=1}else kilnHiddenSparkle(955,G-40)}
- for(const d of kilnDigs())if(!l5.dug[d.id]){if(d.wall){cut(()=>rr(d.x-40,G-175,80,175,16),"#d8b991",{edge:6});for(let i=0;i<(l5.flags[d.id+":hits"]||0);i++){g.strokeStyle="#9c7557";g.lineWidth=3;g.beginPath();g.moveTo(d.x-20+i*15,G-140);g.lineTo(d.x-8+i*15,G-90);g.lineTo(d.x-24+i*15,G-30);g.stroke()}}else{cut(()=>{g.beginPath();g.ellipse(d.x,G-8,44,18,0,Math.PI,0);g.closePath()},"#d8b991",{edge:4});kt("×",d.x,G-12,21,"#8a634e","center")}}
+ for(const d of kilnDigs())if(!l5.dug[d.id]){if(d.wall){cut(()=>rr(d.x-40,G-175,80,175,16),RED_CLAY,{edge:6});redClayFlecks(d.x-40,G-175,80,175,d.x);for(let i=0;i<(l5.flags[d.id+":hits"]||0);i++){g.strokeStyle="#6e2618";g.lineWidth=3;g.beginPath();g.moveTo(d.x-20+i*15,G-140);g.lineTo(d.x-8+i*15,G-90);g.lineTo(d.x-24+i*15,G-30);g.stroke()}}else{cut(()=>{g.beginPath();g.ellipse(d.x,G-2,46,24,0,Math.PI,0);g.closePath()},RED_CLAY,{edge:4});redClayFlecks(d.x-40,G-24,80,20,d.x)}}
  for(const [i,x] of(kilnVents()).entries()){const active=(time+i*1.9)%4.8>2.5&&(time+i*1.9)%4.8<4.1;cut(()=>rr(x-28,G-8,56,10,3),"#69656c",{edge:3});if(active){g.save();g.globalAlpha=.5;g.fillStyle="#fff3dc";for(let j=0;j<4;j++){g.beginPath();g.ellipse(x+Math.sin(time*5+j)*9,G-30-j*22,18+j*4,24,0,0,7);g.fill()}g.restore()}else if((time+i*1.9)%4.8>1.8)kt("!",x,G-25,24,"#c94c36","center")}
  drawPrizeWheel();
  if(kr.cart){drawKilnCartLine();kCartMissing=l5.room==="yard"&&!l5.flags.cartWheel;kCart(kr.cart.x,kr.cart.y,kr.cart.tilt);kCartMissing=false}
  for(const f of kr.foes){if(!f.alive&&f.flat>=1)continue;if(f.kind==="prickle"){groundShadow(f.x,G+2,20);sprite(f.x,G,72,170,drawSpikeBody,{sx:.52*f.dir,sy:.52,alpha:f.alive?1:1-f.flat});if(f.alive&&(f.fireClock||0)>2.7){g.fillStyle="#f59a47";g.beginPath();g.ellipse(f.x+(f.shootDir||f.dir)*13,G-59,7,5,0,0,7);g.fill();g.fillStyle="#ffe7a4";circle(f.x+(f.shootDir||f.dir)*17,G-59,3);g.fill()}if(f.hp<f.hpMax&&f.alive)drawKilnHealth(f.x,G-108,f.hp,f.hpMax)}else drawWare(f)}
  for(const ball of kr.fireballs){g.save();g.translate(ball.x,ball.y);g.scale(Math.sign(ball.vx),1);g.fillStyle="#e96537";g.beginPath();g.moveTo(-20,-7);g.quadraticCurveTo(-6,-4,-16,-14);g.quadraticCurveTo(18,-12,12,5);g.quadraticCurveTo(0,15,-20,7);g.closePath();g.fill();g.fillStyle="#ffc969";g.beginPath();g.ellipse(4,0,8,7,0,0,7);g.fill();g.restore()}
- if(cfg.back==="village"||cfg.openBack)drawKilnTunnel(80,true);else if(cfg.back)kDoor(80,"","#836b77");if(cfg.openNext)drawKilnTunnel(cfg.w-80,true);else if(cfg.next&&!kilnHasFork())kDoor(cfg.w-80,"","#82608f");
+ if(cfg.back==="village"||cfg.openBack)drawKilnTunnel(80,true);else if(cfg.back)kDoor(80,"","#836b77");if(cfg.openNext)drawKilnTunnel(cfg.w-80,true);else if(cfg.next&&!kilnHasFork()&&!cfg.exitAt)kDoor(cfg.w-80,"","#82608f");if(l5.room==="worm"){drawPadlock("wormIn",80,G,58,140,!l5.bossDone);drawPadlock("wormOut",cfg.w-80,G,58,140,!l5.bossDone)}
  if(l5.room==="spur")drawChest(2200,G-38,!!l5.chests.spur,"#cfaa65");
  if(l5.room==="cache"||l5.room==="staffstore")drawChest(550,G-38,!!l5.chests[l5.room+":freight"],"#cfaa65");
  
@@ -5509,9 +5565,13 @@ function drawKiln(){
  if(kr.cart&&!kilnHasFork()){const x=cfg.w-165;cut(()=>rr(x,G-57,10,57,3),"#aa7951",{edge:4});cut(()=>rr(x-16,G-57,42,13,3),"#b98c60",{edge:4})}
  if(cfg.save){groundShadow(cfg.save,G+2,20);sprite(cfg.save,G-10+Math.sin(time*2)*3,50,50,drawSaveBody)}
  if(l5.room==="gate"){drawMasterKiln();npc("Potter",560)}
- if(l5.room==="exit"){if(l5.done)kDoor(550,"HOME","#4a9a85");else{g.save();g.globalAlpha=.35+Math.sin(time*2)*.15;g.strokeStyle="#4a9a85";g.lineWidth=3;g.setLineDash([7,6]);g.strokeRect(514,G-145,72,145);g.restore()}kCart(850,G-12)}
- if(KROOMS[l5.room].pit!=null&&l5.flags["galleryPitWon"+KROOMS[l5.room].pit])drawGlazeTrampoline(170);
- if(kr.grapple){const c=GLAZE_CROSSINGS[kr.grapple.i];g.strokeStyle="#fff4d5";g.lineWidth=3;g.beginPath();g.moveTo(center()+s.face*16,s.y+34);g.lineTo(c.hook,160);g.stroke()}
+ if(l5.room==="exit"){if(l5.done)kDoor(550,"HOME","#4a9a85");else{g.save();g.globalAlpha=.35+Math.sin(time*2)*.15;g.strokeStyle="#4a9a85";g.lineWidth=3;g.setLineDash([7,6]);g.strokeRect(514,G-145,72,145);g.restore()}}
+ if(KROOMS[l5.room].pit!=null&&l5.flags["galleryPitWon"+KROOMS[l5.room].pit]){const p=kr.pan,dy=p&&p.t<.85?-520*(1-(p.t/.85)**2):0;g.save();g.translate(0,dy);drawGlazeTrampoline(170);g.restore()}
+ for(const b of kr.balls||[])drawBall(b);
+ if(kr.swing){const r=kr.swing.r;g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=2;g.beginPath();g.moveTo(center()+s.face*14,s.y+30);g.lineTo(r.x,r.y+12);g.stroke()}
+ for(const p of GLAZE_PUDDLES.worm)if(l5.room==="worm"&&!l5.bossDone)drawGlazePuddle(p);
+ if(l5.room==="mine"){for(const dx of[-16,16])cut(()=>rr(100+dx-4,G-1000,8,282,3),"#a77a5b",{edge:3,shadow:false});for(let y=G-740;y>G-1000;y-=30)cut(()=>rr(84,y,32,6,2),"#c49a6c",{edge:2,shadow:false});
+  for(const dx of[-48,48])cut(()=>rr(1700+dx-5,G-1000,10,1000,3),"#6fa9b8",{edge:3});const ly=kr.liftUp?s.y+s.h:G-6;g.strokeStyle="#c9c5b7";g.lineWidth=3;g.beginPath();g.moveTo(1700,G-1000);g.lineTo(1700,ly);g.stroke();cut(()=>rr(1652,ly,96,12,3),"#6fc4ce",{edge:4})}
  if(l5.room==="worm")drawWormSlab();if(kr.worm)drawWorm();drawParticles();drawSarah();
  if(kr.cart?.riding){const c=kr.cart;cut(()=>{g.beginPath();g.moveTo(c.x-48,c.y-47);g.lineTo(c.x+48,c.y-47);g.lineTo(c.x+36,c.y-10);g.lineTo(c.x-36,c.y-10);g.closePath()},"#c99561",{edge:4,shadow:false})}
 
@@ -5542,16 +5602,21 @@ function dazedStars(x,y){g.fillStyle="#f4c84f";for(let i=0;i<3;i++){const a=time
 function drawWormSlab(){const w=kr.worm,sl=WORM_SLAB,dy=w?w.slabY:(l5.bossDone?G-34-sl.y:0),fallen=!w||w.roofDone||w.phase==="fall";
  if(!l5.bossDone||!fallen){const peg=l5.dug["plug:worm:pC"];g.strokeStyle="#8c8794";g.lineWidth=4;g.setLineDash(peg?[]:[9,5]);if(!peg){g.beginPath();g.moveTo(sl.x+sl.w/2,sl.y+dy);g.lineTo(sl.x+sl.w/2,-90);g.lineTo(2350,-90);g.lineTo(2350,G-470);g.stroke()}else{g.beginPath();g.moveTo(sl.x+sl.w/2,sl.y+dy);g.lineTo(sl.x+sl.w/2,sl.y+dy-60);g.stroke()}g.setLineDash([]);
   cut(()=>{g.beginPath();g.arc(sl.x+sl.w/2,-90,13,0,7)},"#b8b2c0",{edge:3,shadow:false});cut(()=>{g.beginPath();g.arc(2350,-90,13,0,7)},"#b8b2c0",{edge:3,shadow:false})}
- if(w)for(const p of w.pillars){const h=G-sl.y,left=p.hp/3;if(p.hp>0&&!w.roofDone){cut(()=>rr(p.x-23,sl.y+34,46,h-34,10),"#d8b991",{edge:5});g.strokeStyle="rgba(150,105,70,.45)";g.lineWidth=2;for(let y=sl.y+60;y<G-10;y+=34){g.beginPath();g.moveTo(p.x-20,y);g.quadraticCurveTo(p.x,y+5,p.x+20,y);g.stroke()}
-   for(let k=0;k<3-p.hp;k++){g.strokeStyle="#9c7557";g.lineWidth=3;g.beginPath();g.moveTo(p.x-12+k*10,G-150);g.lineTo(p.x-2+k*10,G-95);g.lineTo(p.x-14+k*10,G-40);g.stroke()}}
+ if(w)for(const p of w.pillars){const h=G-sl.y;if(p.hp>0&&!w.roofDone){const lean=(3-p.hp)*.035;
+   // red clay footing beside the base: dig DOWN here and the brick pillar tips
+   cut(()=>{g.beginPath();g.ellipse(p.x+52,G-2,26+p.hp*10,10+p.hp*5,0,Math.PI,0);g.closePath()},RED_CLAY,{edge:4});redClayFlecks(p.x+22,G-24,64,20,p.x);
+   g.save();g.translate(p.x,G);g.rotate(lean);cut(()=>rr(-23,-(h-34),46,h-34,8),"#c8643c",{edge:5});g.save();rr(-23,-(h-34),46,h-34,8);g.clip();bricks(-23,-(h-34),46,h-34,"#d9825c");g.restore();cut(()=>rr(-28,-(h-34),56,12,4),"#d9cbb8",{edge:3,shadow:false});g.restore()}
   else{cut(()=>{g.beginPath();g.moveTo(p.x-26,G);g.lineTo(p.x-18,G-22);g.lineTo(p.x+4,G-14);g.lineTo(p.x+22,G-26);g.lineTo(p.x+28,G);g.closePath()},"#d8b991",{edge:4,shadow:false})}}
  g.save();if(fallen&&dy>0){g.translate(sl.x+sl.w/2,sl.y+dy+17);g.rotate(.03);g.translate(-(sl.x+sl.w/2),-(sl.y+dy+17))}
  cut(()=>rr(sl.x,sl.y+dy,sl.w,34,6),"#9a4a30",{edge:6});g.save();rr(sl.x,sl.y+dy,sl.w,34,6);g.clip();bricks(sl.x,sl.y+dy,sl.w,34,"#c8643c");g.restore();cut(()=>rr(sl.x-3,sl.y+dy-3,sl.w+6,8,4),"#d9cbb8",{edge:3,shadow:false});g.restore()}
 function drawWorm(){
  const w=kr.worm;
- for(const p of w.pits){cut(()=>{g.beginPath();g.ellipse(p.x,G+2,34,9,0,0,7)},"#3a2a24",{edge:3,shadow:false});cut(()=>{g.beginPath();g.moveTo(p.x+30,G+1);g.quadraticCurveTo(p.x+46,G-16,p.x+62,G+1);g.closePath()},"#c79a72",{edge:3,shadow:false})}
- if(w.phase==="track"){const x=w.x;cut(()=>{g.beginPath();g.moveTo(x-50,G+1);g.quadraticCurveTo(x-30,G-8,x-14,G-22);g.quadraticCurveTo(x,G-30+Math.sin(time*30)*2,x+16,G-20);g.quadraticCurveTo(x+32,G-6,x+50,G+1);g.closePath()},"#c79a72",{edge:4,shadow:false});
-  g.strokeStyle="#8a5c3e";g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*8,G-22);g.lineTo(x+k*16,G-12);g.lineTo(x+k*11,G-4);g.stroke()}}
+ for(const p of w.pits){cut(()=>{g.beginPath();g.ellipse(p.x,G+2,34,9,0,0,7)},"#3a2a24",{edge:3,shadow:false});cut(()=>{g.beginPath();g.moveTo(p.x+30,G+1);g.quadraticCurveTo(p.x+46,G-16,p.x+62,G+1);g.closePath()},RED_CLAY,{edge:3,shadow:false})}
+ const bump=(x,real)=>{cut(()=>{g.beginPath();g.moveTo(x-50,G+1);g.quadraticCurveTo(x-30,G-8,x-14,G-22);g.quadraticCurveTo(x,G-30+Math.sin(time*30)*2,x+16,G-20);g.quadraticCurveTo(x+32,G-6,x+50,G+1);g.closePath()},RED_CLAY,{edge:4,shadow:false});
+  g.strokeStyle="#8a5c3e";g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*8,G-22);g.lineTo(x+k*16,G-12);g.lineTo(x+k*11,G-4);g.stroke()};if(real&&w.angry){cut(()=>{g.beginPath();g.moveTo(x-w.dir*46,G);g.quadraticCurveTo(x-w.dir*58,G-26,x-w.dir*70,G-30);g.quadraticCurveTo(x-w.dir*64,G-12,x-w.dir*56,G);g.closePath()},"#f4cb57",{edge:3,shadow:false})}};
+ if(w.angry&&w.decoys&&["track","warn","bite"].includes(w.phase))for(const d of w.decoys)bump(d.x,false);
+ if(w.phase==="track")bump(w.x,true);
+ if(w.phase==="roar"){const r=Math.min(1,w.t/.4),hy=G+30-r*120+Math.sin(time*40)*3;g.save();g.beginPath();g.rect(w.x-200,-200,400,G+200);g.clip();cut(()=>rr(w.x-30,hy+10,60,G-hy+40,26),"#35b8b2",{edge:5,shadow:false});drawWormHead(w.x,hy,w.dir,1,w.hp+2);g.restore()}
  if(w.phase==="warn"){g.strokeStyle="#8a5c3e";g.lineWidth=3;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(w.target+i*20-8,G-2);g.lineTo(w.target+i*20,G-14);g.lineTo(w.target+i*20+7,G-4);g.stroke()}}
  if(w.phase==="bite"){const r=Math.sin(Math.min(1,w.t/1.3)*Math.PI),hy=G+40-r*175;g.save();g.beginPath();g.rect(w.target-200,-200,400,G+200);g.clip();cut(()=>rr(w.target-30,hy+10,60,G-hy+40,26),"#35b8b2",{edge:5,shadow:false});drawWormHead(w.target,hy,w.dir,r>.5?1:.3,w.hp+2);g.restore()}
  if(w.phase==="stuck"||w.phase==="dazed"){const hx=w.x,hy=w.phase==="stuck"?G-34:G-30;
@@ -5611,19 +5676,22 @@ function trimBench(x,base){const y=base;
   g.strokeStyle="#c58a52";g.lineWidth=2.4;g.beginPath();g.moveTo(x-56,y-57);g.lineTo(x-38,y-58);g.stroke();g.strokeStyle="#6b7280";g.lineWidth=1.2;g.beginPath();g.moveTo(x-38,y-58);g.lineTo(x-30,y-58);g.stroke();
   cut(()=>rr(x-26,y-61,12,7,3),"#f2c94c",{edge:2,shadow:false});
 }
-function drawMugWheel(x){potteryWheel(x,G);if(l5.mugState==="none")drawIcon("Ball of Clay",x,G-80,.6);else if(l5.mugState==="pulled")drawPersonalMug(x,G-74,.7)}
+function drawMugWheel(x){potteryWheel(x,G);if(l5.mugState==="none")drawIcon("Ball of Clay",x,G-80,.6)}
 function drawTrimBench(x){trimBench(x,G);if(l5.mugState==="pulled"||l5.mugState==="trimmed")drawPersonalMug(x,G-77,.6)}
 function drawPersonalMug(x,y,sc=1){g.save();g.translate(x,y);g.scale(sc,sc);const lean=l5.mugHeight>95?.15:0;g.rotate(lean);g.scale(1,clamp(l5.mugHeight/75,.65,1.4));cut(()=>rr(-23,-42,46,50,8),l5.mugState==="collected"?"#79b3a2":"#c18e6d",{edge:4});g.strokeStyle="#9a684e";g.lineWidth=7;g.beginPath();if(l5.mugHandle==="heart"){g.moveTo(25,-27);g.bezierCurveTo(45,-50,56,-18,26,-6)}else if(l5.mugHandle==="crooked"){g.moveTo(24,-29);g.lineTo(44,-20);g.lineTo(31,3);g.lineTo(24,-3)}else g.arc(26,-17,16,-1.5,1.5);g.stroke();g.fillStyle="#70594c";g.beginPath();g.ellipse(0,-40,21,6,0,0,7);g.fill();g.restore()}
 function drawPottery(){
- const p=pottery;g.fillStyle="rgba(43,32,43,.8)";g.fillRect(0,0,W,H);cut(()=>rr(110,80,740,390,25),"#fff0d3",{edge:9});kt(p.stage==="pull"?"Pull your mug":"Trim the foot of your mug",480,123,25,INK,"center");kbutton("×",790,88,42,32);
+ const p=pottery;g.fillStyle="rgba(43,32,43,.8)";g.fillRect(0,0,W,H);cut(()=>rr(110,80,740,390,25),"#fff0d3",{edge:9});kt(p.stage==="pull"?"Step 1: Shape your mug":"Step 2: Trim the foot",480,123,25,INK,"center");kbutton("×",790,88,42,32);
  g.save();g.translate(390,330);g.fillStyle="#c6a079";g.beginPath();g.ellipse(0,0,120,35,0,0,7);g.fill();g.stroke();
- const h=p.stage==="pull"?p.height:l5.mugHeight;cut(()=>rr(-53,-h-10,106,h,16),"#c28c6c",{edge:5});g.fillStyle="#6f5145";g.beginPath();g.ellipse(0,-h-8,51,12,0,0,7);g.fill();
- if(p.stage==="trim"){g.strokeStyle="#e7b859";g.lineWidth=10;g.beginPath();g.arc(0,0,100,Math.PI*1.5-.6,Math.PI*1.5+.6);g.stroke();const a=p.t*2.6;g.fillStyle="#3c9685";circle(Math.cos(a)*100,Math.sin(a)*30,10);g.fill()}
+ const h=p.stage==="pull"?p.height:l5.mugHeight,a=p.t*2.6,mk=()=>{g.fillStyle="#3c9685";circle(Math.cos(a)*100,Math.sin(a)*30,10);g.fill();g.strokeStyle="#fff";g.lineWidth=2.5;g.stroke()};
+ if(p.stage==="trim"){g.strokeStyle="rgba(120,80,50,.35)";g.lineWidth=3;g.beginPath();g.ellipse(0,0,100,30,0,0,7);g.stroke();if(Math.sin(a)<0)mk()}
+ cut(()=>rr(-53,-h-10,106,h,16),"#c28c6c",{edge:5});g.fillStyle="#6f5145";g.beginPath();g.ellipse(0,-h-8,51,12,0,0,7);g.fill();
+ if(p.stage==="trim"){const z0=Math.PI*.5-TRIM_ZONE,z1=Math.PI*.5+TRIM_ZONE,inZ=Math.abs((a%(Math.PI*2))-Math.PI*.5)<TRIM_ZONE;g.strokeStyle=inZ?"#ffd75e":"#e7b859";g.lineWidth=12;g.lineCap="round";g.beginPath();g.ellipse(0,0,100,30,0,z0,z1);g.stroke();if(Math.sin(a)>=0)mk();
+  if(p.flash&&p.t-p.flash.t<.5)kt(p.flash.ok?"Clean!":"Rough",0,70,20,p.flash.ok?"#348b78":"#a8483a","center")}
  g.restore();
  if(p.stage==="pull"){kt("Height: "+Math.round(p.height),655,230,22,INK,"center");kt("Aim for 70–85",655,265,17,"#8c634b","center");kt("Hold Space to pull up the walls.",480,395,19,INK,"center");kt("Enter or click to finish. A wonky mug is still a mug.",480,427,17,"#725749","center")}
- else{kt("Trims: "+p.presses+" / 3",655,235,22,INK,"center");kt("Clean trims: "+p.hits,655,270,17,"#348b78","center");kt("Space / click as the marker reaches the golden edge.",480,395,18,INK,"center");kt("Three trims, then choose a handle. Esc leaves the bench.",480,427,16,"#725749","center")}
+ else{kt("Trims: "+p.presses+" / 3",655,235,22,INK,"center");kt("Clean trims: "+p.hits,655,270,17,"#348b78","center");kt("Space / click while the marker is on the gold edge.",480,395,18,INK,"center");kt("Three trims, then choose a handle. Esc leaves the bench.",480,427,16,"#725749","center")}
 }
-function drawKilnHud(){const ta=clamp(1-(time-kTitleT-2.5)/.6,0,1);if(l5.room!=="tiles"&&ta>0){g.save();g.globalAlpha=ta;kt(KROOMS[l5.room].name,480,116,19,KROOMS[l5.room].style==="studio"?INK:"#fff3d9","center",520);g.restore()}if(kr.cart?.riding)kPicHint("cart");}
+function drawKilnHud(){const ta=clamp(1-(time-kTitleT-2.5)/.6,0,1);if(l5.room!=="tiles"&&ta>0){g.save();g.globalAlpha=ta;kt(KROOMS[l5.room].name,480,116,19,KROOMS[l5.room].style==="studio"?INK:"#fff3d9","center",520);g.restore()}if(kr.cart?.riding)kPicHint("cart");if(l5.room==="mine"&&!l5.dug["plug:mine:mA"]&&!dlg.on)kPicHint("dig");}
 // Picture hints: key caps plus a small drawing, no sentences.
 function kKey(x,y,glyph){cut(()=>rr(x-15,y-15,30,30,7),"#fffdf6",{edge:3,shadow:false});g.fillStyle="#d8ccb8";g.fillRect(x-12,y+9,24,3);kt(glyph,x,y+6,16,INK,"center")}
 function kPicHint(kind){
@@ -5636,10 +5704,9 @@ function kPicHint(kind){
    g.strokeStyle="#c9573f";g.lineWidth=2.5;for(const k of[-1,1]){g.beginPath();g.moveTo(k*18,-2);g.lineTo(k*28,-2);g.lineTo(k*24,-6);g.moveTo(k*28,-2);g.lineTo(k*24,2);g.stroke()}g.restore();g.fillStyle="#d8ccb8";g.fillRect(x+244,y+10,2,26)}
   kKey(x+152,y+23,"↑");g.save();g.translate(x+205,y+34);g.strokeStyle="#c9573f";g.lineWidth=2.5;g.setLineDash([4,3]);g.beginPath();g.moveTo(-22,0);g.quadraticCurveTo(0,-34,22,0);g.stroke();g.setLineDash([]);g.fillStyle="#8f6c58";g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(-30,-6);g.lineTo(-14,-6);g.lineTo(-17,4);g.lineTo(-27,4);g.closePath();g.fill();g.stroke();g.restore();
  }else{
-  for(const [dx,dy,gl] of[[0,-1,"↑"],[0,1,"↓"],[-1,0,"←"],[1,0,"→"]]){g.save();g.translate(x+40+dx*19,y+23+dy*12.5);g.scale(.62,.62);kKey(0,0,gl);g.restore()}
-  kt("+",x+82,y+29,20,INK,"center");kKey(x+112,y+23,"Q");kt("=",x+144,y+29,20,INK,"center");
-  g.save();g.translate(x+190,y+23);g.rotate(-.6);g.strokeStyle=INK;g.lineWidth=2;g.fillStyle="#a77a5b";g.fillRect(-3,-18,6,22);g.strokeRect(-3,-18,6,22);g.fillStyle="#b9c0c8";g.beginPath();g.moveTo(-9,4);g.lineTo(9,4);g.lineTo(7,14);g.quadraticCurveTo(0,22,-7,14);g.closePath();g.fill();g.stroke();g.restore();
-  g.fillStyle="#a57c59";for(const [px,py] of[[x+210,y+33],[x+216,y+27],[x+206,y+25]]){g.beginPath();g.arc(px,py,3,0,7);g.fill()}
+  for(const [dx,dy,gl] of[[0,-1,"↑"],[-1,0.4,"←"],[1,0.4,"→"]]){g.save();g.translate(x+40+dx*19,y+23+dy*12.5);g.scale(.62,.62);kKey(0,0,gl);g.restore()}
+  g.fillStyle="#d8ccb8";g.fillRect(x+80,y+10,2,26);kKey(x+108,y+23,"Q");kt("=",x+138,y+29,20,INK,"center");
+  cut(()=>rr(x+160,y+20,46,20,4),RED_CLAY,{edge:3,shadow:false});g.strokeStyle="#c9573f";g.lineWidth=2.5;g.beginPath();g.moveTo(x+183,y+4);g.lineTo(x+183,y+17);g.moveTo(x+177,y+11);g.lineTo(x+183,y+17);g.lineTo(x+189,y+11);g.stroke();
  }
 }
 function kilnCheat(room="yard"){
@@ -5649,25 +5716,38 @@ function kilnCheat(room="yard"){
 }
 
 // Directional cutaway mine: clay is removed cell by cell; cleared tunnels persist.
-KROOMS.digmaze={name:"The Clay Mine",w:2600,style:"cave",save:220,back:"gate",next:"flue",foes:[]};
-const MINE={x:320,y:440,size:80,cols:26,rows:14,start:{c:2,r:0},lift:{c:24,r:12},treasures:[{c:5,r:11},{c:22,r:2}],deposits:[{c:5,r:5},{c:11,r:7},{c:15,r:10},{c:21,r:11}]};
+// The Clay Mine below: three earth floors stacked over the bottom tunnel. Each floor has one red clay plug: dig down through it.
+// A ladder by the entrance climbs back out; the lift at the bottom right rides up past the surface wall. Every exit stays inside 2-3.
+KROOMS.mine={name:"The Clay Mine",w:1800,style:"cave",top:-780,back:null,next:null,
+ blocks:[{x:0,y:G-720,w:1450,h:44,earth:1},{x:1530,y:G-720,w:70,h:44,earth:1},{x:0,y:G-480,w:200,h:44,earth:1},{x:280,y:G-480,w:1320,h:44,earth:1},{x:0,y:G-240,w:1300,h:44,earth:1},{x:1380,y:G-240,w:220,h:44,earth:1},
+  {x:1600,y:-900,w:40,h:G+900-110,earth:1},{x:620,y:G-580,w:130,h:22,earth:1},{x:1060,y:G-330,w:130,h:22,earth:1}],
+ plugs:[{id:"mA",x:1450,y:G-720,w:80,h:44},{id:"mB",x:200,y:G-480,w:80,h:44},{id:"mC",x:1300,y:G-240,w:80,h:44}],
+ foes:[["cup",900,G-720],["cup",760,G-480],["pot",1150,G-480,{hp:3}],["cup",600,G-240],["cup",900],["pot",1250,null,{hp:3}]]};
+// The surface is blocked by a rock wall: the only way on is down through the red clay, across the mine, and up the lift.
+KROOMS.digmaze={name:"The Clay Mine",w:2600,style:"cave",save:220,back:null,next:"flue",foes:[],blocks:[{x:2110,y:-200,w:84,h:G+200,rockwall:1}]};
+const MINE={x:320,y:440,size:80,cols:26,rows:14,start:{c:2,r:0},lift:{c:24,r:12},treasures:[{c:5,r:11},{c:22,r:2}],deposits:[{c:5,r:4},{c:4,r:8},{c:14,r:7},{c:20,r:11}],
+ // Old tunnels are already open. Red clay sits only UNDER a tunnel: Scoop digs down through it to the next level.
+ tunnels:[[2,0,2,2],[2,2,6,2],[3,5,15,5],[3,10,7,11],[12,10,21,10],[18,12,23,12],[19,2,23,2],[24,0,24,12]],
+ red:[[5,3],[5,4],[4,6],[4,7],[4,8],[4,9],[14,6],[14,7],[14,8],[14,9],[20,11]]};
 const mineKey=(c,r)=>c+","+r;
 const minePoint=(c,r)=>({x:MINE.x+(c+.5)*MINE.size,y:MINE.y+(r+.5)*MINE.size});
-function mineStone(c,r){return c<0||r<0||c>=MINE.cols||r>=MINE.rows||(c===8&&r<=8&&r!==5&&r!==6)||(r===9&&c<=13&&c!==5&&c!==6)||(c===17&&r>=3&&r!==10&&r!==11)}
+function mineTunnel(c,r){return MINE.tunnels.some(([a,b,x,y])=>c>=a&&c<=x&&r>=b&&r<=y)}
+function mineRed(c,r){return MINE.red.some(([x,y])=>x===c&&y===r)}
+function mineStone(c,r){return c<0||r<0||c>=MINE.cols||r>=MINE.rows||!(mineTunnel(c,r)||mineRed(c,r))}
 function mineState(){
- if(!l5.mine){const open=[];for(const [a,b,c,d]of[[2,0,2,2],[3,2,6,4],[11,5,13,7],[23,11,25,13]])for(let x=a;x<=c;x++)for(let y=b;y<=d;y++)if(!mineStone(x,y))open.push(mineKey(x,y));
-  // A lift shaft and a short starter tunnel are already excavated.
-  for(let r=0;r<=12;r++)open.push(mineKey(24,r));l5.mine={open:[...new Set(open)],treasures:{},deposits:{},done:false};
+ if(!l5.mine||l5.mine.v!==2){const open=[];for(let c=0;c<MINE.cols;c++)for(let r=0;r<MINE.rows;r++)if(mineTunnel(c,r))open.push(mineKey(c,r));
+  l5.mine={v:2,open,treasures:{},deposits:{},done:!!l5.mine?.done};
  }return l5.mine;
 }
 function mineOpen(c,r){return !mineStone(c,r)&&mineState().open.includes(mineKey(c,r))}
 function mineDirection(k){return({a:[-1,0],ArrowLeft:[-1,0],d:[1,0],ArrowRight:[1,0],w:[0,-1],ArrowUp:[0,-1],s:[0,1],ArrowDown:[0,1]})[k]}
-function setScoopDig(dx=0,dy=1){scoopMode="dig";scoopAim={x:dx,y:dy};scoopSwingT=.32;equipped="Scoop"}
-function enterMine(){
+function setScoopDig(dx=0,dy=1){scoopMode="dig";scoopAim={x:dx,y:dy};scoopSwingT=.32}
+function enterMine(fromLift){kilnEnter("mine",fromLift?1700:150,{feet:fromLift?G:G-720});if(!l5.flags.mineIntro){l5.flags.mineIntro=true;start([["Scoop","Red clay in the floor! Switch to me and I'll dig us down through it."],["Sarah","And the lift at the bottom takes us past that rock wall."]])}}
+function oldGridMine(){
  if(!hasScoop){start([["Sarah","We need Scoop to dig through this clay."]]);return}
- mineState();kr.mine={c:2,r:0,aim:[0,1],move:null,liftT:null};kr.mineFoes=[[5,3],[12,6],[23,11]].map(([c,r],i)=>{const p=minePoint(c,r);return{c,r,x:p.x,min:0,max:0,base:p.y+34,dir:i%2?1:-1,hp:2,hpMax:2,alive:!l5.dead["digmaze:"+i],i,inv:0,t:0,sc:1,w:44,h:36,hop:0,flat:0,cool:.6+i*.2,move:null}});
- equipped="Scoop";keys.clear();s.vy=0;s.ground=true;s.plat=null;s.duck=false;minePlace();setScoopDig(0,1);
- if(!l5.flags.mineIntro){l5.flags.mineIntro=true;start([["Scoop","Soft clay! Hold a direction and Q to dig a tunnel. You can dig up, down, left or right. Hard stone will not budge. Find the blue lift on the far side."],["Nib","I'll handle any cups we turn up. Q jabs farther with me equipped."]])}
+ mineState();kr.mine={c:2,r:0,aim:[0,1],move:null,liftT:null};kr.mineFoes=[[10,5],[16,10],[5,10]].map(([c,r],i)=>{const p=minePoint(c,r);return{c,r,x:p.x,min:0,max:0,base:p.y+34,dir:i%2?1:-1,hp:2,hpMax:2,alive:!l5.dead["digmaze:"+i],i,inv:0,t:0,sc:1,w:44,h:36,hop:0,flat:0,cool:.6+i*.2,move:null}});
+ keys.clear();s.vy=0;s.ground=true;s.plat=null;s.duck=false;minePlace();
+ if(!l5.flags.mineIntro){l5.flags.mineIntro=true;start([["Scoop","Old tunnels, and red clay under our feet. Find the blue lift on the far side."],["Nib","Cups down here too. Switch to me and I'll jab them."]])}
 }
 function minePlace(){const p=minePoint(kr.mine.c,kr.mine.r);s.x=p.x-s.w/2;s.y=p.y-s.h/2;s.vy=0;s.ground=true}
 function mineAttack(range=1){
@@ -5675,8 +5755,8 @@ function mineAttack(range=1){
  for(let n=1;n<=range;n++){const c=m.c+dx*n,r=m.r+dy*n;if(!mineOpen(c,r))break;const f=kr.mineFoes.find(f=>f.alive&&f.c===c&&f.r===r);if(f){hitKilnFoe(f);f.move=null;f.flee=.7;return true}}return false;
 }
 function mineDig(){
- const m=kr.mine;if(!m||m.move||m.liftT!=null||kr.shovelT>0||!hasScoop)return;const [dx,dy]=m.aim,c=m.c+dx,r=m.r+dy;kr.shovelT=.24;setScoopDig(dx,dy);
- if(mineAttack(1))return;
+ // Scoop only digs DOWN, and only into red clay.
+ const m=kr.mine;if(!m||m.move||m.liftT!=null||kr.shovelT>0||!hasScoop||equipped!=="Scoop")return;const dx=0,dy=1,c=m.c,r=m.r+1;kr.shovelT=.24;setScoopDig(0,1);
  if(mineStone(c,r)){const p=minePoint(c,r);burst(p.x-dx*25,p.y-dy*25,4,["#a5b7bd","#fff"]);return}
  if(!mineOpen(c,r)){const state=mineState(),p=minePoint(c,r);state.open.push(mineKey(c,r));burst(p.x,p.y,12,["#cda478","#efce9c","#fff"]);
   if(MINE.deposits.some(d=>d.c===c&&d.r===r)&&!state.deposits[mineKey(c,r)]){state.deposits[mineKey(c,r)]=true;if(Math.random()<.2){addItem("Ball of Clay");sayToast("Workable clay!")}else coins+=2}
@@ -5697,7 +5777,7 @@ function updateMine(dt){
  if(m.liftT!=null){m.liftT+=dt;s.y-=650*dt;camY=clamp(s.y-260,0,MINE.y+MINE.rows*80-H+80);if(s.y+s.h<=G){mineState().done=true;kr.mine=null;s.x=KROOMS.digmaze.w-220-s.w/2;s.y=G-s.h;s.ground=true;camY=0;keys.clear()}return}
  if(m.move){const a=m.move;a.t=Math.min(1,a.t+dt/.2);const p=a.t*a.t*(3-2*a.t);s.x=a.x+(a.toX-a.x)*p-s.w/2;s.y=a.y+(a.toY-a.y)*p-s.h/2;if(a.t===1){m.c=a.c;m.r=a.r;m.move=null} }
  else{let dir=null;for(const k of["ArrowLeft","a","ArrowRight","d","ArrowUp","w","ArrowDown","s"])if(keys.has(k))dir=mineDirection(k);if(dir)m.aim=dir;
-  if((keys.has("q")||keys.has("f"))&&equipped==="Scoop")mineDig();else if(dir)mineMove(...dir);
+  if(keys.has("q")&&equipped==="Scoop")mineDig();else if(dir)mineMove(...dir);
  }
  s.vy=0;s.ground=true;s.duck=false;s.plat=null;s.walk=m.move?s.walk+dt*12:0;
  for(const f of kr.mineFoes){f.inv=Math.max(0,f.inv-dt);f.flee=Math.max(0,(f.flee||0)-dt);f.t+=dt;if(!f.alive){f.flat=Math.min(1,f.flat+dt*3);continue}
@@ -5712,19 +5792,23 @@ function drawMine(){
  g.save();g.translate(-camera,-camY);
  g.fillStyle="#ba906b";g.fillRect(0,G,cfg.w,MINE.rows*80+150);g.fillStyle="#332b40";g.fillRect(MINE.x,MINE.y,MINE.cols*80,MINE.rows*80);
  for(let r=0;r<MINE.rows;r++)for(let c=0;c<MINE.cols;c++){const x=MINE.x+c*80,y=MINE.y+r*80;if(x<camera-90||x>camera+W+90||y<camY-90||y>camY+H+90||mineOpen(c,r))continue;
-  const stone=mineStone(c,r);g.fillStyle=stone?"#708b93":(c+r)%3?"#c99c73":"#d4a77c";g.fillRect(x,y,80,80);shadeBox(x,y,80,80,.18,.22);{const h=hash(c*7.3+r*3.1);g.fillStyle=stone?"rgba(40,60,70,.25)":"rgba(120,70,40,.25)";for(let k=0;k<3;k++){g.beginPath();g.ellipse(x+15+hash(h+k)*50,y+35+hash(h*3+k)*35,3+k,2+k*.6,0,0,7);g.fill()}}g.strokeStyle=stone?"#4c6877":"#ad805b";g.lineWidth=1;g.strokeRect(x+.5,y+.5,79,79);
-  g.fillStyle=stone?"#9bb3b5":"#e5bf93";g.beginPath();g.moveTo(x+7,y+9);g.lineTo(x+58,y+7);g.lineTo(x+19,y+25);g.fill();if(stone){g.strokeStyle="#4c6877";g.beginPath();g.moveTo(x+20,y+38);g.lineTo(x+42,y+48);g.lineTo(x+35,y+67);g.stroke()}
+  const stone=mineStone(c,r);g.fillStyle=stone?"#708b93":RED_CLAY;g.fillRect(x,y,80,80);shadeBox(x,y,80,80,.18,.22);{const h=hash(c*7.3+r*3.1);g.fillStyle=stone?"rgba(40,60,70,.25)":"rgba(120,70,40,.25)";for(let k=0;k<3;k++){g.beginPath();g.ellipse(x+15+hash(h+k)*50,y+35+hash(h*3+k)*35,3+k,2+k*.6,0,0,7);g.fill()}}g.strokeStyle=stone?"#4c6877":"#ad805b";g.lineWidth=1;g.strokeRect(x+.5,y+.5,79,79);
+  g.fillStyle=stone?"#9bb3b5":"#d0674a";g.beginPath();g.moveTo(x+7,y+9);g.lineTo(x+58,y+7);g.lineTo(x+19,y+25);g.fill();if(stone){g.strokeStyle="#4c6877";g.beginPath();g.moveTo(x+20,y+38);g.lineTo(x+42,y+48);g.lineTo(x+35,y+67);g.stroke()}
  }
  for(const t of MINE.treasures){const p=minePoint(t.c,t.r);if(mineOpen(t.c,t.r))drawChest(p.x,p.y+1,!!state.treasures[mineKey(t.c,t.r)],"#cfa961");else if(!state.treasures[mineKey(t.c,t.r)])kilnHiddenSparkle(p.x,p.y)}
- const lift=minePoint(24,12);g.strokeStyle="#86b4c0";g.lineWidth=4;for(const dx of[-32,32]){g.beginPath();g.moveTo(lift.x+dx,G);g.lineTo(lift.x+dx,lift.y+30);g.stroke()}
- const liftY=kr.mine?.liftT!=null?s.y+s.h:lift.y+34;cut(()=>rr(lift.x-38,liftY,76,12,3),"#6fc4ce",{edge:4});
- for(let x=0;x<cfg.w;x+=80){if(x>=480&&x<560)continue;cut(()=>rr(x,G-3,80,13,2),"#bda47a",{edge:3,shadow:false})}
- cut(()=>rr(472,G-8,96,12,3),"#8d765b",{edge:4});for(const x of[480,560]){g.fillStyle="#94775a";g.fillRect(x,G-90,8,90)}cut(()=>rr(474,G-96,98,12,3),"#af8e66",{edge:4});
- kDoor(80,"","#7b7186");kDoor(cfg.w-80,"","#718f88");sprite(220,G-10,50,50,drawSaveBody);
+const lift=minePoint(24,12);g.strokeStyle="#86b4c0";g.lineWidth=4;for(const dx of[-32,32]){g.beginPath();g.moveTo(lift.x+dx,G);g.lineTo(lift.x+dx,lift.y+30);g.stroke()}
+ const liftY=kr.mine?.liftT!=null?s.y+s.h:kr.mine?lift.y+34:G-6;cut(()=>rr(lift.x-38,liftY,76,12,3),"#6fc4ce",{edge:4});
+ for(let x=0;x<cfg.w;x+=80){if(x>=480&&x<560)continue;if(x>=lift.x-40&&x<lift.x+40)continue;cut(()=>rr(x,G-3,80,13,2),"#bda47a",{edge:3,shadow:false})}
+ if(l5.flags.mineHole){cut(()=>rr(472,G-8,96,12,3),"#8d765b",{edge:4});for(const x of[480,560]){g.fillStyle="#94775a";g.fillRect(x,G-90,8,90)}cut(()=>rr(474,G-96,98,12,3),"#af8e66",{edge:4})}
+ else{cut(()=>rr(478,G-4,84,40,6),RED_CLAY,{edge:4,shadow:false});cut(()=>{g.beginPath();g.ellipse(520,G-2,46,18,0,Math.PI,0);g.closePath()},RED_CLAY,{edge:4});redClayFlecks(480,G-18,80,30,520)}
+ // rock wall: solid, and looks it
+ g.save();g.beginPath();g.rect(2100,0,104,G);g.clip();for(let y=G-50,k=0;y>-60;y-=58,k++)for(const dx of[0,1])cut(()=>{g.beginPath();g.ellipse(2122+dx*42+(k%2)*10,y,30,32,0,0,7)},k%3?"#708b93":"#7f9aa1",{edge:4});g.restore();
+ // lift headframe: two posts, a beam and a pulley wheel over the shaft
+ g.fillStyle="#1d1926";g.fillRect(lift.x-40,G-2,80,14);for(const dx of[-40,40])cut(()=>rr(lift.x+dx-5,G-150,10,150,3),"#6fa9b8",{edge:3});cut(()=>rr(lift.x-52,G-160,104,14,4),"#5f95a3",{edge:3});cartWheel(lift.x,G-172,16,time*(kr.mine?.liftT!=null?6:0));
+ kDoor(cfg.w-80,"","#718f88");sprite(220,G-10,50,50,drawSaveBody);
  if(kr.mine)for(const f of kr.mineFoes)drawWare(f);
  drawParticles();drawSarah();
- if(kr.mine&&!kr.mine.move){const [dx,dy]=kr.mine.aim,p=minePoint(kr.mine.c+dx,kr.mine.r+dy);g.strokeStyle="#ffe2a0";g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,9,0,Math.PI*2);g.stroke()}
- g.restore();if(kr.mine)kPicHint("dig");
+  g.restore();
 }
 
 // ---- Admin cheats ----

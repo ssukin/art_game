@@ -49,6 +49,16 @@ Sarah (GitHub `ssukin`) owns the game. Her latest stated decision always wins ov
 - What is background and what is interactive must be clear from the drawing alone. If it looks solid you can land on it; if it looks breakable it breaks. See "Background vs interactive" in the style guide.
 - Shaking trees is always allowed, from the very start.
 
+**Buddies, digging, doors and bosses (Sarah, 2026-12-28 playtest)**
+- **Only the equipped buddy acts.** Every buddy skill is on Q and checks who is equipped, everywhere: on the ground, on a cart, in a mine, at a dock, in a boss fight. Space never fires a buddy skill. With the wrong buddy out, a short locked hint says who can ("Reel can do that. Press E to switch buddies."). Never switch buddies for the player.
+- **Digging is Scoop on Q, downward only, into red clay only.** No sideways digging through walls, no gritty dirt, no Dab-spotted seams, no "!" over diggable spots (the red clay is the sign). One shared look for every dig: Scoop's downward thrust and red clay flying up (`setScoopDig(0,1)`, `DIG_FX`).
+- **Floors that give way show a small paper tear** (`paperTear()`): cracked planks, the gallery floors and the yard floor before the freight tunnels. Red clay means "dig here"; a tear means "this will fall". Never mix them.
+- **Locked doors wear a big padlock on crossed chains** (`drawPadlock()`), visible from a distance, and trying them gives a short reason. When a door unlocks, the padlock drops off on screen. A door behind you that can't be used is not "locked": open it again or show why (rubble), never a painted door that does nothing.
+- **Boss rooms lock until the fight is over** (padlocks on both doors, "Locked until the Burrower is beaten."), and there is **always a Save Block right before every boss room**.
+- **Swing rings swing.** Reel hangs Sarah from any swing ring like a pendulum. Left/Right pump, Q grabs the next ring, Up lets go and she flies with the speed and direction of that moment, so timing decides how far she goes. Every gap has some forgiveness for a well-timed jump.
+- **Show the reward.** When beating something drops a reward elsewhere (the trampoline in the gallery pits), the camera pans to show it arrive, then comes back. Nothing can hurt the player while the camera is away.
+- **Chapters don't leak.** No exit, shortcut or return tunnel in one chapter leads back into the previous one. Shortcuts stay inside the chapter.
+
 **Puzzles (Sarah, 2026-12-28)**
 - The game should feel AAA. Puzzles must be fun to figure out, like Mario, not only fetch-and-return errands.
 - Good puzzles here: put things in the right order (rainbow blocks), use a tool on something in an unexpected way (break the prize wheel off for the cart), read the environment (a pit in the Burrower's path), climb with a skill (wall jumps).
@@ -92,7 +102,7 @@ A pink **!** over Sarah means something nearby can be used with Space. The on-sc
 | **Dab** | Paintbrush | Mrs. Maple's grandmother's chest (Level 0, Part 1) | Paints faded or hidden things back into view: signs, steps, dock, shells, gems, windows. Hidden doodles pop into coins. |
 | **Nib** | The designer's pencil | Festival, above the art-supply stand (revealed by Dab) | Jab attack. It flips Hermit Smudges. |
 | **Reel** | Fishing pole | Shipwreck chest (Level 1) | Fishing, and hooking **any ring**, by the ring rules below |
-| **Scoop** | Shovel | Old toolbox in 2-2's Abandoned Spur | Digging (ground, walls, the mine, the fossil) and the Burrower's tail |
+| **Scoop** | Shovel | Old toolbox in 2-2's Abandoned Spur | Digs down into red clay (floor patches, mine plugs, Burrower pits and pillar footings), the Undertown fossil, and strikes the Burrower |
 
 **Reel's ring rules** (Reel explains them in Level 1, and every level must follow them):
 - A ring overhead swings you.
@@ -302,6 +312,8 @@ The player should never have to guess what they can stand on, break or use. It m
 - **No path labels.** Tunnels, track forks and doors that lead somewhere are not labeled with where they go (Sarah, 2026-12-28: "You can explore and find yourself"). Shop signs, EXIT signs and the Visitors/Staff puzzle signs are the exceptions.
 - **Smooth transitions** (Sarah, 2026-12-28). A chapter's way onward is visible the whole time and changes state (boarded, then broken open), instead of a door appearing from nowhere. Connected spaces (the Working Kilns and the Freight Tunnels) join through open tunnel mouths, not doors.
 - **Picture hints show every control** the mechanic uses (the cart hint shows Down, Up, and Left/Right).
+- **Usable things never fade.** A valve wheel, ring or lever is drawn crisp with the gold Reel ring if Reel uses it (`drawRing3`), even in a room full of soft scenery. Pipes and paintings around it are scenery.
+- **Placeholder shapes are not allowed.** Plain gray squares with an X were replaced by framed paintings with gray glaze running over them.
 - When adding a prop, decide first: scenery (soft) or interactive (crisp). Never mix the two looks.
 
 ### Words on screen (Sarah, 2026-12-27)
@@ -426,7 +438,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | Teacup | 2-1, 2-2, 2-3 | 2 hits (crack, then break); the gang's teacups take 5. No glaze drips on the creatures themselves (Sarah, 2026-12-28: it looked gross) | 1 |
 | Teapot | Gang only | 7 hits | 2 |
 | Moving Prickles | 2-2 | 3 hits; spits low fireballs | — |
-| Kiln Burrower | 2-3 boss | Dig a pit in its path; strike the yellow tail while it's stuck. Then dig out two clay pillars and a peg to drop the roof slab on it | 12 |
+| Kiln Burrower | 2-3 boss | Dig a pit in its path; strike its head or tail while it's stuck. At half health it roars, then dig out the red clay under two brick pillars and the peg to drop the roof slab and stun it; after that, decoy bumps and rolling clay balls | 12 |
 
 ---
 
@@ -504,25 +516,28 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 11. The ground shakes, the camera swings back down to the landing, and **the Burrower bursts up and swallows the door home**. The Shopkeeper names it. "Chapter 2-1 complete!" The boarded tunnel past the store (there all chapter; trying it early says it's boarded up) is now broken open and leads into 2-2.
 
 ### Chapter 2-2: The Kilns
-1. Working Kilns: the Burrower's fresh tunnel runs under the kilns. The cart is tipped and missing a wheel. The **prize wheel**'s Wheel Keeper gives one free spin (coins, an apple, clay, a teacup, or nothing). The wheel's center is drawn as the standard Reel ring (`drawRing3`), so the real answer reads visually: hook it with Reel (a Nib jab also works) and it rolls onto the cart's axle. All cart wheels use `cartWheel()`, the same rim as the prize wheel. Reel rights the cart. A pit with a rail trestle (yard gaps 2150-2520) makes the cart required, and the cart rolls straight into the Freight Tunnels through an open tunnel mouth, no door.
-2. Track forks (Q switches).
+1. Working Kilns: the Burrower's fresh tunnel runs under the kilns. The cart is tipped and missing a wheel. The **prize wheel**'s Wheel Keeper gives one free spin (coins, an apple, clay, a teacup, or nothing). The wheel's center is drawn as the standard Reel ring (`drawRing3`), so the real answer reads visually: hook it with Reel (a Nib jab also works) and it rolls onto the cart's axle. All cart wheels use `cartWheel()`. Reel rights the cart. The floor before the Freight Tunnels shows paper tears and gives way the first time Sarah walks on it (yard 2150-2520), so the cart over the trestle is the only way on. The cart rolls straight into the Freight Tunnels through an open tunnel mouth.
+2. Track forks (Q switches, Reel equipped).
 3. Delivery Hall or Abandoned Spur. **Scoop** is in the Spur.
-4. Two Door Junction: the clay pile is mostly gritty. **Dab spots the good seam** (no random chance), and Scoop digs a Ball of Clay from it.
-5. Pottery studio: make, trim and handle the **Handmade Mug**, then put it in the little kiln. It fires while Sarah goes on; no waiting.
-6. Staff freight line, Clay Diggings (the crawl squeeze with the Breakfast Plate Recipe).
-7. Gray Glaze Gallery: three hook crossings and two valves.
-8. **The Master Kiln:** a Save Block, and the Potter is waiting with the fired mug. The round door has a mug-shaped hollow; showing it the mug opens it. Chapter 2-3 starts.
+4. Two Door Junction: a red clay patch; Scoop digs a Ball of Clay from it every time. A second red clay patch at 1640 digs down into a hole to the Clay Diggings (potters only: needs the mug).
+5. Pottery studio: Step 1 shape the mug on the wheel, Step 2 trim the foot and pick a handle, Step 3 put it in the little kiln. The mug only appears on the bench after shaping, and the Potter hands it over at the Master Kiln. The studio's service passage to the gallery wears a padlock until the mug is made.
+6. Staff freight line, Clay Diggings (the crawl squeeze with the Breakfast Plate Recipe; a cart rolls through it with Sarah ducking). Two red clay patches hide supplies.
+7. **Gray Glaze Gallery:** framed paintings under running gray glaze; two feed pipes pour slippery gray puddles on the floor. Hook the red valve wheel (gold Reel ring) to shut feed A, and the chain at the far end to shut feed B; each feed's puddles dry up and the glaze slides off the paintings. Three crossings, each with **two swing rings**: swing, grab the second ring at speed, let go at the right moment. The torn floor gives way under anyone who walks on it.
+   - Falling in drops Sarah into a fight below. Drop 1: two cups and a big gang cup. Drop 2: two small teapots (3 hits) and a big gang teapot. Drop 3: the whole teapot gang (big teapot and two big cups), steam vents with a warning puff, the 2-1 hill's rolling clay balls (same speed and timing) and three platforms as safe spots. Beating the gang stops the balls and the vents. Each win: the camera pans to a trampoline dropping in, and it bounces Sarah back up.
+8. **The Master Kiln:** a Save Block, and the Potter is waiting with the fired mug. The round door has a mug-shaped hollow and a padlock; showing it the mug drops the padlock and opens it. Chapter 2-3 starts.
 
 ### Chapter 2-3: The Master Kiln
-1. **Clay mine:** dig a route cell by cell to the blue lift (Scoop, directions + Q).
-2. **The Kiln Flue** (vertical climb, Save Block at the bottom): tipping shelves, cracked planks, a soft clay plug to dig sideways, a wall-jump chimney, more tipping shelves, a last plug in front of the exit door.
-3. Burrower's Approach: Save Block and a sign ("dig a pit in its path; stuck? strike the yellow tail").
-4. **The Kiln Burrower** (6 hits):
-   - Phase 1: it tunnels toward Sarah as a moving bump and bites up where she stands. Scoop digs a pit (up to 3) in its path; when it crosses one it's stuck and its tail pops up. Strike the tail (Scoop or Nib). Three times.
-   - Phase 2: it climbs onto a brick roof slab held up by two soft clay pillars and a chain tied to a clay peg, and spits arcing fireballs that roll along the floor. Dig out both pillars, then wall-jump up the chimney on the right and dig out the peg.
-   - Phase 3: the slab crashes down on it (1 hit). Strike the tail twice while it's dazed.
-5. It coughs up the **Folded Door** and the **Pottery Degree**. In the Door Storeroom, unfold the door and go home.
-6. Back in town: the Undertown fossil with Scoop (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
+1. **Clay Mine surface:** a big rock wall blocks the way. The only way on is down: Scoop digs the red clay patch by the entrance.
+2. **The mine:** three earth floors stacked over a bottom tunnel, each with one red clay plug to dig down through, cups and teapots on each floor, a supply patch at the bottom, a ladder back up to the surface by the entrance. The lift at the bottom right rides up past the rock wall.
+3. **The Kiln Flue** (vertical climb, Save Block at the bottom): tipping shelves, cracked planks, a wall-jump chimney, more tipping shelves, the exit opening at the top. No painted door on the wall.
+4. Burrower's Approach: Save Block and a sign. No exits back to 2-2.
+5. **The Kiln Burrower** (6 hits). Both doors padlock until it's beaten. The arena floor is red clay.
+   - Phase 1: it tunnels toward Sarah as a moving bump and bites up where she stands. Scoop digs a pit (up to 3) in its path; when it crosses one it's stuck. Strike its head or tail (Scoop or Nib). Three times.
+   - Half health: it bursts up and roars (screen shakes), then climbs onto a brick roof slab held up by two brick pillars and a chain tied to a red clay peg. It throws fire and rolling clay balls in turn. Dig down into the red clay footing beside each pillar until it tips, then wall-jump up the chimney and dig down through the peg set in the ledge.
+   - The slab crashes down and **stuns** it (it can't kill it). Strike head or tail while it's dazed to finish it.
+   - If it gets back up, it's angry: two decoy bumps roam the floor (only the real one shows the yellow tail tip) and it throws rolling clay balls.
+6. It coughs up the **Folded Door** and the **Pottery Degree**. The padlocks drop. In the Door Storeroom, unfold the door and go home.
+7. Back in town: the Undertown fossil with Scoop on Q (gives the Dino Bone for the barn errand), and the Potter's stall for the Pottery Degree.
 
 ---
 
@@ -620,17 +635,19 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 | Stomp | Level 0 road, Smudges | Every level | Nib jab (Prickles can't be stomped); hanging pots |
 | Dab reveal (Q) | Gray flower, bedroom doodle | Nib's stand, the hole sign, Level 1 shells, gem, dock and windows, 2-1 fork sign and staircase | Lighthouse window colors set the lamp order |
 | Nib jab | Festival Prickles | Smudge fight, Hermit Smudges, Blot tentacles, 2-1 and 2-2 teacups, teapot gang | Stomp (flip, then stomp) |
-| Reel: swing ring | Level 1 hoops | Mid-air pit hoop | Pull rings in the same run |
+| Reel: swing ring (pendulum, let go with momentum) | Level 1 hoops | Mid-air pit hoop; **2-2 gallery: two rings per crossing** | Pull rings in the same run; torn floors below |
 | Reel: pull across | Level 1 far rock | 2-1 canal banks | Ferry ride |
 | Reel: pull a mover | Level 1 drawbridge | 2-1 ferry, 2-2 cart (and popping the prize wheel), track switch, glaze chain | Cart forks; gulls on the ferry |
 | Fishing | Lake dock | Sea (Blue gem), canal | Bait, cooking |
 | Cracked plank (breaks if you stand) | Lighthouse ledges | 2-1 collection pit, uphill route, delivery lane, **shelf drop**, 2-3 Kiln Flue | Tipping shelves (shelf drop) |
 | Tipping shelf (swings down if you linger) | 2-1 pottery yard, optional with the floor below | **2-1 shelf drop: a pit crossed only on tipping shelves and a cracked plank** (added 2026-12-27); 2-3 Kiln Flue | Cracked plank; a hanging pot to bump mid-crossing; wall jumps and digging in the flue |
 | Hanging pot (bump from below) | 2-1 yard | Shelf drop, uphill route | Tipping shelves (bump it before the shelf drops) |
-| Rolling clay balls and shelters | 2-1 delivery road | Uphill delivery lane | Crumbling route |
+| Rolling clay balls and shelters | 2-1 delivery road | Uphill delivery lane; **2-2 third gallery drop**; **Burrower throws them** | Crumbling route; platforms as safe spots |
+| Slippery gray glaze puddles | **2-2 gallery** (dry up when each pipe is shut) | **Burrower arena** (dry when it's beaten) | Steam vents (slide into one); boss dodging |
+| Torn floor gives way | 2-2 yard before the Freight Tunnels | 2-2 gallery crossings (fall into a fight) | Swing rings |
 | Gulls steal coins | Level 1 crates | 2-1 canal | Ferry ride |
 | Color or order puzzle | Registrar color quiz | Lighthouse gem order, 2-1 nook pots | Dab coloring |
-| Digging (Scoop) | 2-2 clay pile (Dab shows the seam) | 2-3 mine, Kiln Flue clay plugs, **Burrower boss: pits, pillars, peg**, Undertown fossil | Dab reveal; wall jumps; boss fight |
+| Digging down into red clay (Scoop, Q) | 2-2 junction red clay patch | 2-2 hole to the Diggings, supply patches, **2-3 mine plugs**, **Burrower boss: pits, pillar footings, peg**, Undertown fossil | Wall jumps; boss fight |
 | Wall jump (Up against a wall in the air) | **2-1 chimney** before the delivery lane (added 2026-12-28) | 2-3 Kiln Flue chimney | **Boss: chimney up to the slab's peg** while dodging fireballs |
 | Bump/burrow from below (the Burrower's bump) | 2-1 road: harmless, pops Sarah up | 2-1 ending: it swallows the door | **Boss phase 1:** follow the bump, dig a pit in its path |
 | Order puzzle: bump blocks | **Orchard rainbow blocks** (added 2026-12-28; hint: Dab-revealed rainbow sign) | | Dab reveal; next: a later level could mix colors |
@@ -638,8 +655,8 @@ Tracked in Pockets → Hints as "Errand: the barn" once Sarah has seen the barn 
 | Secret password | **Pet store back door** (added 2026-12-28; Nutty Nancy gives it) | | Talking to townsfolk |
 | Hide behind crates (Down) | Brie's chase | **One-off so far.** Not in the teapot gang fight (Sarah: no hiding there). Still on the ideas list for a later level. | |
 | Crawl through low gaps (Down) | 2-1 nook passage | **2-2 Clay Diggings squeeze** with the Breakfast Plate Recipe visible inside (added 2026-12-27) | A low gap under a boulder you could also climb over; next: crawl under a hazard (vents, rolling balls) |
-| Save Block before a hard part | Every level | 2-1 near canal bank (added 2026-12-27) | |
-| Picture hints (no sentences) | Level 1 Dab sign | 2-2 cart (↓ leave, ↑ jump) and mine (arrows + Q = dig) | |
+| Save Block before a hard part | Every level | 2-1 near canal bank (added 2026-12-27); **always right before every boss room** | |
+| Picture hints (no sentences) | Level 1 Dab sign | 2-2 cart (↓ leave, ↑ jump, ←/→) and mine (←↑→ walk and jump, Q = dig down into red clay) | |
 | Balloon (higher jump) | Inka's stand | Library roof and sky clouds | |
 | Errand chains (give X, get Y) | Waffles: dog food for eggs | **Barn errand:** dog food, then the Dino Bone dug from the Undertown fossil with Scoop, then Waffles opens the barn (added 2026-12-28) | Scoop digging; farming later |
 

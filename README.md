@@ -55,7 +55,6 @@ Open `index.html` in a desktop browser. The published build lives on GitHub Page
 | **Space** beside an apple tree | Shake it, any time and from the very start. The first shake drops **2 Apples** (+2 health each); later shakes may drop a Branch, a Smudge, or nothing. Taking the ladder from the first tree shakes it too. |
 | **Q** | Use your equipped buddy |
 | **E** | Swap buddies |
-| **F** | Scoop's dig shortcut |
 | **I** | Sarah's Pockets (inventory) |
 | **R** | Return to the last checkpoint (this never saves) |
 | **Arrows + Space** | Pick an answer in a conversation |
@@ -69,7 +68,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 | **Dab**, a paintbrush | Grandma's chest, Level 0 | Paints faded or hidden things back into view. Hidden doodles pop into coins. |
 | **Nib**, a pencil | The festival | Jabs. Flips shelled enemies; the only way to hurt Prickles. |
 | **Reel**, a fishing pole | The shipwreck, Level 1 | Casts a line, and **hooks any ring**: a ring overhead swings you, a ring across a gap pulls you over, a ring on something that moves pulls it to you. |
-| **Scoop**, a shovel | The Abandoned Spur, Chapter 2-2 | Digs piles, soft walls, clay plugs, mine tunnels, pits for the Burrower and the Undertown fossil. |
+| **Scoop**, a shovel | The Abandoned Spur, Chapter 2-2 | Digs **down** into red clay (Q, Scoop equipped): patches in the floor, the mine's clay plugs, pits for the Burrower, and the Undertown fossil. Red clay is the only ground you can dig. |
 
 ---
 
@@ -172,7 +171,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 5. **The hoop swings.**
    - A gray sign becomes a picture with Dab: a line hooking a hoop.
    - With Reel, **Q** at a hoop to swing; **← →** pump the swing; **Q** again to grab the next hoop.
-   - **↑** leaps off and **↓** drops.
+   - **↑** lets go and you fly with the swing's speed and direction, so time it at the front of the swing. **↓** drops.
 6. **The mid-air hoop.** Jump at the hoop over the pit and press **Q in the air**.
 7. **The far rock.** Face the ring across the water and press **Q** to pull yourself over (a mooring post brings you back).
 8. **Crates and gulls.** Hop the floating crates while two gulls swoop.
@@ -285,26 +284,30 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 |---|---|
 | **Goal** | Follow the Burrower under the kilns and prove you're a potter |
 | **New buddy** | **Scoop** the shovel (Q digs) |
-| **Mechanics** | The cart and track switches (Reel), Dab spotting clay seams, digging, the pottery wheel, Reel's hook crossings |
+| **Mechanics** | The cart and track switches (Reel), digging red clay, the pottery wheel, swinging on Reel's rings, slippery glaze |
 
 **Objective:** Follow the tunnel to the Master Kiln. Only a potter can open its door.
 
 1. **The Working Kilns.** A Save Block by the entrance. The cart is tipped over and missing a wheel.
    - **The prize wheel** has a **Wheel Keeper** who gives every visitor one free spin: coins, an apple, a ball of clay, a cranky teacup, or nothing.
    - **Puzzle:** the cart needs a wheel. Look at the prize wheel's center: it's the same gold ring Reel hooks everywhere else. Hook it with **Reel** (Q) and the wheel pops off, rolls over and snaps onto the cart (a jab from **Nib** knocks it off too). The cart's wheels have the same rim. Then Reel pulls the cart upright.
-   - **The ground drops away** further along, over a deep pit with only the rails across it. The cart is the only way over, and it rolls straight on into the Freight Tunnels (no door in between).
+   - **Watch the floor.** Further along, the floor shows little paper tears. Step on it and it gives way into a deep pit with only the rails across. The cart is the only way over, and it rolls straight on into the Freight Tunnels (no door in between).
    - Ride it: jump in, Left/Right (or A/D) to drive, Up jumps out, Down steps out. The picture hint above shows all four. The cart smashes teacups.
-2. **The Freight Tunnels.** While riding, Q makes Reel flip the track switch. Pick the low track or the high track before the fork. Neither is labeled: explore and find out where they go.
+2. **The Freight Tunnels.** While riding with Reel equipped, Q flips the track switch. Pick the low track or the high track before the fork. Neither is labeled: explore and find out where they go.
 3. **The Abandoned Spur** has **Scoop** in an old toolbox at the far end (plus a buried cache and a Dab bridge). The **Delivery Hall** has kiln vents and a moving Prickle. Both lead to the junction, and Track Return tunnels let you go back and try the other one.
-4. **The Two Door Junction.** The Staff door needs your own ball of good clay. The pile by the entrance is mostly gritty, so **use Dab on it first**: a golden seam shows where the good clay is. Dig there with Scoop. (Or buy clay at the Clay Store.)
+4. **The Two Door Junction.** The Staff door needs your own ball of clay. Equip Scoop and press Q on the **red clay** patch by the entrance. (Or buy clay at the Clay Store.) A second red clay patch further on digs down into a hole to the Clay Diggings, once you've made your mug.
 5. **The Pottery Studio.** Make your **Handmade Mug**:
-   - Hold Space to pull up the walls, then Enter.
-   - Trim the foot with three timed presses, and pick a handle (round, heart or gloriously crooked).
-   - Put it in the little kiln. **It fires while you go on**, and the Potter promises to bring it to you.
-6. **The Staff Freight Line and the Clay Diggings.** Another track switch. In the Diggings, Scoop breaks through soft clay walls (three swings each) and digs up buried supplies.
+   - **Step 1, the wheel:** hold Space to pull up the walls, then Enter.
+   - **Step 2, the bench:** trim the foot by pressing when the marker passes the gold zone at the front (three hits), then pick a handle (round, heart or gloriously crooked).
+   - **Step 3, the kiln:** put it in. **It fires while you go on**, and the Potter hands it to you at the Master Kiln.
+6. **The Staff Freight Line and the Clay Diggings.** Another track switch. In the Diggings, dig the red clay patches for buried supplies. Riding a cart through the low squeeze, Sarah ducks.
    - **Secret:** right at the start, a low squeeze runs under a boulder. The **Breakfast Plate Recipe** glows inside. Hold Down and crawl in.
-7. **The Gray Glaze Gallery.** Close the first glaze valve, swing across three fragile floors on Reel's hooks (fall in and you fight three teacups to bounce back up), then pull the last valve's chain with Reel. The drawings on the walls get their color back.
-8. **The Master Kiln.** A Save Block, and the **Potter** is waiting with your fired mug. The giant round door has a mug-shaped hollow. **Show it your mug** and it swings open. **Chapter 2-2 complete!**
+7. **The Gray Glaze Gallery.** Gray glaze runs over the paintings and pours from two pipes into **slippery puddles** (you slide, so stop early).
+   - Hook the **red valve wheel** (gold ring) with Reel to shut the first pipe; its puddles dry up.
+   - Three torn floors give way if you step on them. Each has **two swing rings**: Q to grab the first, ← → to pump, Q at speed to grab the second, then **↑ to let go** at the right moment and fly over.
+   - Fall in and you land in a fight below: first two cups and a big cup, then two teapots and a big teapot, and at the third drop the **whole teapot gang** with steam vents and rolling clay balls (stand on the platforms). Win and the camera shows a trampoline dropping in to bounce you back up.
+   - At the far end, Reel pulls the second pipe's chain. The puddles dry and the paintings get their color back.
+8. **The Master Kiln.** A Save Block, and the **Potter** is waiting with your fired mug. The giant round door has a padlock and a mug-shaped hollow. **Show it your mug**, the padlock drops and it swings open. **Chapter 2-2 complete!**
 
 ---
 
@@ -314,20 +317,23 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 |---|---|
 | **Goal** | Catch the Burrower and win back your door |
 | **Boss** | **The Kiln Burrower** |
-| **Mechanics** | Digging (mine, clay plugs, pits, pillars), wall jumps, tipping shelves, cracked planks |
+| **Mechanics** | Digging down into red clay (mine plugs, pits, pillar footings, the peg), wall jumps, tipping shelves, cracked planks, slippery glaze |
 
-1. **The Clay Mine.** Climb down at the timber entrance. Hold a direction and press Q to dig cell by cell. Gray bedrock can't be dug. Find the two buried supply pockets and ride the **blue lift** on the far side. Three teacups wander the tunnels you open.
+1. **The Clay Mine.** A huge rock wall blocks the surface. Equip Scoop and dig the **red clay** by the timber frame to drop into the mine.
+   - Three earth floors, each with one red clay plug: stand on it and dig down to the next floor. Teacups and teapots patrol each floor; stomp or jab them as usual.
+   - A red clay patch at the bottom hides supplies. The ladder by the entrance climbs back out if you need to.
+   - The **blue lift** at the bottom right rides up past the rock wall to the way on.
 2. **The Kiln Flue.** A tall brick chimney to climb, with a **Save Block** at the bottom.
-   - Two **tipping shelves** (don't linger), then a ledge, then two **cracked planks** (keep moving).
-   - A **soft clay plug** blocks the way under a hanging wall. Face it and dig with Scoop.
+   - Two **tipping shelves** (don't linger), then a ledge, then two **cracked planks** with paper tears (keep moving).
    - The **wall-jump chimney**: kick back and forth up to the next ledge (watch the teacup up there).
-   - Two more tipping shelves, two ledges, and one last clay plug in front of the exit door.
+   - Two more tipping shelves, two ledges, and the opening at the top.
    - Coins all the way up.
 3. **The Burrower's Approach.** Save, and read the diggers' sign.
 4. **Boss: The Kiln Burrower** (6 hits)
-   - **Phase 1, the pit trap.** It tunnels toward you as a moving bump, then bursts up where you stand (cracks warn you first; run). **Dig a pit** with Scoop in its path (Q on the floor, up to three at a time). When it crosses a pit, it gets **stuck** and its **yellow tail** pops up. Strike the tail with Scoop (or Nib). Do it three times.
-   - **Phase 2, the roof slab.** It climbs onto a brick slab held up by **two soft clay pillars** and a chain tied to a **clay peg** up on the right. It spits fireballs that bounce and roll along the floor: jump them. Dig out both pillars (three swings each), then **wall-jump up the chimney** on the right and dig out the peg.
-   - **Phase 3, the crash.** Down comes the slab. While the Burrower is dazed, strike its tail twice.
+   - The doors padlock shut until it's beaten. The arena floor is red clay, with two slippery glaze puddles.
+   - **Phase 1, the pit trap.** It tunnels toward you as a moving bump, then bursts up where you stand (cracks warn you first; run). **Dig a pit** with Scoop in its path (Q on the floor, up to three at a time). When it crosses a pit, it gets **stuck**. Strike its **head or yellow tail** with Scoop (or Nib). Do it three times.
+   - **Half health: it gets angry.** It bursts up and roars, then climbs onto a brick slab held up by **two brick pillars** and a chain tied to a **red clay peg** up on the right. It throws fireballs and rolling clay balls in turn: jump them. Dig down into the **red clay footing** beside each pillar (three digs each) until it tips, then **wall-jump up the chimney** and dig down through the peg in the ledge.
+   - **The crash.** Down comes the slab and **stuns** it. Strike its head or tail while it's dazed to finish it. If it gets back up first, it sends decoy bumps along the floor (the real one shows its yellow tail tip) and keeps throwing clay balls.
    - It coughs up your **Folded Door** and a **Pottery Degree**. Nib writes SARAH on the name line.
 5. **The Door Storeroom.** Unfold the door, and take it home. Dab and Nib celebrate the orange door (it gets a ✓ LEVEL 2 sign).
 
@@ -425,7 +431,7 @@ Key Items can't be sold, and **Sell all fish** sells every fish at once.
 | Teacup | 2-1, 2-2, 2-3 | Two hits | 1 |
 | Teapot | Teapot Gang | 7 hits | 2 |
 | Prickle (kiln) | 2-2 | 3 Nib hits; jump its fireballs | |
-| Kiln Burrower | 2-3 boss | Pit trap, then strike the yellow tail; drop the roof slab on it | 12 |
+| Kiln Burrower | 2-3 boss | Pit trap, then strike its head or tail; at half health drop the roof slab to stun it | 12 |
 
 ---
 
@@ -500,5 +506,6 @@ The whole game now has softer, shaded paper art: wood grain floors and furniture
 ### Puzzles and Level 2 in three chapters (Dec 28)
 - New Mario-style puzzles: the orchard rainbow blocks, the pet store speakeasy and its password, Nutty Nancy, the 2-1 wall-jump chimney, and the 2-2 prize wheel that fixes the cart.
 - Level 2 is now three chapters with one villain, the Kiln Burrower: 2-1 sets it up (gray glaze, the bump in the road, the door swallowed), 2-2 ends when the mug opens the Master Kiln, and 2-3 is the mine, the new Kiln Flue climb and a rebuilt boss fight built around digging.
-- No more random clay: Dab shows the good seam. The mug fires while you keep going.
+- No more random clay. The mug fires while you keep going.
+- 2026-12-28 playtest round: digging is Scoop on Q, down into red clay only; only the equipped buddy acts; the Clay Mine has real floors and a rock wall on top; slippery glaze puddles; pendulum swing rings in the gallery; three gallery drop fights with a camera pan to the trampoline; paper tears on floors that give way; padlocks on locked doors and boss rooms; the Burrower can be hit on the head, gets angry at half health, and the slab stuns it; 2-3 no longer leads back into 2-2.
 - The development-draft notice and badge for 2-2 are gone.
