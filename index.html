@@ -4394,9 +4394,7 @@ function mkWare(kind,x,min,max,base,sc,hp,i){return{kind,x,min,max,base,sc,hp,hp
 function mkGang(){const b=G-620,a=CL_W-W+80,z=CL_W-80;return[mkWare("pot",GANG_X[1],a,z,b,1.9,7,-1),mkWare("cup",GANG_X[0],a,z,b,1.35,5,-2),mkWare("cup",GANG_X[2],a,z,b,1.35,5,-3)].map(f=>({...f,gang:1}))}
 const allWares=()=>[...(l4.wares||[]),...(l4.gangFoes||[])];
 function hitWare(f){if(f.inv>0||!f.alive||f.beaten)return;f.hp--;f.inv=.45;f.stun=0;f.dir*=-1;const top=f.base-f.h*f.sc;
-  if(f.gang){f.goal=clamp(f.x+f.dir*260,ARENA[0],ARENA[1]);f.steam=0;
-    if(f.kind==="cup"&&f.st==="leap")f.vx=f.dir*Math.max(180,Math.abs(f.vx||0));
-    else{f.st="walk";f.stT=0;f.slamIn=1.8;f.cool=1.8}}
+  if(f.gang)gangOnHit(f);
   if(f.hp>0){burst(f.x,top+10,8,["#fff","#cfd8e0",INK]);return}
   f.alive=false;burst(f.x,f.base-f.h*f.sc/2,22,["#fff","#f4f1ea","#6aa6d8","#e8b0c8",INK]);
   if(f.gang){coins+=f.kind==="pot"?5:2}else{l4.wdead[f.i]=true;coins++}
@@ -4420,7 +4418,15 @@ function updateWares(dt,oldFeet){
 // the teapot gang moves like a boss: walk to spots around the courtyard, face where they're going.
 // Teacups: crouch, HIGH jump at Sarah, slam down with a shockwave. Big Teapot: walks, then stops to blow steam.
 const ARENA=[9740,10340];
-function pickSpot(f,away){const sx=center();let x;for(let k=0;k<6;k++){x=ARENA[0]+Math.random()*(ARENA[1]-ARENA[0]);if(Math.abs(x-f.x)>140&&(!away||Math.abs(x-sx)>120))break}return x}
+// One gang AI for every fight: the 2-1 courtyard and the 2-2 gallery drops. Only the arena, the effect lists and the damage call differ.
+const gangFX=()=>scene==="kiln"?kr:l4;
+const gangArena=()=>scene==="kiln"?[140,(KROOMS[l5.room]?.w||1450)-120]:ARENA;
+function gangHurt(x,msg){if(scene==="kiln")kilnDamage();else hurt3(x,msg)}
+function gangOnHit(f){f.goal=clamp(f.x+f.dir*260,...gangArena());f.steam=0;
+  if(f.kind==="cup"&&f.st==="leap")f.vx=f.dir*Math.max(180,Math.abs(f.vx||0));
+  else{f.st="walk";f.stT=0;f.slamIn=1.8;f.cool=1.8}}
+// spots stay within reach (the 2-1 courtyard is narrower than this anyway), so the big teapot stops to steam often in the wider drops too
+function pickSpot(f,away){const sx=center(),A=gangArena(),lo=Math.max(A[0],f.x-420),hi=Math.min(A[1],f.x+420);let x;for(let k=0;k<6;k++){x=lo+Math.random()*(hi-lo);if(Math.abs(x-f.x)>140&&(!away||Math.abs(x-sx)>120))break}return x}
 function gangFall(f,dt){f.hv+=1450*dt;f.hop+=f.hv*dt;if(f.hop>=0){f.hop=0;f.hv=0;return true}return false}
 function moveGang(f,dt){
   const sx=center();f.st??="walk";f.stT=(f.stT??0)+dt;
@@ -4429,31 +4435,31 @@ function moveGang(f,dt){
       if(Math.abs(f.goal-f.x)<10)f.goal=pickSpot(f);
       f.slamIn=(f.slamIn??(1.6+Math.random()*1.6))-dt;if(f.slamIn<=0){f.st="crouch";f.stT=0;f.dir=Math.sign(sx-f.x)||f.dir}}
     else if(f.st==="crouch"){if(f.stT>.45){f.st="leap";f.stT=0;f.hv=-860;const t=2*860/1450;f.vx=clamp((sx-f.x)/t,-420,420);if(Math.abs(f.vx)>10)f.dir=Math.sign(f.vx)}}
-    else if(f.st==="leap"){f.x=clamp(f.x+f.vx*dt,ARENA[0],ARENA[1]);if(gangFall(f,dt)){f.st="slam";f.stT=0;shake=Math.max(shake,.25);l4.waves.push({x:f.x,y:f.base,t:0});burst(f.x,f.base,14,["#fff","#e8dcc8","#cfd8e0"]);
-        if(s.ground&&Math.abs(center()-f.x)<120&&Math.abs(s.y+s.h-f.base)<8)hurt3(f.x,"SLAM! The teacup's shockwave knocks you off your feet. (-1 health)")}}
+    else if(f.st==="leap"){f.x=clamp(f.x+f.vx*dt,...gangArena());if(gangFall(f,dt)){f.st="slam";f.stT=0;shake=Math.max(shake,.25);(gangFX().waves??=[]).push({x:f.x,y:f.base,t:0});burst(f.x,f.base,14,["#fff","#e8dcc8","#cfd8e0"]);
+        if(s.ground&&Math.abs(center()-f.x)<120&&Math.abs(s.y+s.h-f.base)<8)gangHurt(f.x,"SLAM! The teacup's shockwave knocks you off your feet. (-1 health)")}}
     else if(f.st==="slam"){if(f.stT>.6){f.st="walk";f.stT=0;f.goal=pickSpot(f,true);f.slamIn=2.2+Math.random()*1.8}}
     return}
   // big teapot
   if(f.st==="steam"){f.dir=f.steamDir;f.steam=1.7-f.stT;
     if(f.stT>.6){const sp=f.x+f.dir*34*f.sc,y0=f.base-f.h*f.sc*.95,x0=f.dir>0?sp:sp-230,x1=f.dir>0?sp+230:sp;
-      if(Math.random()<dt*30)l4.steamP.push({x:sp,y:y0+Math.random()*10,vx:f.dir*(260+Math.random()*80),vy:-20+Math.random()*30,t:0});
-      if(s.x+s.w>x0&&s.x<x1&&s.y<y0+38&&s.y+s.h>y0-26)hurt3(f.x,"HISSSS! A blast of hot steam! (-1 health)")}
+      if(Math.random()<dt*30)(gangFX().steamP??=[]).push({x:sp,y:y0+Math.random()*10,vx:f.dir*(260+Math.random()*80),vy:-20+Math.random()*30,t:0});
+      if(s.x+s.w>x0&&s.x<x1&&s.y<y0+38&&s.y+s.h>y0-26)gangHurt(f.x,"HISSSS! A blast of hot steam! (-1 health)")}
     if(f.stT>1.7){f.st="walk";f.stT=0;f.steam=0;f.goal=pickSpot(f,true);f.cool=2.2+Math.random()*1.4}
     return}
   f.steam=0;f.goal??=pickSpot(f);f.cool=(f.cool??2)-dt;
   const d=Math.sign(f.goal-f.x);f.x+=d*95*dt;if(d)f.dir=d;
   if(Math.abs(f.goal-f.x)<10){if(f.cool<=0){f.st="steam";f.stT=0;f.steamDir=Math.sign(sx-f.x)||f.dir}else f.goal=pickSpot(f)}
 }
-function updateWaves(dt){l4.waves=(l4.waves||[]).filter(w=>(w.t+=dt)<.45)}
-function drawWaves(){for(const w of l4.waves||[]){const k=w.t/.45;g.save();g.globalAlpha=1-k;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.ellipse(w.x,w.y,30+k*100,8+k*10,0,Math.PI,0);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.ellipse(w.x,w.y,34+k*100,10+k*10,0,Math.PI,0);g.stroke();g.restore()}}
-function updateSteam(dt){if(!l4.steamP)l4.steamP=[];for(const q of l4.steamP){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.5}l4.steamP=l4.steamP.filter(q=>q.t<.8)}
+function updateWaves(dt,o=l4){o.waves=(o.waves||[]).filter(w=>(w.t+=dt)<.45)}
+function drawWaves(o=l4){for(const w of o.waves||[]){const k=w.t/.45;g.save();g.globalAlpha=1-k;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();g.ellipse(w.x,w.y,30+k*100,8+k*10,0,Math.PI,0);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.ellipse(w.x,w.y,34+k*100,10+k*10,0,Math.PI,0);g.stroke();g.restore()}}
+function updateSteam(dt,o=l4){if(!o.steamP)o.steamP=[];for(const q of o.steamP){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.5}o.steamP=o.steamP.filter(q=>q.t<.8)}
 // the gang fight fills exactly one still screen; a brick pillar with a flag marks each edge
 function drawGangBarriers(){if(!(l4.gang==="fight"||l4.gang==="fight2"))return;
   for(const x of[CL_W-W+4,CL_W-30]){const fy=floorAt(x+13),top=fy-200;cut(()=>rr(x,top,26,200,8),"#b5523a",{edge:6});g.save();rr(x,top,26,200,8);g.clip();bricks(x,top,26,200,"#c8643c",13,14);g.restore();
     cut(()=>{g.beginPath();g.arc(x+13,top-4,9,0,7)},"#f4c84f",{edge:4,shadow:false});
     const d=x<CL_W-W/2?1:-1;cut(()=>{g.beginPath();g.moveTo(x+13,top-10);g.lineTo(x+13,top-56);g.quadraticCurveTo(x+13+d*20,top-52+Math.sin(time*4)*3,x+13+d*32,top-44);g.quadraticCurveTo(x+13+d*18,top-40,x+13,top-36);g.closePath()},"#e5577b",{edge:4,shadow:false})}}
-function drawSteam(){for(const f of l4.gangFoes||[])if(f.alive&&f.steam>1.1){const sp=f.x+f.dir*34*f.sc,y0=f.base-f.h*f.sc*.95;g.save();g.globalAlpha=.7;g.fillStyle="#fff";for(let i=0;i<3;i++){circle(sp+f.dir*(6+i*6),y0-4-i*7+Math.sin(time*20+i)*2,4+i*2);g.fill()}g.restore()}
-  for(const q of l4.steamP||[]){g.save();g.globalAlpha=.75*(1-q.t/.8);g.fillStyle="#fff";g.strokeStyle="rgba(150,160,180,.6)";g.lineWidth=2;circle(q.x,q.y,10+q.t*26);g.fill();g.stroke();g.restore()}}
+function drawSteam(list=l4.gangFoes,o=l4){for(const f of list||[])if(f.gang)if(f.alive&&f.steam>1.1){const sp=f.x+f.dir*34*f.sc,y0=f.base-f.h*f.sc*.95;g.save();g.globalAlpha=.7;g.fillStyle="#fff";for(let i=0;i<3;i++){circle(sp+f.dir*(6+i*6),y0-4-i*7+Math.sin(time*20+i)*2,4+i*2);g.fill()}g.restore()}
+  for(const q of o.steamP||[]){g.save();g.globalAlpha=.75*(1-q.t/.8);g.fillStyle="#fff";g.strokeStyle="rgba(150,160,180,.6)";g.lineWidth=2;circle(q.x,q.y,10+q.t*26);g.fill();g.stroke();g.restore()}}
 function drawCupBody(k){
   g.save();g.translate(4,2);const ink=inkFor("#f4f1ea");
   const cup=()=>{g.beginPath();g.moveTo(2,4);g.lineTo(40,4);g.bezierCurveTo(40,22,34,33,26,33);g.lineTo(16,33);g.bezierCurveTo(8,33,2,22,2,4);g.closePath()};
@@ -5145,7 +5151,7 @@ function startLevel5(){
 function kilnEnter(room,x=180,opts={}){
  if(!KROOMS[room])room="yard";kTitleT=time;l5.room=room;l5.seen[room]=true;level=5;scene="kiln";camY=0;complete=false;showEndScreen=false;fish.ph=0;keys.clear();
  SCENE_NPCS.kiln=room==="yard"?{"Wheel Keeper":PW_X+115}:room==="junction"?{"Potter":1120}:room==="studio"?{"Potter":600}:room==="gate"?{"Potter":560}:room==="waiting"?{"Kiln Clerk":440}:{};
- const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px,base,o={}],i)=>{const hp=o.hp??(kind==="prickle"?3:2),rg=o.range??95;return{kind,x:px,min:px-rg,max:px+rg,dir:i%2?1:-1,hp,hpMax:hp,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:o.sc??1,gang:o.gang,w:kind==="pot"?60:44,h:kind==="pot"?50:36,base:base??G,hop:0,flat:0}}),balls:[],ballT:1.2,pan:null,tipS:{},cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
+ const cfg=KROOMS[room];l5.carts||={};kr={foes:(cfg.foes||[]).map(([kind,px,base,o={}],i)=>{const hp=o.hp??(kind==="prickle"?3:2),rg=o.range??95;return{kind,x:px,min:px-rg,max:px+rg,dir:i%2?1:-1,hp,hpMax:hp,alive:!l5.dead[room+":"+i],i,inv:0,t:0,sc:o.sc??1,gang:o.gang,hv:0,w:kind==="pot"?60:44,h:kind==="pot"?50:36,base:base??G,hop:0,flat:0}}),balls:[],ballT:1.2,pan:null,tipS:{},cart:(cfg.cart||opts.cartArrival||l5.carts[room]!=null)?{x:opts.cartArrival?x:l5.carts[room]??(room==="yard"?680:300),y:G-12,riding:false,rolling:false,speed:0,target:null,cooldown:0,tilt:room==="yard"&&!l5.flags.cartClear?1:0}:null,entry:{room,x},fireballs:[],shovelT:0,tailHint:0};
  if(room==="worm"&&!l5.bossDone){delete l5.dug["plug:worm:pC"];delete l5.flags["plugh:worm:pC"];kr.worm={hp:6,max:6,phase:"track",t:0,x:1800,dir:-1,pits:[],pillars:[{x:1000,hp:3},{x:1400,hp:3}],slabY:0,hit:false,hurt:0,cool:1.2,spit:1.5,tailX:0,tailY:G-24}}
  s.x=clamp(x-s.w/2,30,cfg.w-s.w-30);s.y=(opts.feet??G)-s.h;s.vy=0;s.ground=true;s.plat=null;s.inv=0;camera=clamp(s.x-350,0,cfg.w-W);dab.x=center()-35;dab.y=s.y+20;
  if(!opts.loading&&room==="tiles"&&!l5.flags.montyKilns){l5.flags.montyKilns=true;start([["Dab","Gray glaze, pouring over the paintings and puddling on the floor. Careful, it's slippery!"],["Reel","Those two pipes feed it. We can shut them off."]])}
@@ -5252,7 +5258,7 @@ function kilnShovel(){
  const d=kilnDigs().find(d=>!l5.dug[d.id]&&Math.abs(d.x-center())<70&&s.ground&&s.y+s.h>G-6);setScoopDig(0,1);if(d)kilnDig(d);
 }
 function kilnJab(){if(kr.mine){mineAttack(2);return}if(kr.worm&&strikeWormTail())return;if(prizeWheelOn()&&Math.abs(center()+s.face*40-PW_X)<70&&popPrizeWheel())return;const hx=center()+s.face*55;for(const f of kr.foes||[])if(f.alive&&Math.abs(f.x-hx)<48+(f.sc-1)*30&&s.y+s.h>(f.base??G)-(f.kind==="prickle"?100:75*f.sc)&&s.y<(f.base??G))hitKilnFoe(f)}
-function hitKilnFoe(f){if(f.inv>0||!f.alive)return;const base=f.base??G;f.hp--;f.inv=.45;f.dir*=-1;burst(f.x,base-35,10,["#fff","#cfa57d"]);if(f.hp<=0){f.alive=false;l5.dead[l5.room+":"+f.i]=true;coins++;gainXP(f.kind==="prickle"?"Prickles":f.kind==="pot"?"Teapot Monster":"Teacup Monster",f.x,base-65)}}
+function hitKilnFoe(f){if(f.inv>0||!f.alive)return;const base=f.base??G;f.hp--;f.inv=.45;f.dir*=-1;if(f.gang)gangOnHit(f);burst(f.x,base-35,10,["#fff","#cfa57d"]);if(f.hp<=0){f.alive=false;l5.dead[l5.room+":"+f.i]=true;coins++;gainXP(f.kind==="prickle"?"Prickles":f.kind==="pot"?"Teapot Monster":"Teacup Monster",f.x,base-65)}}
 function potterTalk(){
  const opts=[hasShovel()?"About Scoop":"Where can I find Scoop?","Ask about the gray tiles","Can I try the pottery wheel?","Buy clay or a pot","Goodbye"];
  start([["Potter","The gray is coming from down in the clay caves. What do you need?",opts,i=>{
@@ -5439,13 +5445,15 @@ function updateKiln(dt){
  if(kr.tipS)updateKilnPlats(dt);
  if(cfg.coins)cfg.coins.forEach(([x,y],i)=>{const k=l5.room+":coin"+i;if(!l5.chests[k]&&Math.abs(center()-x)<24&&s.y<y+14&&s.y+s.h>y-14){l5.chests[k]=true;coins++;burst(x,y,8,["#f4c84f","#fff"])}});
  for(const [i,x] of(kilnVents()).entries()){const t=(time+i*1.9)%4.8;if(t>2.5&&t<4.1&&Math.abs(center()-x)<44&&s.y+s.h>G-105)kilnDamage()}
- for(const f of kr.foes){if(!f.alive){f.flat=Math.min(1,f.flat+dt*3);continue}f.inv=Math.max(0,f.inv-dt);f.t+=dt;f.x+=f.dir*(f.kind==="prickle"?46:65)*dt;if(f.x<f.min||f.x>f.max){f.x=clamp(f.x,f.min,f.max);f.dir*=-1}
+ for(const f of kr.foes){if(!f.alive){f.flat=Math.min(1,f.flat+dt*3);continue}f.inv=Math.max(0,f.inv-dt);f.t+=dt;
+  if(f.gang)moveGang(f,dt);else{f.x+=f.dir*(f.kind==="prickle"?46:65)*dt;if(f.x<f.min||f.x>f.max){f.x=clamp(f.x,f.min,f.max);f.dir*=-1}}
   if(riding&&Math.abs(kr.cart.x-f.x)<70&&kr.cart.y+8>G-(f.kind==="prickle"?90:36)&&kr.cart.y-52<G){f.inv=0;f.hp=1;hitKilnFoe(f);continue}
   if(f.kind==="prickle"&&Math.abs(center()-f.x)<560){const prev=f.fireClock||0;f.fireClock=prev+dt;if(prev<2.7&&f.fireClock>=2.7)f.shootDir=Math.sign(center()-f.x)||f.dir;
    if(f.fireClock>=3.4){f.fireClock=0;const dir=f.shootDir||f.dir;kr.fireballs.push({x:f.x+dir*30,y:G-58,vx:dir*230,t:0})}
   }
-  const h=f.kind==="prickle"?90:(f.kind==="pot"?44:34)*f.sc,fb=f.base??G;if(Math.abs(center()-f.x)<(s.w/2+(f.kind==="prickle"?22:(f.kind==="pot"?26:20)*f.sc))&&s.y+s.h>fb-h&&s.y<fb){if(f.kind!=="prickle"&&s.vy>0&&oldFeet<=fb-h+16){s.vy=-450;hitKilnFoe(f)}else if(f.inv<=0)kilnDamage()}
+  const h=f.kind==="prickle"?90:(f.kind==="pot"?44:34)*f.sc,fb=(f.base??G)+(f.hop||0);if(Math.abs(center()-f.x)<(s.w/2+(f.kind==="prickle"?22:(f.kind==="pot"?26:20)*f.sc))&&s.y+s.h>fb-h&&s.y<fb){if(f.kind!=="prickle"&&s.vy>0&&oldFeet<=fb-h+16){s.vy=-450;hitKilnFoe(f)}else if(f.inv<=0)kilnDamage()}
  }
+ updateSteam(dt,kr);updateWaves(dt,kr);
  for(const ball of kr.fireballs){ball.t+=dt;ball.x+=ball.vx*dt;if(ball.arc){ball.vy+=900*dt;ball.y+=ball.vy*dt;if(ball.y>G-14){ball.y=G-14;ball.vy=0;ball.arc=0;ball.vx=Math.sign(ball.vx||1)*190;burst(ball.x,G-8,6,["#f6c15e","#e96537"])}}
   if(kr.cart?.riding&&Math.abs(ball.x-kr.cart.x)<62&&ball.y>kr.cart.y-53&&ball.y<kr.cart.y+12){ball.t=9;burst(ball.x,ball.y,6,["#f6c15e","#c4ac8b"])}
   else if(ball.x>s.x-9&&ball.x<s.x+s.w+9&&ball.y>s.y-9&&ball.y<s.y+s.h+9){ball.t=9;kilnDamage()}
@@ -5664,6 +5672,7 @@ function drawKiln(){
  drawPrizeWheel();
  if(kr.cart){drawKilnCartLine();kCartMissing=l5.room==="yard"&&!l5.flags.cartWheel;kCart(kr.cart.x,kr.cart.y,kr.cart.tilt);kCartMissing=false}
  for(const f of kr.foes){if(!f.alive&&f.flat>=1)continue;if(f.kind==="prickle"){groundShadow(f.x,G+2,20);sprite(f.x,G,72,170,drawSpikeBody,{sx:.52*f.dir,sy:.52,alpha:f.alive?1:1-f.flat});if(f.alive&&(f.fireClock||0)>2.7){g.fillStyle="#f59a47";g.beginPath();g.ellipse(f.x+(f.shootDir||f.dir)*13,G-59,7,5,0,0,7);g.fill();g.fillStyle="#ffe7a4";circle(f.x+(f.shootDir||f.dir)*17,G-59,3);g.fill()}if(f.hp<f.hpMax&&f.alive)drawKilnHealth(f.x,G-108,f.hp,f.hpMax)}else drawWare(f)}
+ drawSteam(kr.foes,kr);drawWaves(kr);
  for(const ball of kr.fireballs){g.save();g.translate(ball.x,ball.y);g.scale(Math.sign(ball.vx),1);g.fillStyle="#e96537";g.beginPath();g.moveTo(-20,-7);g.quadraticCurveTo(-6,-4,-16,-14);g.quadraticCurveTo(18,-12,12,5);g.quadraticCurveTo(0,15,-20,7);g.closePath();g.fill();g.fillStyle="#ffc969";g.beginPath();g.ellipse(4,0,8,7,0,0,7);g.fill();g.restore()}
  if(cfg.back==="village"||cfg.openBack)drawKilnTunnel(80,true);else if(cfg.back)kDoor(80,"","#836b77");if(cfg.openNext)drawKilnTunnel(cfg.w-80,true);else if(cfg.next&&!kilnHasFork()&&!cfg.exitAt)kDoor(cfg.w-80,"","#82608f");if(l5.room==="worm"){drawPadlock("wormIn",80,G,58,140,!l5.bossDone);0}
  if(l5.room==="spur")drawChest(2200,G-38,!!l5.chests.spur,"#cfaa65");
