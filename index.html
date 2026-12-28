@@ -626,7 +626,7 @@ function triggerStorm(){
 // ---------------------------------------------------------------------------
 // Pockets (inventory)
 // ---------------------------------------------------------------------------
-const TABS=["Items","Key Items","Buddy","Journal","Hints"];const KEY_ITEMS=["Town Map","Recipe Card","Cheese Recipe","Soup Recipe","Breakfast Plate Recipe","Pottery Degree","Dino Bone","Festival Pin","Heart Necklace","Blue Gem","Green Gem","Old Sketch"];
+const TABS=["Items","Key Items","Buddy","Journal","Hints"];const KEY_ITEMS=["Town Map","Recipe Card","Cheese Recipe","Soup Recipe","Breakfast Plate Recipe","Dino Bone","Festival Pin","Heart Necklace","Blue Gem","Green Gem","Old Sketch"];
 const inv={tab:0,sel:0,journalScroll:0};
 const INFO={
   "Health Potion":["Tastes like strawberries and courage. Restores all your health.","Use"],
@@ -766,7 +766,6 @@ function iconArt(n){
   if(n==="Shovel"){g.strokeStyle=INK;g.lineWidth=8;g.beginPath();g.moveTo(-12,23);g.lineTo(12,-20);g.stroke();g.strokeStyle="#b98555";g.lineWidth=5;g.stroke();cut(()=>rr(4,-28,18,11,4),"#b98555",{edge:2,shadow:false});cut(()=>{g.beginPath();g.moveTo(-19,8);g.lineTo(-3,17);g.lineTo(-15,29);g.quadraticCurveTo(-33,30,-26,16);g.closePath()},"#a6b6bb",{edge:2,shadow:false});return}
   if(n==="Handmade Mug"||n==="Unfired Mug"){g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.ellipse(17,0,12,12,0,0,7);g.stroke();cut(()=>rr(-20,-18,36,40,8),n==="Handmade Mug"?"#78b6ad":"#b48365",{edge:3,shadow:false});g.fillStyle="#655044";g.beginPath();g.ellipse(-2,-15,15,5,0,0,7);g.fill();return}
   if(n==="Dino Bone"){g.save();g.rotate(-.5);g.fillStyle="#f3ead2";g.beginPath();g.moveTo(-16,-5);g.lineTo(16,-5);g.arc(20,-8,6,Math.PI*.9,Math.PI*.1+Math.PI*2,false);g.arc(20,8,6,-Math.PI*.1,Math.PI*1.1,false);g.lineTo(-16,5);g.arc(-20,8,6,Math.PI*.1,Math.PI*1.9,false);g.arc(-20,-8,6,Math.PI*.1,Math.PI*1.9,false);g.closePath();g.fill();g.stroke();g.restore();return}
-  if(n==="Pottery Degree"){g.fillStyle="#fffdf6";rr(-22,-16,44,32,3);g.fill();g.stroke();g.strokeStyle="#c8643c";g.lineWidth=2;rr(-18,-12,36,24,2);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(-12,-4);g.lineTo(12,-4);g.moveTo(-12,3);g.lineTo(6,3);g.stroke();g.fillStyle="#e5577b";g.beginPath();g.arc(13,10,6,0,7);g.fill();g.stroke();g.fillStyle="#e5577b";g.beginPath();g.moveTo(10,14);g.lineTo(8,22);g.lineTo(12,19);g.lineTo(14,23);g.lineTo(16,15);g.closePath();g.fill();g.stroke();g.lineWidth=2.5;return}
   if(n==="Dinosaur Fossil"){g.strokeStyle=INK;g.lineWidth=10;g.beginPath();g.moveTo(-15,-17);g.lineTo(12,14);g.moveTo(-13,14);g.lineTo(12,-15);g.stroke();g.strokeStyle="#f3ead2";g.lineWidth=7;g.stroke();return}
   if(n==="Folded Door"){cut(()=>rr(-16,-25,32,50,4),"#9561ac",{edge:3,shadow:false});g.strokeStyle="#ead4f3";g.lineWidth=2;g.beginPath();g.moveTo(-16,0);g.lineTo(16,0);g.stroke();g.fillStyle="#f4c84f";circle(8,9,3);g.fill();return}
 
@@ -2375,7 +2374,7 @@ function drawRainbowDoor(x,fy,i,state){const col=RAINBOW[i],c=state?col:mixHex(c
     if(!state){cut(()=>rr(x-9,fy-128,18,15,3),"#c9c2b4",{edge:3,shadow:false});g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(x,fy-128,6,Math.PI,0);g.stroke()}}
   g.save();g.translate(x,fy-176);g.rotate(Math.sin(time*1.4+i)*.06);cut(()=>{g.beginPath();star(0,0,10,4.5)},c,{edge:4,shadow:false});g.restore()}
 function drawSkyDoor(){
-  drawRainbowDoor(DOOR_X,l2.doorY??FLOOR2.y,0,(l2.doorOpen||l2.hub)?2:1);drawPadlock("rd0",DOOR_X,l2.doorY??FLOOR2.y,84,158,!l2.mapleDone&&!l2.doorOpen&&!l2.hub)}
+  drawRainbowDoor(DOOR_X,l2.doorY??FLOOR2.y,0,(l2.doorOpen&&!l2.hub)?2:1);drawPadlock("rd0",DOOR_X,l2.doorY??FLOOR2.y,84,158,!l2.mapleDone&&!l2.doorOpen&&!l2.hub)}
 function drawSkyClouds(){
   CLOUDS.forEach((c,i)=>{const x=c.x,y=c.y,w=c.w;cut(()=>{g.beginPath();g.moveTo(x,y+16);g.arc(x+w*.22,y+6,w*.2,Math.PI*.8,Math.PI*1.9);g.arc(x+w*.52,y,w*.26,Math.PI*1.05,Math.PI*1.95);g.arc(x+w*.8,y+6,w*.2,Math.PI*1.2,Math.PI*2.2);g.lineTo(x+w,y+16);g.closePath()},"#fffdf8",{edge:6,line:2});
     g.strokeStyle="#c8dff0";g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(x+8,y+12);g.lineTo(x+w-8,y+12);g.stroke();g.setLineDash([]);
@@ -4076,12 +4075,9 @@ function hubInteract(){
 }
 const POTTER_X=110;
 function townPotter(){
-  if(!l2.degreeShown){if(!has("Pottery Degree")){addItem("Pottery Degree");l2.degreeAuto=true}
-    removeItem("Pottery Degree");l2.degreeShown=true;burst(POTTER_X,G-100,26,["#c8643c","#fff","#f4c84f"]);start([
-    ["Potter","Sarah! I followed the clay all the way here. Is that… a Pottery Degree? With your name on it?"],
-    ["Sarah","The Burrower coughed it up. Nib filled in the name."],
-    ["Potter","Then it's official. I'm opening a little pottery shop right here, and your degree goes on the wall."],
-    ["Potter","Here's your first pay as a real potter. Come by for clay any time. And the yellow door upstairs? I hear it's been rattling."]],()=>{coins+=20;sayToast("Got 20 coins!")});return}
+  if(!l2.potterMet&&!l2.degreeShown){l2.potterMet=true;start([
+    ["Potter","Sarah! I followed the clay all the way here. The kilns are running in color again, thanks to you."],
+    ["Potter","So I've opened a little pottery shop right here. Come by for clay any time."]],()=>openVendor("potter"));return}
   openVendor("potter")}
 function drawPotterStall(){if(!(scene==="festival"&&l2.hub&&l5.done))return;const x=POTTER_X;
   cut(()=>rr(x-70,G-58,140,58,10),"#e7b48c",{edge:5});woodGrain(x-68,G-56,136,54,"rgba(90,45,20,.15)",x);
@@ -4090,7 +4086,6 @@ function drawPotterStall(){if(!(scene==="festival"&&l2.hub&&l5.done))return;cons
   cut(()=>{g.beginPath();g.moveTo(x-82,G-150);g.lineTo(x+82,G-150);g.lineTo(x+92,G-120);g.lineTo(x-92,G-120);g.closePath()},"#c8643c",{edge:5});
   g.fillStyle="#fff3d6";for(let i=0;i<6;i++){g.beginPath();g.moveTo(x-92+i*32,G-120);g.lineTo(x-76+i*32,G-120);g.lineTo(x-78+i*32,G-150);g.lineTo(x-90+i*32,G-150);g.closePath();g.fill()}
   cut(()=>rr(x-60,G-186,120,30,8),"#fffdf6",{edge:4});kt("POTTERY",x,G-165,15,"#c8643c","center");
-  if(l2.degreeShown){g.save();g.translate(x+42,G-104);drawIcon("Pottery Degree",0,0,.62);g.restore()}
   npc("Potter",x-30);
 }
 function hubMaple(){
@@ -4195,10 +4190,6 @@ function drawBook(){const k=Math.min(1,book.t*3);g.fillStyle=`rgba(43,37,64,${.5
 function drawHubFestival(){
   if(!l2.hub)return;
   npc("Quill",QUILL_X);groundShadow(HUB_CAT_X,G+2,14);drawCatSit(HUB_CAT_X,G);
-  // a sign hung on the Level 1 door
-  const fy=FLOOR2.y;g.save();g.translate(DOOR_X,fy-78);g.rotate(Math.sin(time*1.4)*.04);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(-14,-14);g.lineTo(0,-26);g.lineTo(14,-14);g.stroke();
-  cut(()=>rr(-30,-14,60,30,4),"#fff3d6",{edge:4,shadow:false});g.fillStyle="#2f9a4a";g.font="bold 11px "+FONT;g.textAlign="center";g.fillText("✓ LEVEL 1",0,5);g.restore();g.textAlign="left";
-  if(l2.orangeDone){g.save();g.translate(DOOR2_X,fy-78);g.rotate(Math.sin(time*1.4+1)*.04);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(-14,-14);g.lineTo(0,-26);g.lineTo(14,-14);g.stroke();cut(()=>rr(-30,-14,60,30,4),"#fff3d6",{edge:4,shadow:false});g.fillStyle="#2f9a4a";g.font="bold 11px "+FONT;g.textAlign="center";g.fillText("✓ LEVEL 2",0,5);g.restore();g.textAlign="left"}
 }
 function drawHubUnder(){}
 function objectiveHub(){
@@ -5069,9 +5060,10 @@ function cheat4(x,feet){cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=Math.m
 SHOPS.clay={name:"THE CLAY STORE",keeper:"Shopkeeper",from:"clay",door:CL_STORE,wall:["#f6e3cf","#efd5bb","stripes"],floor:["#b5713f","#a8653a"],trim:"#c8643c"};
 SHOP_TALK.clay=()=>clayKeeper();
 function afterL4End(){showEndScreen=false;complete=false}
-function lockedDoor(){sayToast(l5.done&&!l2.degreeShown&&near(DOOR_SLOTS[2],44)?"Locked. Show the Potter by the market your Pottery Degree first.":"Locked. The doors open in rainbow order.")}
+function lockedDoor(){sayToast(l5.done&&!starPlaced("orange")&&near(DOOR_SLOTS[2],44)?"Locked. The Orange Star needs its podium first.":"Locked. The doors open in rainbow order.")}
 function drawFloorDoors(){const fy=FLOOR2.y;
-  for(let i=1;i<6;i++){const x=DOOR_SLOTS[i];if(x<camera-80||x>camera+W+80)continue;drawRainbowDoor(x,fy,i,doorOpenState(i));drawPadlock("rd"+i,x,fy,84,158,doorOpenState(i)===0)}}
+  for(let i=1;i<6;i++){const x=DOOR_SLOTS[i];if(x<camera-80||x>camera+W+80)continue;drawRainbowDoor(x,fy,i,doorDone(i)?1:doorOpenState(i));drawPadlock("rd"+i,x,fy,84,158,doorOpenState(i)===0)}}
+function doorDone(i){return i===0?!!l2.hub:i===1?!!(l2.orangeDone||l5.done):false}
 function doorOpenState(i){if(i===1)return l2.door2?2:(l2.hub?1:0);if(i===2)return l2.door3?2:0;return 0}
 
 // ===========================================================================
@@ -5143,7 +5135,7 @@ Object.assign(INFO,{
  "Folded Door":["Your way home. The Burrower swallowed it and coughed it back up, folded small. Unfold it somewhere roomy.",null],
  "Dinosaur Fossil":["The dinosaur fossil you uncovered in Undertown. A magnificent paper skeleton. It folds flat.","Admire"],
  "Dino Bone":["One enormous bone from the Undertown dinosaur. Waffles would lose his mind.","Admire"],
- "Pottery Degree":["The Kiln Burrower coughed this up. A real Pottery Degree, with SARAH written on the name line in Nib's best handwriting. The Potter in town will want to see it.","Admire"]
+ "Folded Door":["Your door home, folded up small.",null]
 });
 CREATURES.find(c=>c.name==="Prickles").tip+=" Moving kiln patrols take three Nib jabs and spit low fireballs after an orange-mouth warning. Jump the fire, or block it with a cart.";
 CREATURES.push({name:"Kiln Burrower",xp:12,where:"Under the Master Kiln (Chapter 2-3)",tip:"Dig a pit with Scoop where it is tunneling. When it gets stuck, strike the yellow tail. Later, dig out the clay pillars and the peg up the chimney to drop the roof slab on it.",draw:()=>{g.save();g.scale(.52,.52);drawWormHead(0,-25,1,0,8);g.restore()}});
@@ -5544,7 +5536,7 @@ function returnFromKiln(){
  if(!l2.orangeDone){l2.orangeDone=true;start([["Dab","Orange, done! Two colors down."],["Nib","Four to go. The yellow door's still locked, though."],["Sarah","Then let's find where the Orange Star goes. Somewhere only Scoop can get to, I bet."]])}
 }
 function objectiveL5(){
- if(l5.done||(l5.bossDone&&!kr.worm))return"Take the door home. The Pottery Degree is for the Potter in town.";
+ if(l5.done||(l5.bossDone&&!kr.worm))return"Take the door home, then find the Orange Star's podium in town.";
  if(kr.worm)return"Beat the Kiln Burrower with Scoop.";
  if(l5.flags.ch23){if(l5.room==="mine")return"Dig down through the red clay plugs to the lift.";if(l5.room==="digmaze")return kr.mine?"Find the blue lift.":mineState().done?"Head on toward the Burrower.":"Dig down through the red clay into the mine.";return"Find the Burrower and win back the door."}
  if(l5.room==="gate")return l5.flags.masterOpen?"Enter the Master Kiln.":has("Handmade Mug")?"Show the round door your mug.":"Talk to the Potter.";
@@ -5598,8 +5590,8 @@ function shovelWorm(){const w=kr.worm;if(strikeWormTail())return true;
  if(s.ground&&s.y+s.h>G-4){const x=clamp(center()+s.face*40,240,2080);if(w.pits.length<3&&!w.pits.some(p=>Math.abs(p.x-x)<80)&&!w.pillars.some(p=>Math.abs(p.x-x)<40&&p.hp>0)){w.pits.push({x,t:0});setScoopDig(0,1);burst(x,G-10,16,DIG_FX)}else{setScoopDig(0,1);burst(x,G-6,5,DIG_FX)}return true}
  return false}
 function defeatWorm(){const w=kr.worm;l5.bossDone=true;coins+=35;gainXP("Kiln Burrower",w.x,G-100);kr.worm=null;kr.wormGone={x:w.x,t:0};kr.fireballs=[];burst(w.x,G-60,60,["#35b8b2","#e9b98c","#fff","#f4c84f"]);
- starCeremony("orange",()=>start([["Dab","The Orange Star! And it's coughing up more!"],["Sarah","Our door! All folded up, but it's our door!"],["Dab","And… a Pottery Degree? The name line's blank."],["Nib","Not anymore. S-A-R-A-H. My best handwriting."],["Scoop","Look at the glaze lines. They're running in color again."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],
-  ()=>{if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");sayToast("Got the Pottery Degree!");
+ starCeremony("orange",()=>start([["Dab","The Orange Star! And it's coughing up more!"],["Sarah","Our door! All folded up, but it's our door!"],["Scoop","Look at the glaze lines. They're running in color again."],["Sarah","A mug, a kiln, and a burrowing monster. I think I earned it."]],
+  ()=>{
    kr.doorT=-.5;kr.pan={t:0,from:camera,to:clamp(WORM_HOME_X-W/2,0,KROOMS.worm.w-W),door:1};keys.clear()}))}
 // Drawing helpers keep the draft in the same paper-and-cardstock visual language.
 function kt(t,x,y,size=16,col=INK,align="left",max){g.fillStyle=col;g.font="bold "+size+"px "+FONT;g.textAlign=align;if(max)g.fillText(t,x,y,max);else g.fillText(t,x,y);g.textAlign="left"}
@@ -5978,7 +5970,7 @@ const CHEATS={
   l3:()=>cheat3(),
   hub:()=>cheatHub(),
   homeL1:()=>cheatHomeL1(),
-  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");if(!has("Pottery Degree")&&!l2.degreeShown)addItem("Pottery Degree");if(!has("Dog Food")&&!l2.wafflesFed)addItem("Dog Food");l3.bossDone=true;migrateStars();returnFromKiln();0},
+  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");l3.bossDone=true;migrateStars();returnFromKiln();0},
   shop:()=>{cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=3;enterShop("odds");s.x=COUNTER.x-20-s.w;addItem("Bait",3);addItem("Catfish");addItem("Golden Koi");addItem("Sea Bass",2);addItem("Seashell",2);coins+=10;0},
   clearsave:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}sayToast("Saved game cleared.")},
   c21:()=>cheat4(),
@@ -6110,7 +6102,7 @@ function drawStarCe(){const c=starCe,sx=center()-camera,sy=s.y-camY-(scene==="ki
  g.restore()}
 function migrateStars(){
  // older saves: the fishing license and the mug used to be placed in town; now each beaten boss means a star to carry home
- l2.stars=l2.stars||{};while(has("Fishing License"))removeItem("Fishing License");
+ l2.stars=l2.stars||{};for(const n of["Fishing License","Pottery Degree"])removeItem(n);
  if(l3.bossDone&&!starPlaced("red")&&!has("Red Star"))addItem("Red Star");
  if(l5.bossDone&&!starPlaced("orange")&&!has("Orange Star"))addItem("Orange Star");
  if(l2.town&&l2.town.mug&&!has("Handmade Mug"))addItem("Handmade Mug");
