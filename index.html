@@ -3139,14 +3139,14 @@ function jabBoss(hx){const b=l3.boss;if(!b||b.ph==="intro"||b.ph==="dead")return
   return false}
 function damageBoss(n,x,y){const b=l3.boss;b.hp=Math.max(0,b.hp-n);b.hurtT=.5;shake=.4;burst(x,y,20,[INK,"#5b2a6e","#fff","#b98ad8"]);if(b.hp<=0)defeatBoss()}
 function defeatBoss(){for(const f of l3.foes)if(f.fromInk&&f.alive){f.alive=false;burst(f.x,DY-16,10,[INK,"#5b2a6e","#fff"])}const b=l3.boss;b.ph="dead";b.tent=null;b.blobs=[];l3.bossDone=true;flash=.6;gainXP("The Blot",800,DY-140);
-  starCeremony("red",()=>start([
+  keys.clear();start([
     ["Narrator","The Blot lets out a long, gurgly wail and slumps against the railing, all the fight gone out of it."],
     ["The Blot","…bloop."],
     ["Reel","Aww. It sounds kind of sad now."],
     ["Dab","Ink monsters are always grumpy. It's the pressure."],
     ["Nib","And STAY in the sea!"],
-    ["Dab","And look what it left us. A Red Star! There's a red-rimmed podium waiting for it somewhere back home."]
-  ],()=>{l3.boss=null;0}));
+    ["Reel","The lamp's free now. Let's get those gems in!"]
+  ],()=>{l3.boss=null;0});
 }
 function updateBoss(dt,oldFeet){
   const b=l3.boss;if(!b||b.ph==="intro"||b.ph==="dead")return;
@@ -3174,10 +3174,7 @@ function updateBoss(dt,oldFeet){
 
 // ---- lamp + ending ----
 const BEAM_HOME=[
-  ["Reel","Hey… the beam's swinging back around. Now it's pointing straight up at the sky — right where we fell in!"],
-  ["Dab","That's the page door! When a page is whole again, its light shines back through the door it came from. Like a bookmark, showing the way home."],
-  ["Nib","So we just… hop in the light?"],
-  ["Dab","We just hop in the light. Hold on to your colors, everybody!"],
+  ["Dab","A Red Star! And the beam's pointing back up through the page door. That's our way home. Hold on to your colors, everybody!"],
   ["Narrator","Sarah steps into the warm white beam. It lifts her right off her feet…"]];
 function rideBeamHome(){start([["Dab","The page is still whole, so the beam still points home. Ready?"],["Narrator","Sarah steps into the warm white beam. It lifts her right off her feet…"]],()=>{flash=1;returnHome()})}
 function lamp(){
@@ -3201,8 +3198,9 @@ function lightLamp(){
   start([["Reel","It's humming… it's WORKING!"]],()=>{l3.lit=true;l3.placed=null;flash=1;burst(LAMP_X,DY-110,40,["#e5463f","#5fb35a","#3b8fd6","#fff","#ffb36b"]);
     start([["Dab","Look at the coast! It's like a sunset that decided to stay."],
       ["Sarah","It looks like a painting again. A finished one."],
-      ["Reel","And the Red Star's glowing along with it. Time to take it home."]],()=>{
-      start(BEAM_HOME,()=>{flash=1;setTimeout(()=>{complete=true;showEndScreen=true;endT=0},900)})})});
+      ["Reel","Look up! Something's coming down the beam!"]],()=>{
+      const home=()=>start(BEAM_HOME,()=>{flash=1;setTimeout(()=>{complete=true;showEndScreen=true;endT=0},900)});
+      if(has("Red Star")||starPlaced("red"))home();else starCeremony("red",home)})});
 }
 
 // ---- main per-frame update ----
@@ -4046,17 +4044,15 @@ function returnHome(){
     ["Gus","Oh, and is that a new fishing pole? Take it down to the lake! Those fish have been bored all festival."],
     ["Sarah","We made it! The coast is colorful again, and we're… home."],
     ["Mrs. Maple","Sarah! You're back! And you smell like the seaside."],
-    ["Mrs. Maple","One door done, five to go. And leave a little of yourself around town while you're at it. Whatever you bring home, find it a spot."],
-    ["Mrs. Maple","The orange door is next. And a small favor while you're over there: Inka ran out of clay, and her order is waiting at the Clay Store on the other side. Already paid for."],
-    ["Sarah","Orange door, clay pickup. Got it!"],
-    ["Mrs. Maple","No rush, dear. Enjoy town first! Gus's elevator will take you up when you're ready."]
-  ],()=>{l2.clayErrand=true;chapterCard={t:0,title:"Level 0",sub:"Back in Town"}});
+    ["Mrs. Maple","Is that a Red Star? Oh, my. That belongs on a podium somewhere around town."],
+    ["Mrs. Maple","Set it in place and it'll light the red of a rainbow over the town square. Come tell me when it's shining!"]
+  ],()=>{chapterCard={t:0,title:"Level 0",sub:"Back in Town"}});
 }
 function hubInteract(){
   if(onF2()){
     if(near(1050,40))return["Ride the elevator down",()=>{l2.hubStep=Math.max(l2.hubStep,1);goScene("festival",1050,G-s.h);camY=0}];
     if(near(DOOR_X,44))return["Go back to the Watercolor Coast",()=>startLevel3(true)];
-    if(near(DOOR2_X,44))return l2.clayErrand?["Go through the orange door",startLevel4]:["Try the orange door",()=>start([["Dab","Mrs. Maple was waving at us downstairs. Let's say hi before we go!"]])];
+    if(near(DOOR2_X,44))return l2.clayErrand?["Go through the orange door",startLevel4]:["Try the orange door",()=>start([["Dab",starPlaced("red")?"Mrs. Maple was waving at us downstairs. Let's say hi before we go!":"Let's find a spot for the Red Star first. Mrs. Maple said there's a podium somewhere in town."]])];
     for(let i=2;i<6;i++)if(near(DOOR_SLOTS[i],44))return["Try the door",lockedDoor];
     return null;
   }
@@ -4089,7 +4085,10 @@ function drawPotterStall(){if(!(scene==="festival"&&l2.hub&&l5.done))return;cons
   npc("Potter",x-30);
 }
 function hubMaple(){
-  if(!l2.clayErrand){l2.clayErrand=true;start([["Mrs. Maple","The orange door is next, dear. And if you pass the Clay Store over there, Inka's order is waiting. Already paid for."]]);return}
+  if(!l2.clayErrand&&!starPlaced("red")){start([["Mrs. Maple",has("Red Star")?"That star belongs on a podium somewhere around town, dear. Then the red of the rainbow will light up over the square.":"No rush, dear. Enjoy town first!"]]);return}
+  if(!l2.clayErrand){l2.clayErrand=true;start([["Mrs. Maple","Look at that red stripe over the square! One color back, five to go."],
+    ["Mrs. Maple","The orange door is next, dear. And a small favor while you're over there: Inka ran out of clay, and her order is waiting at the Clay Store on the other side. Already paid for."],
+    ["Sarah","Orange door, clay pickup. Got it!"]]);return}
   const l=["The orange door is up on the walkway, dear.","No rush, dear. Inka can wait a little. Clay doesn't go anywhere.","Every door you finish brings another page back, dear."];start([["Mrs. Maple",l[(l2.mapleTalk=(l2.mapleTalk||0)+1)%3]]]);
 }
 function quill(){
@@ -4194,15 +4193,15 @@ function drawHubFestival(){
 function drawHubUnder(){}
 function objectiveHub(){
   if(l2.hubStep===0)return"Take Gus's elevator down. It's at the far left end of the second floor.";
-  if(!l2.clayErrand)return"Talk to Mrs. Maple.";
+  if(!l2.clayErrand&&starPlaced("red"))return"Tell Mrs. Maple the red stripe is shining.";
   if(has("Red Star"))return"Your Red Star needs its podium. Look for a red-rimmed slot somewhere high near the lake. Reel's gold rings might help.";
   if(has("Orange Star"))return"Your Orange Star needs its podium, high on the old chimney in the plaza. Is there red clay nearby for Scoop?";
   if(l2.orangeDone)return"Two doors done. The yellow door opens in a later chapter. Explore town until then!";
   return"Ride Gus's elevator up to the walkway and go through the orange door. Pick up Inka's clay order while you're there.";
 }
-function beatsHub(){return[["Come home from Level 1",true],["Get Mrs. Maple's clay errand",!!l2.clayErrand],["See the Great Sketchbook (optional)",l2.hubStep>=3],["Bring Waffles some dog food (optional)",!!l2.wafflesFed],["Visit the Lost & Found (optional)",!!l2.sketchGot]]}
+function beatsHub(){return[["Come home from Level 1",true],["Place the Red Star",starPlaced("red")],["Get Mrs. Maple's clay errand",!!l2.clayErrand],["See the Great Sketchbook (optional)",l2.hubStep>=3],["Bring Waffles some dog food (optional)",!!l2.wafflesFed],["Visit the Lost & Found (optional)",!!l2.sketchGot]]}
 // play the real return-home scene after Chapter 1 (Gus + Mrs. Maple), for testing
-function cheatHomeL1(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l2.hub=false;l2.hubStep=null;l2.clayErrand=false;titleMenu=null;returnHome()}
+function cheatHomeL1(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l3.bossDone=true;migrateStars();l2.hub=false;l2.hubStep=null;l2.clayErrand=false;titleMenu=null;returnHome()}
 function cheatHub(){cheat3();for(const n of["Heart Necklace","Blue Gem","Green Gem"])removeItem(n);hasReel=true;l3.lit=true;l3.bossDone=true;returnHome();dlg.on=false;chapterCard=null;migrateStars()}
 
 // ===========================================================================
@@ -5970,7 +5969,7 @@ const CHEATS={
   l3:()=>cheat3(),
   hub:()=>cheatHub(),
   homeL1:()=>cheatHomeL1(),
-  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");l3.bossDone=true;migrateStars();returnFromKiln();0},
+  homeL2:()=>{kilnCheat("exit");dlg.on=false;l5.done=true;l5.bossDone=true;l5.mugState="collected";hasScoop=true;if(!has("Handmade Mug"))addItem("Handmade Mug");l3.bossDone=true;l3.lit=true;migrateStars();returnFromKiln();0},
   shop:()=>{cheatHub();titleMenu=null;dlg.on=false;l2.hubStep=3;enterShop("odds");s.x=COUNTER.x-20-s.w;addItem("Bait",3);addItem("Catfish");addItem("Golden Koi");addItem("Sea Bass",2);addItem("Seashell",2);coins+=10;0},
   clearsave:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}sayToast("Saved game cleared.")},
   c21:()=>cheat4(),
@@ -6103,7 +6102,7 @@ function drawStarCe(){const c=starCe,sx=center()-camera,sy=s.y-camY-(scene==="ki
 function migrateStars(){
  // older saves: the fishing license and the mug used to be placed in town; now each beaten boss means a star to carry home
  l2.stars=l2.stars||{};for(const n of["Fishing License","Pottery Degree"])removeItem(n);
- if(l3.bossDone&&!starPlaced("red")&&!has("Red Star"))addItem("Red Star");
+ if(l3.lit&&!starPlaced("red")&&!has("Red Star"))addItem("Red Star");
  if(l5.bossDone&&!starPlaced("orange")&&!has("Orange Star"))addItem("Orange Star");
  if(l2.town&&l2.town.mug&&!has("Handmade Mug"))addItem("Handmade Mug");
  delete l2.town}
