@@ -3171,8 +3171,7 @@ function lamp(){
     ["Reel",need.includes("Yellow Gem")?"The Yellow gem! It's still somewhere in this lighthouse. I saw a yellow glint on the left side, about halfway down — up above the big landing.":"We're still missing a gem!"]]);return}
   const names=["Red","Yellow","Blue"],order=[];
   const ask=()=>{const left=names.filter(n=>!order.includes(n));
-    start([["Reel",order.length===0?"Three sockets, bottom to top. Which gem goes in first?":"And the middle socket?",left.map(n=>n+" gem"),k=>{order.push(left[k]);
-      if(order.length===2)order.push(names.find(n=>!order.includes(n)));
+    start([["Reel",order.length===0?"Three sockets, bottom to top. Which gem goes in first?":order.length===1?"And the middle socket?":"And the top socket?",left.map(n=>n+" gem"),k=>{order.push(left[k]);l3.placed=order.slice();l3.placedT=0;
       if(order.length<3){ask();return}
       l3.placed=order.slice();l3.placedT=0;
       if(order.join()===l3.winOrder.join())lightLamp();else lampSputter()}]])};
@@ -3478,7 +3477,7 @@ function drawLighthouse(){
   cut(()=>{g.beginPath();g.moveTo(LAMP_X-80,DY);g.lineTo(LAMP_X-70,DY-150);g.lineTo(LAMP_X+70,DY-150);g.lineTo(LAMP_X+80,DY);g.closePath()},lit?"rgba(255,251,200,.9)":"rgba(200,205,215,.85)",{edge:6});
   cut(()=>{g.beginPath();g.moveTo(LAMP_X-90,DY-150);g.quadraticCurveTo(LAMP_X,DY-230,LAMP_X+90,DY-150);g.closePath()},"#e5463f",{edge:7});
   cut(()=>{g.beginPath();g.arc(LAMP_X,DY-80,34,0,7)},"#fffbe0",{edge:5});
-  for(let i=0;i<3;i++){const c=lit?GEM_COL[l3.winOrder[i]]:l3.placed?GEM_COL[l3.placed[i]]:"#8f8aa0";g.fillStyle=c;circle(LAMP_X-24+i*24,DY-34,7);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke()}
+  for(let i=0;i<3;i++){const c=lit?GEM_COL[l3.winOrder[i]]:l3.placed&&l3.placed[i]?GEM_COL[l3.placed[i]]:"#8f8aa0";g.fillStyle=c;circle(LAMP_X-24+i*24,DY-34,7);g.fill();g.strokeStyle=INK;g.lineWidth=1.5;g.stroke()}
   if(lit){g.save();g.globalAlpha=.5+Math.sin(time*3)*.08;const bg=g.createLinearGradient(0,DY-160,0,DY-1100);bg.addColorStop(0,"#fffbe0");bg.addColorStop(1,"rgba(255,251,224,0)");g.fillStyle=bg;g.beginPath();g.moveTo(LAMP_X-22,DY-150);g.lineTo(LAMP_X-90,DY-1100);g.lineTo(LAMP_X+90,DY-1100);g.lineTo(LAMP_X+22,DY-150);g.closePath();g.fill();g.restore()}
   if(lit){g.save();g.globalAlpha=.3;g.fillStyle="#fffbe0";const a=Math.sin(time*.8)*.5;g.beginPath();g.moveTo(LAMP_X,DY-80);g.lineTo(LAMP_X+900,DY-260+a*200);g.lineTo(LAMP_X+900,DY+60+a*200);g.closePath();g.fill();g.beginPath();g.moveTo(LAMP_X,DY-80);g.lineTo(LAMP_X-900,DY-260-a*200);g.lineTo(LAMP_X-900,DY+60-a*200);g.closePath();g.fill();g.restore()}
   drawBlotBack();
