@@ -2494,8 +2494,8 @@ function drawAlchemyShop(x){
 }
 function drawFossil(){
   g.save();if(l5.fossilDone)g.globalAlpha=.16;else if(l5.fossilDigs)g.globalAlpha=1-l5.fossilDigs*.2;
-  cut(()=>{g.beginPath();g.moveTo(2860,G);g.quadraticCurveTo(2870,G-170,2930,G-230);g.lineTo(3010,G-260);g.lineTo(3010,G);g.closePath()},"#7a5a3a",{edge:6});
-  g.fillStyle="#6a4a2e";for(const [x,y,r] of[[2900,G-40,6],[2960,G-120,8],[2985,G-60,5],[2920,G-150,4],[2950,G-30,7]]){circle(x,y,r);g.fill()}
+  cut(()=>{g.beginPath();g.moveTo(2860,G);g.quadraticCurveTo(2870,G-170,2930,G-230);g.lineTo(3010,G-260);g.lineTo(3010,G);g.closePath()},RED_CLAY,{edge:6});
+  g.save();g.beginPath();g.moveTo(2860,G);g.quadraticCurveTo(2870,G-170,2930,G-230);g.lineTo(3010,G-260);g.lineTo(3010,G);g.closePath();g.clip();redClayFlecks(2860,G-260,150,260,2860);g.restore();
   g.restore();
   const B="#f3ead2";g.strokeStyle=INK;g.lineWidth=2;
   // skull
