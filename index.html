@@ -47,7 +47,10 @@
   .pb[hidden]{display:none}
   #dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}
   #dpad .pb{border-radius:14px;font-size:22px}
-  #acts{grid-template-columns:repeat(2,auto);align-items:center;justify-items:center}
+  #dpad{touch-action:none}
+  #acts{grid-template-columns:repeat(2,auto);align-items:center;justify-items:center;gap:12px 16px}
+  #acts .pb{width:66px;height:66px}
+  #acts .pb.big{grid-column:1 / 3;width:92px;height:92px;font-size:19px}
   #menuBtns{display:flex;gap:8px;grid-template-columns:none}
   #touchType{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
   /* Landscape: the pad sits on top of the game, and the page fits the screen. */
@@ -88,14 +91,13 @@
       <button class="pb small" id="touchHide" title="Hide touch controls">✕</button>
     </div>
     <div class="pad-group" id="dpad">
-      <span></span><button class="pb" data-k="ArrowUp" aria-label="Jump / up">▲</button><span></span>
-      <button class="pb" data-k="ArrowLeft" aria-label="Left">◀</button><span></span><button class="pb" data-k="ArrowRight" aria-label="Right">▶</button>
-      <span></span><button class="pb" data-k="ArrowDown" aria-label="Crouch / down">▼</button><span></span>
+      <span></span><button class="pb" data-d="ArrowUp" aria-label="Jump / up">▲</button><span></span>
+      <button class="pb" data-d="ArrowLeft" aria-label="Left">◀</button><span></span><button class="pb" data-d="ArrowRight" aria-label="Right">▶</button>
+      <span></span><button class="pb" data-d="ArrowDown" aria-label="Crouch / down">▼</button><span></span>
     </div>
     <div class="pad-group" id="acts">
       <button class="pb" data-k="q" aria-label="Buddy power">Q<br>Buddy</button>
       <button class="pb" data-k="e" aria-label="Swap buddy">E<br>Swap</button>
-      <button class="pb big" data-k="ArrowUp" aria-label="Jump">Jump</button>
       <button class="pb big" data-k=" " aria-label="Space: talk / use">Space</button>
     </div>
   </div>
@@ -946,7 +948,7 @@ window.addEventListener("keyup",e=>keys.delete(key(e.key)));window.addEventListe
   // In a shop window, E flips between buying and selling (the keyboard's Tab).
   const mapKey=k=>k==="e"&&trade?"Tab":k;
   function openTyping(){if(!pwBox)return;typer.value=pwBox.text;typer.focus({preventScroll:true})}
-  function setTouch(on){body.classList.toggle("touch",on);tog.setAttribute("aria-pressed",on);tog.textContent=on?"📱 Hide touch controls":"📱 Touch controls";if(!on){for(const [id,k] of held){if(count(k)===1)send("keyup",k);held.delete(id)}pad.querySelectorAll(".down").forEach(b=>b.classList.remove("down"))}try{localStorage.setItem("sarah-touch",on?"1":"0")}catch(e){}setTimeout(()=>window.scrollTo(0,document.querySelector("#stage").offsetTop-(on?6:0)),50)}
+  function setTouch(on){body.classList.toggle("touch",on);tog.setAttribute("aria-pressed",on);tog.textContent=on?"📱 Hide touch controls":"📱 Touch controls";if(!on){for(const id of [...dheld.keys()]){dSet(id,new Set());dheld.delete(id)}for(const [id,k] of held){if(count(k)===1)send("keyup",k);held.delete(id)}pad.querySelectorAll(".down").forEach(b=>b.classList.remove("down"))}try{localStorage.setItem("sarah-touch",on?"1":"0")}catch(e){}setTimeout(()=>window.scrollTo(0,document.querySelector("#stage").offsetTop-(on?6:0)),50)}
   tog.onclick=()=>{tog.blur();setTouch(!body.classList.contains("touch"))};
   document.querySelector("#touchHide").addEventListener("pointerdown",e=>{e.preventDefault();setTouch(false)});
   kbBtn.addEventListener("pointerdown",e=>{e.preventDefault();openTyping()});
@@ -959,6 +961,21 @@ window.addEventListener("keyup",e=>keys.delete(key(e.key)));window.addEventListe
       if(!b.hasPointerCapture||![...held.keys()].some(id=>b.hasPointerCapture(id)))b.classList.remove("down")};
     b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);
     b.addEventListener("contextmenu",e=>e.preventDefault())});
+  // The cross pad is one touch area: where the thumb is decides the keys, so sliding from ◀ or ▶ up onto ▲
+  // (or touching the corner between them) holds both and makes a running jump with one thumb.
+  const dpad=document.querySelector("#dpad"),dheld=new Map(); // pointerId -> Set of arrow keys
+  const dcount=k=>[...dheld.values()].filter(v=>v.has(k)).length+count(k);
+  function dKeys(e){const r=dpad.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5,ks=new Set(),z=.17;
+    if(dx<-z)ks.add("ArrowLeft");if(dx>z)ks.add("ArrowRight");if(dy<-z)ks.add("ArrowUp");if(dy>z)ks.add("ArrowDown");return ks}
+  function dSet(id,ks){const old=dheld.get(id)||new Set();dheld.set(id,ks);
+    for(const k of old)if(!ks.has(k)&&!dcount(k))send("keyup",k);
+    for(const k of ks)if(!old.has(k)&&dcount(k)===1)send("keydown",k);
+    const on=new Set([...dheld.values()].flatMap(v=>[...v]));dpad.querySelectorAll("[data-d]").forEach(b=>b.classList.toggle("down",on.has(b.dataset.d)))}
+  dpad.addEventListener("pointerdown",e=>{e.preventDefault();try{dpad.setPointerCapture(e.pointerId)}catch(_){}dSet(e.pointerId,dKeys(e))});
+  dpad.addEventListener("pointermove",e=>{if(dheld.has(e.pointerId))dSet(e.pointerId,dKeys(e))});
+  const dUp=e=>{if(!dheld.has(e.pointerId))return;dSet(e.pointerId,new Set());dheld.delete(e.pointerId)};
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>dpad.addEventListener(n,dUp));
+  dpad.addEventListener("contextmenu",e=>e.preventDefault());
   // Typing passwords: the phone keyboard writes into a hidden box that mirrors the game's password box.
   typer.addEventListener("input",()=>{if(pwBox)pwBox.text=typer.value.slice(0,20);else typer.blur()});
   typer.addEventListener("keydown",e=>{e.stopPropagation();if(!pwBox){typer.blur();return}

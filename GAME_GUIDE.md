@@ -94,7 +94,7 @@ Arrows plus Space pick dialogue choices.
 
 A pink **!** over Sarah means something nearby can be used with Space. The on-screen Activate button does the same thing as Space.
 
-**Touch controls (phones and tablets).** The **📱 Touch controls** button by the title shows on-screen buttons that send the same keys as the keyboard, so every new mechanic works on a phone for free. The buttons: cross pad (arrows), Jump (↑), Space, Q, E (Tab in a shop window), Pockets (I), Back (Esc), R, and ✕ to hide. Each finger is tracked on its own, so two buttons can be held at once. A hidden text box mirrors the speakeasy password box so the phone keyboard can type into it. Sideways, the pad sits over the game and the page fits the screen; upright, it sits under the game. **Rule:** any new key a mechanic needs must also get a touch button.
+**Touch controls (phones and tablets).** The **📱 Touch controls** button by the title shows on-screen buttons that send the same keys as the keyboard, so every new mechanic works on a phone for free. The buttons: cross pad (arrows; ▲ is jump, and the pad reads the thumb's position so a corner or a slide holds two directions for one-thumb running jumps, wall jumps and swing let-go), Space, Q, E (Tab in a shop window), Pockets (I), Back (Esc), R, and ✕ to hide. Each finger is tracked on its own, so two buttons can be held at once. A hidden text box mirrors the speakeasy password box so the phone keyboard can type into it. Sideways, the pad sits over the game and the page fits the screen; upright, it sits under the game. **Rule:** any new key a mechanic needs must also get a touch button.
 
 ### Buddies (one equipped at a time; Q uses it)
 
