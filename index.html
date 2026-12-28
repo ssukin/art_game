@@ -602,7 +602,6 @@ function dabPower(){
   if((scene==="clay"||scene==="nook")&&dabClay())return;
   if(scene==="festival"&&!l2.holeSign&&Math.abs(center()-(-578))<300){l2.holeSign=true;burst(-578,G-84,24,["#f4c84f","#e5577b","#7cc6f2","#fff"]);start([["Dab","Color incoming! That poor sign was grayer than a rainy Tuesday."],["Sarah","\"Dig crew entry here\"… with an arrow pointing straight down. Into the hole."],["Dab","So we're supposed to jump IN? I love a sign with commitment."]]);return}
   if(scene==="festival"&&!l2.hub&&!l2.trail&&Math.abs(center()-2560)<380){
-    if(!l2.catFreed){sayToast("Dab: \"I smell a doodle trail up there… but I can't concentrate with that cat yowling. Somebody help him!\"");return}
     if(l2.chase===1)return;
     l2.trail=true;burst(2600,300,24,["#3bb6c4","#fff","#f4c84f"]);start([["Dab","A doodle trail! Somebody drew a staircase right up into the sky!"],["Dab","And something shiny is sitting at the very top. Up we go!"]]);return}
   const hit=doodles.filter(d=>d.scene===scene&&!d.found&&Math.abs(d.x-center())<340);
@@ -2447,6 +2446,7 @@ function objectiveL2(){
   if(l2.fightDone)return"The Smudges are gone! Someone familiar is hurrying over…";
   if(l2.finale)return"Stop the Smudges before they soak up all the color! With Nib equipped, press Q to jab, or stomp them.";
   if(hasNib&&!l2.spikeDown)return"A spiky guy (Prickles) is blocking the stage. Don't jump on him — stand close with Nib equipped (E) and press Q to jab!";
+  if(hasNib&&!l2.catFreed)return"The stage is clear, but the judge is missing. Listen for yowling near the playground.";
   if(hasNib)return"Head to the judging stage at the far right to hear the contest results.";
   if(l2.trail)return"Climb the doodle trail above the art-supply stand and reach the shiny thing.";
   if(l2.chaseDone)return"A spiky guy is blocking the stage. Find the glittery something in the sky by the Weather Station — it might help. With Dab equipped, press Q near the art-supply stand to reveal the way up.";
