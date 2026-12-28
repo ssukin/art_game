@@ -262,6 +262,7 @@ function paperShade(build,o){
 }
 const INKS=new Map();function inkFor(f){let v=INKS.get(f);if(!v){v=mixHex(f,INK,.72);INKS.set(f,v)}return v}
 function cut(build,fill,o={}){
+  if(BGP)o={...o,line:0,shadow:false,edge:0};
   if(!main0)main0=c.getContext("2d");g.save();g.lineJoin="round";g.lineCap="round";
   if(o.shadow!==false){g.save();g.translate(4,5);build();g.fillStyle="rgba(60,40,30,.2)";g.fill();g.restore()}
   build();if(o.edge!==0){g.lineWidth=(o.edge||7)*.6;g.strokeStyle="#fff";g.stroke()}
@@ -1105,6 +1106,8 @@ function drawDoodles(){for(const d of doodles){if(d.scene!==scene||d.found)conti
   if(pulse>0){g.save();g.globalAlpha=pulse*.6;g.strokeStyle="#3bb6c4";g.lineWidth=5;g.setLineDash([12,10]);circle(dab.x,dab.y,(1-pulse)*340);g.stroke();g.restore()}}
 function star(x,y,r1,r2){g.beginPath();for(let i=0;i<10;i++){const r=i%2?r2:r1,a=i/10*Math.PI*2-Math.PI/2;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
 function cloud(x,y,sc){g.save();if(scene==="festival")g.globalAlpha=.45;cut(()=>{g.beginPath();g.moveTo(x-50*sc,y+14*sc);g.arc(x-30*sc,y+2*sc,20*sc,Math.PI*.9,Math.PI*1.6);g.arc(x,y-10*sc,26*sc,Math.PI*1.1,Math.PI*1.9);g.arc(x+32*sc,y+2*sc,20*sc,Math.PI*1.4,Math.PI*2.1);g.lineTo(x+50*sc,y+14*sc);g.closePath()},"#fffdf8",{edge:0,line:2});g.restore()}
+// background props: drawn soft and unoutlined so they read as scenery, never as something to stand on or break
+let BGP=0;function bgProp(fn,a=.6){BGP++;g.save();g.globalAlpha*=a;try{fn()}finally{g.restore();BGP--}}
 let treeShakes={},treeFoes=[],treeHarvested={};
 function beginTreeShake(x){const age=time-(treeShakes[scene+":"+x]??-100);g.save();g.translate(x,G);g.rotate(age<.8?Math.sin(age*35)*.065*(1-age/.8):0);g.translate(-x,-G)}
 function shakeTree(x){
@@ -4076,13 +4079,13 @@ const CL_PLATS=[
   {x:1960,y:G-160,w:100,tip:1},{x:2130,y:G-210,w:100,tip:1},{x:2300,y:G-150,w:100,tip:1},{x:2450,y:G-100,w:100,tip:1},
   {x:2045,y:G-300,w:80,tip:1},{x:2215,y:G-330,w:80,tip:1},{x:2385,y:G-290,w:80,tip:1},
   // the shelf drop: a pit crossed only on tipping shelves (don't linger) and a cracked plank (keep moving)
+  {x:2600,y:G-300,w:720,beam:1},
   {x:2740,y:G-70,w:70,tip:1},{x:2900,y:G-150,w:70,tip:1},{x:3050,y:G-90,w:70,tip:1},{x:3190,y:G-140,w:50,crack:1},
   // the rolling clay road (shelter platforms, a detour ledge, a low brick stack, the footbridge over the collection pit)
   shel(3480),shel(3700),shel(3930),{x:3930,y:shel(3930).y-95,w:74,detour:1},shel(4200,110),shel(4560),shel(4860),
   {x:4380,y:floorAt(4426)-38,w:46,h:70,block:1},
   {x:4990,y:G+220,w:66,plank:1,crack:1},{x:5072,y:G+220,w:60,plank:1,crack:1},{x:5148,y:G+220,w:62,plank:1,crack:1},
   // far bank: canal-side steps, then the partly faded staircase (steps 2-5 are missing until Dab paints them back)
-  {x:6600,y:G+140,w:44,stone:1},{x:6644,y:G+110,w:44,stone:1},{x:6688,y:G+80,w:70,stone:1},
   ...[0,1,2,3,4,5,6].map(i=>({x:6830+i*25,y:G+190-i*30,w:34,stair:i,faded:i>=2&&i<=5})),
   // the uphill route: staggered landings and drying racks, then perches above the wide landing
   {x:7230,y:G-90,w:100,crack:1},{x:7390,y:G-160,w:90,crack:1},{x:7540,y:G-235,w:120,rack:1},{x:7715,y:G-200,w:90,crack:1},{x:7855,y:G-265,w:105,rack:1},
@@ -4101,7 +4104,8 @@ const CL_POTS=[
   {x:3742,y:shel(3700).y-34,coin:1},{x:4600,y:shel(4560).y-34,coin:1},{x:3990,y:shel(3930).y-129,coin:2},
   {x:6635,y:G+186,coin:1},{x:6705,y:G+186,coin:0},
   {x:7600,y:G-269,coin:1},{x:7905,y:G-299,coin:1},{x:7450,y:G-330,hang:1,coin:1},
-  {x:8100,y:G-334,coin:1},{x:8460,y:G-434,coin:1}
+  {x:8100,y:G-334,coin:1},{x:8460,y:G-434,coin:1},
+  {x:1525,y:G-104,coin:1}
 ];
 const CL_COINS=[[1815,G-272],[1840,G-282],[1865,G-272],[2085,G-335],[2255,G-365],[2425,G-325],[2945,G-150],[3945,shel(3930).y-125],[3975,shel(3930).y-135],
   [6620,G+196],[6665,G+196],[6720,G+196],[7280,G-125],[7435,G-195],[7760,G-235],[8190,G-435]];
@@ -4358,7 +4362,6 @@ function drawWare(f){const sc=f.sc,w=(f.w+8)*sc,h=(f.h+6)*sc,k=f.hpMax-f.hp,body
   groundShadow(f.x,f.base+2,f.w*sc*.4);
   let bob=0,sy=1,sxs=1;if(f.gang){if(f.st==="walk")bob=-Math.abs(Math.sin(f.t*5))*5;else if(f.st==="crouch"){sy=.82;sxs=1.12}else if(f.st==="slam"&&f.stT<.15){sy=.85;sxs=1.1}}
   sprite(f.x,f.base+2+f.hop+bob,w,h,body,{sx:(f.dir>0?1:-1)*sxs,sy,alpha:f.inv>0&&Math.floor(time*16)%2?.55:1});
-  if(scene==="clay"||scene==="kiln")glazeDrip(f.x,f.base+2+f.hop+bob-h*sy*.86,w*.5);
   if(f.gang||f.hp<f.hpMax){const bw=Math.max(48,f.w*sc),by=f.base+f.hop-f.h*sc-18;
     cut(()=>rr(f.x-bw/2,by,bw,8,4),"#fffdf6",{edge:2,shadow:false});g.fillStyle="#e5577b";rr(f.x-bw/2+2,by+2,Math.max(0,(bw-4)*f.hp/f.hpMax),4,2);g.fill();
     g.fillStyle=INK;g.font="bold 11px "+FONT;g.textAlign="center";g.fillText(f.hp+" / "+f.hpMax,f.x,by-5);g.textAlign="left";
@@ -4381,7 +4384,7 @@ function gangTalk(){
     ["Dab","…Sarah."],["Sarah","I know. I know."]],()=>{l4.gang="later"});
   start([["Narrator","The big teapot and the two teacups standing in front of the Clay Store turn around with a rattle of china. They've been waiting for Sarah."]],()=>ask1(false));
 }
-const GANG_GLAZE=[["Dab","Gray glaze. It was all over them, like the drips on the pots."],["Sarah","Everything that gray glaze touches gets cranky. Something's wrong at the kilns."]];
+const GANG_GLAZE=[["Dab","Gray glaze, pooled inside the cups. Same as the drips on the pots."],["Sarah","Everything that gray glaze touches gets cranky. Something's wrong at the kilns."]];
 function gangBeaten(){
   if(l4.gang==="fight"){l4.gang="won";start(GANG_GLAZE);return}
   if(l4.gang==="fight2"){l4.gang="won2";start(GANG_GLAZE,()=>{if(l4.doorGone)finishL4();else montyTakesDoor()})}}
@@ -4410,10 +4413,14 @@ function updateBump4(dt){
     else if(b.i===2)start([["Sarah","It's heading straight up toward the kilns."],["Dab","Whatever it is, it's in a hurry."]])}
   if((b.to-b.x)*b.dir<=0)l4.bump=null;
 }
+function slopeAt4(x){const a=floorAt(x-12),b=floorAt(x+12);return a==null||b==null?0:Math.atan2(b-a,24)}
 function drawBump4(){const b=l4.bump;if(!b)return;const fy=floorAt(b.x);if(fy==null||CL_GAPS.some(gp=>b.x>gp.x0&&b.x<gp.x1))return;
-  cut(()=>{g.beginPath();g.moveTo(b.x-46,fy+1);g.quadraticCurveTo(b.x-30,fy-6,b.x-14,fy-20);g.quadraticCurveTo(b.x,fy-28+Math.sin(time*30)*2,b.x+16,fy-18);g.quadraticCurveTo(b.x+32,fy-5,b.x+46,fy+1);g.closePath()},"#c79a72",{edge:4,shadow:false});
-  g.strokeStyle="#8a5c3e";g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.moveTo(b.x+k*8,fy-20);g.lineTo(b.x+k*16,fy-11);g.lineTo(b.x+k*11,fy-4);g.stroke()}
-  for(let i=1;i<6;i++){const tx=b.x-b.dir*i*34,ty=floorAt(tx);if(ty==null)continue;g.fillStyle="rgba(140,95,62,"+(.45-i*.07)+")";g.beginPath();g.ellipse(tx,ty-2,14-i,4,0,Math.PI,0);g.fill()}}
+  // the mound rises out of the ground and tilts with the slope, so on a hill it bulges along the hill's surface
+  g.save();g.translate(b.x,fy);g.rotate(slopeAt4(b.x));
+  cut(()=>{g.beginPath();g.moveTo(-46,1);g.quadraticCurveTo(-30,-6,-14,-20);g.quadraticCurveTo(0,-28+Math.sin(time*30)*2,16,-18);g.quadraticCurveTo(32,-5,46,1);g.closePath()},"#c79a72",{edge:4,shadow:false});
+  g.strokeStyle="#8a5c3e";g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.moveTo(k*8,-20);g.lineTo(k*16,-11);g.lineTo(k*11,-4);g.stroke()}
+  g.restore();
+  for(let i=1;i<6;i++){const tx=b.x-b.dir*i*34,ty=floorAt(tx);if(ty==null)continue;g.save();g.translate(tx,ty);g.rotate(slopeAt4(tx));g.fillStyle="rgba(140,95,62,"+(.45-i*.07)+")";g.beginPath();g.ellipse(0,-2,14-i,4,0,Math.PI,0);g.fill();g.restore()}}
 // The end of 2-1: the Burrower bursts up under the landing and swallows the door home.
 function updateGulp4(dt){const q=l4.gulp;q.t+=dt;const doorCam=clamp(CL_DOOR-W/2,worldMin(),worldW()-W),back=clamp(s.x-350,worldMin(),worldW()-W),backY=clamp(s.y-(G-s.h),-640,240);
   const e=u=>u*u*(3-2*u);
@@ -4472,6 +4479,7 @@ function clayInteract(){
   if(s.plat===l4.fer&&l4.ferryGo==null)return[hasReel?"Hook the hoop on the "+(l4.ferry<.5?"far":"near")+" bank with Reel":"Look across the canal",ferryRide];
   if(s.plat)return null;
   const c=center();
+  if(near(7110,26)&&Math.abs(s.y+s.h-G)<6)return["Knock on the door",()=>sayToast("Nobody's home, and the door is locked.")];
   if(near(CL_CANAL_SAVE,34)&&Math.abs(s.y+s.h-(G+220))<6)return["Save at the Save Block",()=>{l4.cp=Math.max(l4.cp||0,1);saveL3(CL_CANAL_SAVE,G+220)}];
   if(!l4.doorGone&&near(CL_DOOR,40)&&s.y+s.h>G-4)return["Go back through the door to town",clayToTown];
   if(near(CL_VILL,34))return T("Talk to the Villager",villager);
@@ -4647,6 +4655,7 @@ function drawHoops(){for(const [hi,h] of HOOPS.entries()){if(h.x<camera-60||h.x>
   else cut(()=>rr(h.x-5,h.y+12,10,fy-h.y-12,3),"#8d5a36",{edge:4});g.strokeStyle="#c9a23a";g.lineWidth=6;g.beginPath();g.arc(h.x,h.y,13,0,7);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.arc(h.x,h.y,16,0,7);g.stroke();g.beginPath();g.arc(h.x,h.y,10,0,7);g.stroke()}}
 function plank4(x,y,w,h,col){cut(()=>rr(x,y,w,h,5),col,{edge:5});woodGrain(x,y,w,h,"rgba(70,35,15,.2)",Math.round(x));g.fillStyle="rgba(255,250,235,.45)";g.fillRect(x+6,y+3,w-12,2);g.fillStyle="#6b5a50";for(const nx of[x+7,x+w-9]){circle(nx,y+h/2,1.6);g.fill()}}
 function drawPlat4(p){
+  if(p.beam)return;
   if(p.crack){const c=crackS(p);if(c.gone>0&&c.fy>700)return;const sh=c.gone>0?0:c.t>0?Math.sin(time*60)*2.2*c.t/.6:0;g.save();g.translate(sh,c.gone>0?c.fy:0);if(c.gone>0)g.globalAlpha=Math.max(0,1-c.fy/500);
     cut(()=>rr(p.x,p.y,p.w,14,4),p.plank?"#c58a52":"#e3a878",{edge:5});g.strokeStyle=p.plank?"#8d5a36":"#a8483a";g.lineWidth=1.6;g.beginPath();
     g.moveTo(p.x+p.w*.28,p.y+1);g.lineTo(p.x+p.w*.36,p.y+8);g.lineTo(p.x+p.w*.3,p.y+13);g.moveTo(p.x+p.w*.7,p.y+1);g.lineTo(p.x+p.w*.64,p.y+7);g.lineTo(p.x+p.w*.72,p.y+13);g.moveTo(p.x+p.w*.5,p.y+2);g.lineTo(p.x+p.w*.54,p.y+10);g.stroke();g.restore();return}
@@ -4662,8 +4671,7 @@ function drawPlat4(p){
   if(p.stair!=null){const fy=floorAt(p.x+p.w/2);if(p.stair%2===0)cut(()=>rr(p.x+p.w/2-3,p.y+14,6,fy-p.y-14,2),"#8d5a36",{edge:2,shadow:false});cut(()=>rr(p.x,p.y,p.w,14,5),l4.stairs&&p.faded?"#e2a77f":"#d0906a",{edge:4});g.save();rr(p.x,p.y,p.w,14,5);g.clip();bricks(p.x,p.y,p.w,14,l4.stairs&&p.faded?"#e8b38a":"#d6976e",14,Math.max(20,p.w/2));g.restore();return}
   if(p.rack){g.strokeStyle="#8d5a36";g.lineWidth=3;for(const px of[p.x+6,p.x+p.w-6]){g.beginPath();g.moveTo(px,p.y);g.lineTo(px,p.y+70);g.stroke()}cut(()=>rr(p.x,p.y,p.w,8,3),"#a8714a",{edge:4});
     for(let x=p.x+12;x<p.x+p.w-8;x+=22){cut(()=>rr(x,p.y+18,14,10,2),"#e8b38a",{edge:2,shadow:false})}g.strokeStyle="#8d5a36";g.lineWidth=2;g.beginPath();g.moveTo(p.x+4,p.y+28);g.lineTo(p.x+p.w-4,p.y+28);g.stroke();return}
-  if(p.table){cut(()=>rr(p.x+8,p.y+10,8,G-p.y-10,2),"#8d5a36",{edge:3});cut(()=>rr(p.x+p.w-16,p.y+10,8,G-p.y-10,2),"#8d5a36",{edge:3});plank4(p.x,p.y,p.w,14,"#c58a52");
-    vase(p.x+p.w/2,p.y,1,"#b9734a",.9);return}
+  if(p.table){cut(()=>rr(p.x+8,p.y+10,8,G-p.y-10,2),"#8d5a36",{edge:3});cut(()=>rr(p.x+p.w-16,p.y+10,8,G-p.y-10,2),"#8d5a36",{edge:3});plank4(p.x,p.y,p.w,14,"#c58a52");return}
   cut(()=>{g.beginPath();g.moveTo(p.x+p.w/2-12,p.y+13);g.quadraticCurveTo(p.x+p.w/2-4,p.y+16,p.x+p.w/2-2,p.y+30);g.lineTo(p.x+p.w/2+2,p.y+30);g.quadraticCurveTo(p.x+p.w/2+4,p.y+16,p.x+p.w/2+12,p.y+13);g.closePath()},"#a8714a",{edge:3,shadow:false});plank4(p.x,p.y,p.w,14,"#d9a86a");
 }
 function potPath(kind){g.beginPath();
@@ -4672,11 +4680,11 @@ function potPath(kind){g.beginPath();
   else{g.moveTo(-7,-30);g.lineTo(-8,-25);g.bezierCurveTo(-21,-20,-19,-3,-9,0);g.lineTo(9,0);g.bezierCurveTo(19,-3,21,-20,8,-25);g.lineTo(7,-30);g.closePath()}}
 const POT_TOP=[-30,-17,-44],POT_RIM=[8.5,17.5,6.5];
 function vase(x,base,kind,col,sc=1,stripe){const dk=mixHex(col,"#3a1a10",.3),lt=mixHex(col,"#ffffff",.3);g.save();g.translate(x,base);g.scale(sc,sc);
-  potPath(kind);g.strokeStyle="#fffdf6";g.lineWidth=4.5;g.lineJoin="round";g.stroke();
+  potPath(kind);if(!BGP){g.strokeStyle="#fffdf6";g.lineWidth=4.5;g.lineJoin="round";g.stroke()}
   const gr=g.createLinearGradient(-18,0,18,0);gr.addColorStop(0,lt);gr.addColorStop(.45,col);gr.addColorStop(1,dk);g.fillStyle=gr;g.fill();
   g.save();g.clip();const t=POT_TOP[kind];g.fillStyle=stripe||"rgba(255,248,230,.55)";g.fillRect(-20,t*.55-1.5,40,3);g.fillStyle="rgba(60,25,15,.25)";g.fillRect(-20,t*.55+3,40,1.5);
   g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(-8,t*.45,2.2,-t*.22,-.15,0,7);g.fill();g.restore();
-  g.strokeStyle=inkFor(col);g.lineWidth=1.6;g.stroke();
+  if(!BGP){g.strokeStyle=inkFor(col);g.lineWidth=1.6;g.stroke()}
   const rw=POT_RIM[kind];g.fillStyle=lt;g.beginPath();g.ellipse(0,t,rw,kind===1?3.6:2.6,0,0,7);g.fill();g.stroke();g.fillStyle=dk;g.beginPath();g.ellipse(0,t+.4,rw-2.4,kind===1?2:1.3,0,0,7);g.fill();
   g.restore()}
 function drawStack(x,base,n,sc=1){const cols=["#d07a4a","#e8b38a","#c8643c","#b9734a"];let y=base;
@@ -4742,24 +4750,27 @@ function drawClay(){
   // secret chest past the left edge of the landing
   drawChest(CL_LCHEST-29,G-38,l4.lchest,"#b9693c");if(!l4.lchest){g.fillStyle="#fff6a8";star(CL_LCHEST+22,G-50,5+Math.sin(time*6)*2,2);g.fill()}
   // the villager's drying rack
-  for(const px of[537,637])cut(()=>rr(px,G-92,7,92,3),"#9a6a44",{edge:3});cut(()=>rr(530,G-96,120,9,4),"#b07a4e",{edge:4});woodGrain(530,G-96,120,9,"rgba(70,35,15,.2)",3);cut(()=>rr(532,G-56,116,7,3),"#b07a4e",{edge:3,shadow:false});
-  for(const [px,k] of[[556,0],[588,2],[620,1]])vase(px,G-56,k,["#d9a27a","#e8b38a","#c98f68"][k],.72);g.strokeStyle="rgba(255,255,255,.6)";g.lineWidth=1.2;for(const px of[548,578,610,640]){g.beginPath();g.moveTo(px,G-87);g.quadraticCurveTo(px+4,G-80,px,G-72);g.stroke()}
+  bgProp(()=>{for(const px of[537,637])cut(()=>rr(px,G-92,7,92,3),"#9a6a44",{edge:3});cut(()=>rr(530,G-96,120,9,4),"#b07a4e",{edge:4});woodGrain(530,G-96,120,9,"rgba(70,35,15,.2)",3);cut(()=>rr(532,G-56,116,7,3),"#b07a4e",{edge:3,shadow:false});
+  for(const [px,k] of[[556,0],[588,2],[620,1]])vase(px,G-56,k,["#d9a27a","#e8b38a","#c98f68"][k],.72);g.strokeStyle="rgba(255,255,255,.6)";g.lineWidth=1.2;for(const px of[548,578,610,640]){g.beginPath();g.moveTo(px,G-87);g.quadraticCurveTo(px+4,G-80,px,G-72);g.stroke()}});
   // the fork sign
   {const x=CL_SIGN;cut(()=>rr(x-5,G-92,10,92,3),"#a8714a");woodGrain(x-5,G-92,10,92,"rgba(70,35,15,.2)",5,true);cut(()=>{g.beginPath();g.moveTo(x-62,G-126);g.quadraticCurveTo(x-64,G-132,x-56,G-132);g.lineTo(x+50,G-132);g.lineTo(x+70,G-108);g.lineTo(x+50,G-84);g.lineTo(x-56,G-84);g.quadraticCurveTo(x-64,G-84,x-62,G-90);g.closePath()},l4.sign?"#fff3d6":"#d8d4cc",{edge:5});
     if(l4.sign){g.fillStyle="#c8643c";g.textAlign="center";fitText("CLAY STORE →",x,G-102,104,17);g.textAlign="left"}
     else{g.fillStyle="rgba(140,130,120,.35)";g.fillRect(x-44,G-116,88,6);g.fillRect(x-36,G-102,72,4)}}
   // the side path: a glimpse of a chest through a gap in a brick wall
-  {const x=960;g.fillStyle="#7a4a3a";rr(x+52,G-112,56,44,4);g.fill();drawChest(CL_PEEK-22,G-98,false,"#b9693c");
-    g.save();g.beginPath();g.rect(x-10,G-160,180,160);g.rect(x+56,G-108,48,36);g.clip("evenodd");cut(()=>rr(x,G-150,160,150,8),"#a9553a",{edge:6});bricks(x,G-150,160,150,"#c8643c");g.restore();cut(()=>rr(x-6,G-158,172,12,6),"#d9cbb8",{edge:4,shadow:false});
-    g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(x+56,G-108,48,36)}
+  {const x=960,cx=CL_PEEK,arch=(nb)=>{if(!nb)g.beginPath();g.moveTo(cx-32,G-58);g.lineTo(cx-32,G-96);g.arc(cx,G-96,32,Math.PI,0);g.lineTo(cx+32,G-58);g.closePath()};
+    bgProp(()=>{g.save();g.beginPath();g.rect(x-10,G-170,190,170);arch(1);g.clip("evenodd");cut(()=>rr(x,G-150,160,150,8),"#a9553a");bricks(x,G-150,160,150,"#c8643c");g.restore();cut(()=>rr(x-6,G-158,172,12,6),"#d9cbb8")},.75);
+    g.save();arch();g.clip();const dg=g.createLinearGradient(0,G-128,0,G-58);dg.addColorStop(0,"#3a2430");dg.addColorStop(1,"#6b3f30");g.fillStyle=dg;g.fillRect(cx-40,G-130,80,80);
+    g.fillStyle="rgba(255,240,190,.25)";g.beginPath();g.ellipse(cx,G-64,30,8,0,0,7);g.fill();g.save();g.translate(cx-22,G-90);g.scale(.76,.76);drawChest(0,0,false,"#b9693c");g.restore();g.restore();
+    g.save();arch();g.lineWidth=5;g.strokeStyle="#f3e6d2";g.stroke();g.lineWidth=2;g.strokeStyle=INK;g.stroke();g.restore();
+    g.fillStyle="#fff6a8";star(cx+24,G-112,4+Math.sin(time*6)*1.5,1.8);g.fill()}
   // pottery yard props: kiln, stacks, the fallen rack
-  cut(()=>rr(1192,G-196,16,50,3),"#a9604a",{edge:4});cut(()=>rr(1188,G-200,24,8,3),"#8d4a3a",{edge:3,shadow:false});
+  bgProp(()=>{cut(()=>rr(1192,G-196,16,50,3),"#a9604a",{edge:4});cut(()=>rr(1188,G-200,24,8,3),"#8d4a3a",{edge:3,shadow:false});
   {const kp=()=>{g.beginPath();g.moveTo(1144,G);g.bezierCurveTo(1138,G-80,1160,G-158,1200,G-158);g.bezierCurveTo(1240,G-158,1262,G-80,1256,G);g.closePath()};cut(kp,"#b5523a",{edge:7});g.save();kp();g.clip();bricks(1136,G-160,128,160,"#c8643c",11,20);g.restore();}
   cut(()=>{g.beginPath();g.moveTo(1174,G);g.lineTo(1174,G-46);g.arc(1200,G-46,26,Math.PI,0);g.lineTo(1226,G);g.closePath()},"#d9cbb8",{edge:4,shadow:false});g.fillStyle="#2b2540";rr(1180,G-60,40,60,14);g.fill();g.fillStyle="#f08a3c";g.globalAlpha=.6+Math.sin(time*5)*.2;rr(1186,G-30,28,26,8);g.fill();g.globalAlpha=1;
   for(const [x,n] of[[1610,2],[1930,3],[2400,2]])drawStack(x,G,n);
-  cut(()=>{g.beginPath();g.moveTo(2560,G);g.lineTo(2600,G);g.lineTo(2520,G-260);g.lineTo(2490,G-250);g.closePath()},"#9a6a44",{edge:5});g.strokeStyle="rgba(60,30,15,.25)";g.lineWidth=1.2;for(const o of[8,18,28]){g.beginPath();g.moveTo(2560+o*.4+4,G-4);g.lineTo(2500+o*.6,G-250);g.stroke()}
+  cut(()=>{g.beginPath();g.moveTo(2560,G);g.lineTo(2600,G);g.lineTo(2520,G-260);g.lineTo(2490,G-250);g.closePath()},"#9a6a44",{edge:5});g.strokeStyle="rgba(60,30,15,.25)";g.lineWidth=1.2;for(const o of[8,18,28]){g.beginPath();g.moveTo(2560+o*.4+4,G-4);g.lineTo(2500+o*.6,G-250);g.stroke()}});
   // narrow passage: tall pottery stacks on both sides and a beam overhead
-  for(const x of[2530,3330])drawStack(x,G-8,2,.9);
+  bgProp(()=>{for(const x of[2530,3330])drawStack(x,G-8,2,.9)});
   cut(()=>rr(2600,G-300,720,24,6),"#9a6a44",{edge:6});woodGrain(2600,G-300,720,24,"rgba(60,30,15,.22)",9);for(let bx=2630;bx<3320;bx+=120){g.fillStyle="#6b6470";circle(bx,G-288,3);g.fill()}
   // the delivery road: chutes, sign, footprints + low passage to the nook
   CL_SPAWN.forEach(drawChute);
@@ -4769,11 +4780,10 @@ function drawClay(){
   drawCanal();
   {const x=CL_DOCK,fy=G+220;cut(()=>rr(x-44,fy-6,96,10,3),"#c58a52",{edge:4});cut(()=>rr(x+40,fy-34,6,34,2),"#a8714a");cut(()=>rr(x+40,fy-8,6,40,2),"#8d5a36",{edge:3,shadow:false})}
   // far bank: a cottage on the canal-side balcony, upper village cottages, the wide landing tiles
-  drawCottage(6660,G+80,100,110,"#f0c9a0","#c8643c",0);
   drawCottage(7050,G,120,150,"#e8b38a","#b5523a",1);
   {g.fillStyle="rgba(255,255,255,.25)";for(let x=8010;x<8600;x+=40)g.fillRect(x,G-296,30,3)}
   // courtyard: displays, the Clay Store, the kilns and the path onward
-  for(const [x,n] of[[9690,2],[9900,2]])drawStack(x,G-620,n);
+  bgProp(()=>{for(const [x,n] of[[9690,2],[9900,2]])drawStack(x,G-620,n)});
   {const x=CL_STORE,fy=G-620;g.save();g.translate(0,fy-G);
     cut(()=>rr(x+44,G-266,20,54,3),"#a9604a",{edge:4});cut(()=>rr(x+40,G-270,28,9,3),"#8d4a3a",{edge:3,shadow:false});for(let i=0;i<3;i++){g.save();g.globalAlpha=.4;g.fillStyle="#fff";circle(x+54+Math.sin(time+i)*6,G-284-i*18-((time*20)%18),8+i*2);g.fill();g.restore()}
     cut(()=>rr(x-110,G-196,220,196,12),"#f3d3ad",{edge:8});g.save();rr(x-110,G-196,220,196,12);g.clip();
@@ -4829,7 +4839,7 @@ function drawNook(){
   g.fillStyle="#2b2540";g.beginPath();g.moveTo(50,G);g.lineTo(50,G-40);g.quadraticCurveTo(90,G-70,130,G-40);g.lineTo(130,G);g.closePath();g.fill();
   // dusty shelves, an old pottery wheel, cobwebs
   for(const y of[170,250]){for(const bx of[196,428])cut(()=>{g.beginPath();g.moveTo(bx,y+10);g.lineTo(bx+10,y+10);g.quadraticCurveTo(bx+8,y+22,bx+2,y+28);g.lineTo(bx,y+28);g.closePath()},"#4a3020",{edge:3,shadow:false});plank4(190,y,250,12,"#6b4a35");for(let i=0;i<5;i++)vase(215+i*48,y,i%3,["#b5713f","#9a5a3a","#c98f68"][i%3],.7)}
-  cut(()=>{g.beginPath();g.ellipse(300,G-30,46,12,0,0,7)},"#8d5a36",{edge:5});cut(()=>rr(292,G-30,16,30,3),"#6b4a35",{edge:4});cut(()=>{g.beginPath();g.ellipse(300,G-44,16,10,0,0,7)},"#b9734a",{edge:3,shadow:false});
+  bgProp(()=>potteryWheel(300,G,true),.8);
   g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(W-40,40);g.lineTo(W-40-i*18,40+(4-i)*16);g.stroke()}
   // the crack in the wall (light from the fork outside)
   g.save();g.globalAlpha=.55+Math.sin(time*2)*.1;g.fillStyle="#fff6c8";g.beginPath();g.moveTo(905,G-420);g.lineTo(918,G-380);g.lineTo(908,G-350);g.lineTo(922,G-318);g.lineTo(912,G-318);g.lineTo(898,G-350);g.lineTo(908,G-380);g.closePath();g.fill();g.restore();
@@ -4849,7 +4859,7 @@ function drawNook(){
 function drawClayShopDecor(){
   for(const y of[170,250]){for(const bx of[200,530])cut(()=>{g.beginPath();g.moveTo(bx,y+12);g.lineTo(bx+12,y+12);g.quadraticCurveTo(bx+10,y+26,bx+2,y+34);g.lineTo(bx,y+34);g.closePath()},"#6b4a35",{edge:3,shadow:false});plank4(190,y,360,14,"#8d5a36");
     for(let i=0;i<6;i++){const x=215+i*58;vase(x,y,(i+y/10)%3|0,["#c8643c","#2fb3a7","#e8b38a","#b9734a","#7cc6f2","#d07a4a"][(i+(y>200?3:0))%6],.82,i%2?"#fff3d6":undefined)}}
-  for(const [x,n] of[[240,3],[320,2]])drawStack(x,G,n,.9);
+  bgProp(()=>{for(const [x,n] of[[240,3],[320,2]])drawStack(x,G,n,.9)});
   groundShadow(CLAY_SAVE_X,G+2,20);sprite(CLAY_SAVE_X,G-10+Math.sin(time*2)*3,50,50,drawSaveBody);
   cut(()=>{g.beginPath();g.ellipse(520,G-30,44,11,0,0,7)},"#8d5a36",{edge:5});cut(()=>rr(512,G-30,16,30,3),"#6b4a35",{edge:4});
   if(!l4.order){cut(()=>rr(COUNTER.x+120,G-86,70,30,4),"#c98a5a",{edge:4});g.strokeStyle="#fff3d6";g.lineWidth=3;g.beginPath();g.moveTo(COUNTER.x+155,G-86);g.lineTo(COUNTER.x+155,G-56);g.stroke()}
@@ -5386,12 +5396,12 @@ function drawKiln(){
  g.save();g.translate(-camera,-camY);
  if(flue){const gl=g.createLinearGradient(0,cfg.top-200,0,G);gl.addColorStop(0,"rgba(255,170,90,.35)");gl.addColorStop(1,"rgba(255,170,90,0)");g.fillStyle=gl;g.fillRect(0,cfg.top-300,cfg.w,G-cfg.top+300)}
  else if(cave){const cy0=cfg.top||0;g.save();g.translate(0,cy0);g.fillStyle="#282335";g.fillRect(0,-400,cfg.w,475);for(let x=0;x<cfg.w;x+=140){cut(()=>{g.beginPath();g.moveTo(x,60);g.lineTo(x+35,135+(x%3)*7);g.lineTo(x+75,65);g.closePath()},"#574255",{edge:4,shadow:false})}g.restore()}
- else if(!flue){for(let x=0;x<cfg.w;x+=440){if(x<camera-240||x>camera+W+20)continue;cut(()=>rr(x,130,12,310,4),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,12,310,"rgba(60,30,15,.2)",x,true);cut(()=>rr(x,130,220,11,5),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,220,11,"rgba(60,30,15,.2)",x+1);g.strokeStyle="#a77a5b";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(x+12,170);g.lineTo(x+40,141);g.stroke()}}
+ else if(!flue)bgProp(()=>{{for(let x=0;x<cfg.w;x+=440){if(x<camera-240||x>camera+W+20)continue;cut(()=>rr(x,130,12,310,4),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,12,310,"rgba(60,30,15,.2)",x,true);cut(()=>rr(x,130,220,11,5),"#a77a5b",{edge:4,shadow:false});woodGrain(x,130,220,11,"rgba(60,30,15,.2)",x+1);g.strokeStyle="#a77a5b";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(x+12,170);g.lineTo(x+40,141);g.stroke()}}});
  for(let x=0;x<cfg.w;x+=80){if(!kilnGround(x+40))continue;const base=cave?"#a57c59":"#cda06f";g.fillStyle=mixHex(base,"#3a2010",.3);g.fillRect(x,G,80,110);
    for(let r=0;r<4;r++)for(let c=0;c<(r%2?3:2);c++){const tw=r%2?26:40,tx=x+c*tw+(r%2?1:0),ty=G+r*26+(r?2:0),h=hash(tx*.13+r*5.1);g.fillStyle=mixHex(base,h<.5?"#ffffff":"#5a3020",.04+h*.1);g.beginPath();g.roundRect(tx+1.5,ty+1.5,tw-3,23,5);g.fill();g.fillStyle="rgba(255,255,255,.25)";g.fillRect(tx+5,ty+3,tw-10,2)}
    g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(x,G);g.lineTo(x+80,G);g.stroke();g.strokeStyle=inkFor(base);g.lineWidth=1.8;g.beginPath();g.moveTo(x,G);g.lineTo(x+80,G);g.stroke();g.lineWidth=2}
  for(const [a,b] of(cfg.gaps||[])){g.fillStyle="#221e2c";g.fillRect(a,G,b-a,H-G)}
- if(["yard","delivery","tiles"].includes(l5.room))for(let x=350;x<cfg.w;x+=680)kKiln(x,l5.room!=="tiles"||!(l5.flags.valveA&&l5.flags.valveB));
+ if(["yard","delivery","tiles"].includes(l5.room))bgProp(()=>{for(let x=350;x<cfg.w;x+=680)kKiln(x,l5.room!=="tiles"||!(l5.flags.valveA&&l5.flags.valveB))},.7);
  if(cfg.crawl)drawCrawlRock(cfg.crawl[0],cfg.crawl[1]);
  for(const b of kilnBlocks())drawKilnBlock(b);
  for(const [i,q] of(cfg.plats||[]).entries())if(q[3])drawKilnPlat({x:q[0],y:q[1],w:q[2],...q[3],key:i});
@@ -5404,7 +5414,7 @@ function drawKiln(){
  if(l5.room==="junction"){kDoor(550,"VISITORS");kDoor(1040,"STAFF","#6b8e83");if(l5.dug.service)kDoor(1640,"MAINTENANCE","#9c754e");npc("Potter",1120)}
  if(l5.room==="waiting"){npc("Kiln Clerk",440,1,-32);cut(()=>rr(290,G-42,220,42,8),"#bf946b",{edge:6});for(let x=650;x<1000;x+=150){cut(()=>rr(x,G-75,90,65,14),"#b18caa",{edge:5})}}
  if(l5.room==="studio"){
-  npc("Potter",600);for(let x=760;x<1100;x+=240)drawStack(x,G,2,.8);
+  npc("Potter",600);bgProp(()=>{for(let x=760;x<1100;x+=240)drawStack(x,G,2,.8)});
   drawMugWheel(1250);drawTrimBench(1570);kKiln(1880,l5.mugState==="firing",true);if(l5.mugState==="fired")drawPersonalMug(1880,G-90,.7);
   if(l5.flags.honest)kDoor(2320,"SERVICE PASS","#6b8e83");
  }
@@ -5486,8 +5496,56 @@ function drawWorm(){
  if(w.phase==="climb"){const u=Math.min(1,w.t/1.6),cx=WORM_SLAB.x+WORM_SLAB.w/2,hy=G+40-(G+40-(WORM_SLAB.y-30))*u;g.save();g.beginPath();g.rect(cx-200,-200,400,G+200);g.clip();cut(()=>rr(cx-30,hy+10,60,G-hy+40,26),"#35b8b2",{edge:5,shadow:false});drawWormHead(cx,hy,w.dir,.4,w.hp+2);g.restore()}
  if(w.phase==="roof"||w.phase==="fall"){const sy=WORM_SLAB.y+w.slabY,cx=w.x;wormSegments(cx-170,sy-14,cx+150,sy-14,30,8);const open=w.spit<.5?1:.2;drawWormHead(cx,sy-40,w.dir,open,w.hp+2)}
 }
-function drawMugWheel(x){cut(()=>rr(x-55,G-48,110,12,4),"#b78b63",{edge:5});cut(()=>rr(x-36,G-36,72,36,5),"#9b7557",{edge:4});g.fillStyle="#d7c2a7";g.beginPath();g.ellipse(x,G-50,42,10,0,0,7);g.fill();g.stroke();if(l5.mugState==="none")drawIcon("Ball of Clay",x,G-74,.65);else if(l5.mugState==="pulled")drawPersonalMug(x,G-70,.7);kt("POTTERY WHEEL",x,G-120,14,INK,"center")}
-function drawTrimBench(x){cut(()=>rr(x-65,G-52,130,12,4),"#a67a54",{edge:5});for(const dx of[-50,44]){g.fillStyle="#795d4b";g.fillRect(x+dx,G-40,6,40)}g.fillStyle="#d2b68f";g.beginPath();g.ellipse(x,G-56,40,8,0,0,7);g.fill();g.stroke();if(l5.mugState==="pulled"||l5.mugState==="trimmed")drawPersonalMug(x,G-75,.65);kt("TRIM THE FOOT",x,G-120,14,INK,"center")}
+// A real pottery wheel: cabinet body, deep splash pan, wheel head, foot pedal and cord, slip spatters; a water bucket and sponge beside it.
+// old=true is the dusty wooden kick wheel in the 2-1 nook (big flywheel at the bottom, no pedal).
+function potteryWheel(x,base,old=false){const y=base;
+  if(old){
+    cut(()=>rr(x-48,y-10,96,10,4),"#6b4a35",{edge:4});woodGrain(x-48,y-10,96,10,"rgba(30,15,10,.25)",x);
+    cut(()=>{g.beginPath();g.ellipse(x,y-18,40,9,0,0,7)},"#7a5238",{edge:5});g.fillStyle="rgba(255,255,255,.18)";g.beginPath();g.ellipse(x-8,y-21,24,3,0,0,7);g.fill();
+    for(const dx of[-38,34])cut(()=>rr(x+dx,y-66,6,58,2),"#6b4a35",{edge:3,shadow:false});
+    cut(()=>rr(x-3,y-60,6,42,2),"#5b5560",{edge:2,shadow:false});
+    cut(()=>rr(x-46,y-70,92,8,3),"#8d5a36",{edge:4});woodGrain(x-46,y-70,92,8,"rgba(30,15,10,.25)",x+3);
+    cut(()=>{g.beginPath();g.ellipse(x,y-74,24,5,0,0,7)},"#a58a70",{edge:3,shadow:false});
+    cut(()=>{g.beginPath();g.moveTo(x-11,y-76);g.quadraticCurveTo(x-13,y-92,x-3,y-95);g.quadraticCurveTo(x+12,y-96,x+11,y-80);g.lineTo(x+10,y-76);g.closePath()},"#b9a08a",{edge:3,shadow:false});
+    g.strokeStyle="rgba(90,60,40,.45)";g.lineWidth=1.2;g.beginPath();g.moveTo(x-6,y-90);g.lineTo(x-1,y-84);g.lineTo(x-4,y-79);g.stroke();
+    g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=1;g.beginPath();g.moveTo(x+38,y-66);g.quadraticCurveTo(x+52,y-50,x+44,y-30);g.moveTo(x+38,y-66);g.lineTo(x+56,y-58);g.stroke();return}
+  // bucket with a sponge
+  cut(()=>{g.beginPath();g.moveTo(x-92,y-30);g.lineTo(x-66,y-30);g.lineTo(x-69,y);g.lineTo(x-89,y);g.closePath()},"#8fa8b6",{edge:4});
+  g.fillStyle="#cfe7ef";g.beginPath();g.ellipse(x-79,y-30,13,3,0,0,7);g.fill();g.strokeStyle=inkFor("#8fa8b6");g.lineWidth=1.4;g.stroke();
+  g.strokeStyle="#5b6b78";g.lineWidth=1.6;g.beginPath();g.arc(x-79,y-30,14,Math.PI*1.08,Math.PI*1.92);g.stroke();
+  cut(()=>rr(x-86,y-38,13,8,3),"#f2c94c",{edge:2,shadow:false});
+  // pedal and cord
+  g.strokeStyle="#3d3a45";g.lineWidth=2;g.beginPath();g.moveTo(x+40,y-10);g.quadraticCurveTo(x+52,y,x+62,y-4);g.stroke();
+  cut(()=>{g.beginPath();g.moveTo(x+56,y-2);g.lineTo(x+86,y-2);g.lineTo(x+84,y-10);g.lineTo(x+60,y-12);g.closePath()},"#57606b",{edge:3});
+  // cabinet body on little feet
+  for(const dx of[-36,30])cut(()=>rr(x+dx,y-6,8,6,2),"#3d3a45",{edge:0,shadow:false});
+  cut(()=>{g.beginPath();g.moveTo(x-30,y-44);g.lineTo(x+30,y-44);g.quadraticCurveTo(x+37,y-44,x+38,y-37);g.lineTo(x+41,y-10);g.quadraticCurveTo(x+42,y-5,x+36,y-5);g.lineTo(x-36,y-5);g.quadraticCurveTo(x-42,y-5,x-41,y-10);g.lineTo(x-38,y-37);g.quadraticCurveTo(x-37,y-44,x-30,y-44);g.closePath()},"#86b5c8",{edge:5});
+  g.fillStyle="rgba(40,60,80,.28)";for(let i=0;i<4;i++)g.fillRect(x-18+i*10,y-28,5,12);
+  g.fillStyle="#f4c84f";circle(x+27,y-34,3);g.fill();g.strokeStyle=INK;g.lineWidth=1;g.stroke();
+  // splash pan
+  cut(()=>{g.beginPath();g.moveTo(x-52,y-64);g.quadraticCurveTo(x-50,y-44,x-32,y-42);g.lineTo(x+32,y-42);g.quadraticCurveTo(x+50,y-44,x+52,y-64);g.closePath()},"#e9eef0",{edge:5});
+  g.fillStyle="rgba(185,115,74,.55)";for(const [sx,sy,r] of[[-34,-52,3],[-20,-48,2],[18,-50,2.5],[38,-55,2]]){g.beginPath();g.ellipse(x+sx,y+sy,r*1.6,r,0,0,7);g.fill()}
+  cut(()=>{g.beginPath();g.ellipse(x,y-64,52,9,0,0,7)},"#f7f9fa",{edge:3,shadow:false});
+  g.fillStyle="#9aa9b2";g.beginPath();g.ellipse(x,y-63,45,6,0,0,7);g.fill();
+  g.fillStyle="rgba(185,115,74,.45)";g.beginPath();g.ellipse(x+8,y-62,30,3.5,0,0,7);g.fill();
+  // wheel head
+  cut(()=>{g.beginPath();g.ellipse(x,y-66,28,5.5,0,0,7)},"#cfd3d6",{edge:2,shadow:false});
+  g.strokeStyle="rgba(60,70,80,.35)";g.lineWidth=1;g.beginPath();g.ellipse(x,y-66,17,3.2,0,0,7);g.stroke();
+}
+// A trimming bench: a sturdy wooden table with a banding wheel, a loop tool, a needle tool and a sponge.
+function trimBench(x,base){const y=base;
+  for(const dx of[-58,50])cut(()=>rr(x+dx,y-46,9,46,3),"#795d4b",{edge:3});
+  cut(()=>rr(x-56,y-20,112,6,3),"#8a6a52",{edge:3,shadow:false});
+  plank4(x-66,y-54,132,12,"#b48a60");
+  cut(()=>{g.beginPath();g.moveTo(x-10,y-54);g.lineTo(x+10,y-54);g.lineTo(x+6,y-64);g.lineTo(x-6,y-64);g.closePath()},"#5b5560",{edge:3,shadow:false});
+  cut(()=>{g.beginPath();g.ellipse(x,y-66,30,5.5,0,0,7)},"#c9ced2",{edge:3,shadow:false});
+  g.strokeStyle="rgba(60,70,80,.35)";g.lineWidth=1;g.beginPath();g.ellipse(x,y-66,20,3.4,0,0,7);g.stroke();
+  cut(()=>rr(x+34,y-59,22,4,2),"#c58a52",{edge:2,shadow:false});g.strokeStyle="#6b7280";g.lineWidth=1.6;g.beginPath();g.ellipse(x+59,y-58,4,3,0,0,7);g.stroke();
+  g.strokeStyle="#c58a52";g.lineWidth=2.4;g.beginPath();g.moveTo(x-56,y-57);g.lineTo(x-38,y-58);g.stroke();g.strokeStyle="#6b7280";g.lineWidth=1.2;g.beginPath();g.moveTo(x-38,y-58);g.lineTo(x-30,y-58);g.stroke();
+  cut(()=>rr(x-26,y-61,12,7,3),"#f2c94c",{edge:2,shadow:false});
+}
+function drawMugWheel(x){potteryWheel(x,G);if(l5.mugState==="none")drawIcon("Ball of Clay",x,G-80,.6);else if(l5.mugState==="pulled")drawPersonalMug(x,G-74,.7)}
+function drawTrimBench(x){trimBench(x,G);if(l5.mugState==="pulled"||l5.mugState==="trimmed")drawPersonalMug(x,G-77,.6)}
 function drawPersonalMug(x,y,sc=1){g.save();g.translate(x,y);g.scale(sc,sc);const lean=l5.mugHeight>95?.15:0;g.rotate(lean);g.scale(1,clamp(l5.mugHeight/75,.65,1.4));cut(()=>rr(-23,-42,46,50,8),l5.mugState==="collected"?"#79b3a2":"#c18e6d",{edge:4});g.strokeStyle="#9a684e";g.lineWidth=7;g.beginPath();if(l5.mugHandle==="heart"){g.moveTo(25,-27);g.bezierCurveTo(45,-50,56,-18,26,-6)}else if(l5.mugHandle==="crooked"){g.moveTo(24,-29);g.lineTo(44,-20);g.lineTo(31,3);g.lineTo(24,-3)}else g.arc(26,-17,16,-1.5,1.5);g.stroke();g.fillStyle="#70594c";g.beginPath();g.ellipse(0,-40,21,6,0,0,7);g.fill();g.restore()}
 function drawPottery(){
  const p=pottery;g.fillStyle="rgba(43,32,43,.8)";g.fillRect(0,0,W,H);cut(()=>rr(110,80,740,390,25),"#fff0d3",{edge:9});kt(p.stage==="pull"?"Pull your mug":"Trim the foot of your mug",480,123,25,INK,"center");kbutton("×",790,88,42,32);

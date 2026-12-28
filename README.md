@@ -237,7 +237,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 
 **Objective:** Cross the pottery village to the Clay Store.
 
-*Gray glaze drips from the pots and teacups all the way up the hill. Something is wrong at the kilns.*
+*Gray glaze drips from the pots all the way up the hill. Something is wrong at the kilns.*
 
 1. **The landing.**
    - The door marked TO TOWN takes you home (until the end of 2-1).
@@ -250,7 +250,7 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
    - **Tipping shelves** swing down about a second after you land.
    - **Cracked pots** break when you stomp them or bump them from below (some hang from hooks, some hold coins).
 4. **The narrow passage.** Clay Creatures patrol under crumbling ledges. Stomp them or jab with Nib.
-5. **The shelf drop.** A pit crossed only on tipping shelves, ending on a cracked plank. Keep moving. Bump the hanging pot above the third shelf for a coin.
+5. **The shelf drop.** A pit crossed only on tipping shelves, ending on a cracked plank. Keep moving. Bump the hanging pot above the third shelf for a coin. **High road:** from the highest tipping shelves in the yard, jump right onto the long wooden beam overhead and walk across the top.
 6. **The bump in the road.** The ground shakes, and a mound races along under the road. If it passes right under your feet, it pops you into the air. It turns up twice more on the way to the store.
 7. **The rolling clay road.** A light blinks, then a clay ball rolls downhill. Wait on the **shelters**, then dash. At the bottom, cross the **collection pit** on cracked planks.
 8. **Secret: the hidden pottery nook.**

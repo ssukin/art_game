@@ -45,6 +45,10 @@ Sarah (GitHub `ssukin`) owns the game. Her latest stated decision always wins ov
 - Link's Awakening (Switch) for puzzles and item-gated exploration.
 - No Nintendo characters, names, art, music or levels. Every design must be original.
 
+**Clear design (Sarah, 2026-12-28)**
+- What is background and what is interactive must be clear from the drawing alone. If it looks solid you can land on it; if it looks breakable it breaks. See "Background vs interactive" in the style guide.
+- Shaking trees is always allowed, from the very start.
+
 **Puzzles (Sarah, 2026-12-28)**
 - The game should feel AAA. Puzzles must be fun to figure out, like Mario, not only fetch-and-return errands.
 - Good puzzles here: put things in the right order (rainbow blocks), use a tool on something in an unexpected way (break the prize wheel off for the cart), read the environment (a pit in the Burrower's path), climb with a skill (wall jumps).
@@ -203,6 +207,8 @@ Paper craft, in the spirit of Super Paper Mario:
 - Characters are flat and flip paper-thin when they turn.
 - Silhouettes are **rounded, crisp and never blocky**. Sarah has said this three times.
 - Outlines are **thin and tinted from the fill color**, not heavy black.
+- **Props are built from their real parts** (Sarah, 2026-12-28), the way Animal Crossing and Super Paper Mario draw furniture: a pottery wheel has a cabinet body, a splash pan, a wheel head, a foot pedal and its cord, with a bucket and sponge beside it. Never stand in a prop with two or three plain ovals and rectangles, and never label a prop with words (no "POTTERY WHEEL" text). If you can't say what each piece of a prop is, it needs more work.
+- **One design per kind of thing, everywhere.** Every chest is `drawChest()`, shown whole (or through a rounded opening that shows the whole chest), never a boxy glimpse. Every pottery wheel is `potteryWheel()`. Reuse the shared helper instead of drawing a new version for one level.
 
 ### Canvas and text
 - 960×540, with the ground line at `G=440`.
@@ -219,7 +225,9 @@ Paper craft, in the spirit of Super Paper Mario:
 **Shared helpers** (use them instead of inventing new styles)
 - Wood: `woodGrain()` for any wood surface; `plank4()` for any wooden plank platform.
 - Masonry: `bricks()` for brick and stone.
-- Pottery: `vase()` / `drawStack()` for pottery.
+- Pottery: `vase()` / `drawStack()` for pottery; `potteryWheel(x,base,old)` and `trimBench(x,base)` for the studio and the nook.
+- Chests: `drawChest()` everywhere.
+- Scenery: `bgProp(()=>{...})` for anything Sarah can't touch (see "Background vs interactive").
 - Buildings: `tileRoof()`, `archWin()`, `drawHouse()` for buildings.
 - Shops: `awning()` and `bladeSign()` for shops.
 - Light: `shadeBox()` for light falloff.
@@ -281,6 +289,16 @@ When you add scenery, add less than you think. Check a screenshot and ask whethe
 - Bedroom: soft wide wallpaper stripes, with no dots, pinstripes or light beams, and one picture on the wall.
 - Outside: plain rounded hills with no dashed paths or tufts, and only a few background trees.
 - When adding detail, add it to things the player uses, not to the backdrop.
+
+### Background vs interactive: design must tell them apart (Sarah, 2026-12-28)
+The player should never have to guess what they can stand on, break or use. It must be clear from the drawing alone, with no text.
+- **If it looks solid, it is solid.** A beam, plank or shelf drawn with the crisp ink outline must hold Sarah up. Example: the overhead beam across the 2-1 shelf drop used to be scenery she fell through; it is now a high road.
+- **If it looks breakable, it breaks.** Every pot drawn with the crisp outline and a crack line can be stomped or bumped (it may hold a coin). Example: the bowl on the 2-1 yard table looked breakable and wasn't; it is now a cracked pot that breaks.
+- **Scenery is drawn soft:** wrap it in `bgProp(()=>{...})`, which draws it at about 60% strength with no ink outline, no white edge and no drop shadow, so it sits back like the faded houses. Used for the 2-1 kiln, drying rack and pot stacks, the leaning plank, the kiln-room kilns, wall frames and studio stacks.
+- **Interactive things keep the full style:** ink outline, white edge, drop shadow. Breakables also show a crack line; solid blocks have a light cap on top.
+- **Doors and houses:** don't place a crisp house, door or set of steps that invites a try and then does nothing. Either remove it, draw it soft as scenery, or give it an answer on purpose. Example: the cottage and stone steps on the 2-1 canal bank were removed; the next cottage up the hill answers "Nobody's home, and the door is locked." when Sarah knocks. A failed try is only OK when it is on purpose and explained.
+- **Moving ground follows the ground.** Anything that travels under or along the ground (the Burrower's bump) tilts with the slope, so on a hill it bulges out of the hill's surface instead of floating level.
+- When adding a prop, decide first: scenery (soft) or interactive (crisp). Never mix the two looks.
 
 ### Words on screen (Sarah, 2026-12-27)
 Use words **sparingly, and only on signs and shop signs** (a signpost, a shop's hanging sign, a house name plate, a contest placard). Don't write words on props, crates, bags, creatures or backgrounds.
@@ -401,7 +419,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 | Hermit Smudge | Level 1 | Nib flips it, then stomp | 2 |
 | The Blot | Level 1 boss | Jab the tentacles, stomp the head | 10 |
 | Clay Creature | 2-1 | Stomp or jab; no flip needed | 2 |
-| Teacup | 2-1, 2-2, 2-3 | 2 hits (crack, then break); the gang's teacups take 5. All wear gray glaze drips | 1 |
+| Teacup | 2-1, 2-2, 2-3 | 2 hits (crack, then break); the gang's teacups take 5. No glaze drips on the creatures themselves (Sarah, 2026-12-28: it looked gross) | 1 |
 | Teapot | Gang only | 7 hits | 2 |
 | Moving Prickles | 2-2 | 3 hits; spits low fireballs | — |
 | Kiln Burrower | 2-3 boss | Dig a pit in its path; strike the yellow tail while it's stuck. Then dig out two clay pillars and a peg to drop the roof slab on it | 12 |
@@ -477,7 +495,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 6. Hidden nook (optional): the pot puzzle gives the Soup Recipe.
 7. Collection pit, a **Save Block** on the near bank, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
 8. Crumbling uphill route, then the wide landing fight, then the **wall-jump chimney** (walk under the hanging wall, kick up between the two walls), then the uphill delivery lane.
-9. **Teapot gang** (dripping with gray glaze; afterwards Dab and Sarah connect the glaze to the kilns). The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
+9. **Teapot gang** (afterwards Dab and Sarah connect the glaze to the kilns). The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
 10. Clay Store: questions, shopping, the prepaid Clay Order and a Save Block.
 11. The ground shakes, the camera swings back down to the landing, and **the Burrower bursts up and swallows the door home**. The Shopkeeper names it. "Chapter 2-1 complete!" The KILNS door past the store leads into 2-2.
 
