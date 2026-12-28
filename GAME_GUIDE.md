@@ -294,10 +294,14 @@ When you add scenery, add less than you think. Check a screenshot and ask whethe
 The player should never have to guess what they can stand on, break or use. It must be clear from the drawing alone, with no text.
 - **If it looks solid, it is solid.** A beam, plank or shelf drawn with the crisp ink outline must hold Sarah up. Example: the overhead beam across the 2-1 shelf drop used to be scenery she fell through; it is now a high road.
 - **If it looks breakable, it breaks.** Every pot drawn with the crisp outline and a crack line can be stomped or bumped (it may hold a coin). Example: the bowl on the 2-1 yard table looked breakable and wasn't; it is now a cracked pot that breaks.
+- **Approved look (Sarah, 2026-12-28: "I like how these pots are clearly in the background"):** the soft, outline-free, slightly faded pot stacks in the 2-2 studio. Match it for every background prop.
 - **Scenery is drawn soft:** wrap it in `bgProp(()=>{...})`, which draws it at about 60% strength with no ink outline, no white edge and no drop shadow, so it sits back like the faded houses. Used for the 2-1 kiln, drying rack and pot stacks, the leaning plank, the kiln-room kilns, wall frames and studio stacks.
 - **Interactive things keep the full style:** ink outline, white edge, drop shadow. Breakables also show a crack line; solid blocks have a light cap on top.
 - **Doors and houses:** don't place a crisp house, door or set of steps that invites a try and then does nothing. Either remove it, draw it soft as scenery, or give it an answer on purpose. Example: the cottage and stone steps on the 2-1 canal bank were removed; the next cottage up the hill answers "Nobody's home, and the door is locked." when Sarah knocks. A failed try is only OK when it is on purpose and explained.
 - **Moving ground follows the ground.** Anything that travels under or along the ground (the Burrower's bump) tilts with the slope, so on a hill it bulges out of the hill's surface instead of floating level.
+- **No path labels.** Tunnels, track forks and doors that lead somewhere are not labeled with where they go (Sarah, 2026-12-28: "You can explore and find yourself"). Shop signs, EXIT signs and the Visitors/Staff puzzle signs are the exceptions.
+- **Smooth transitions** (Sarah, 2026-12-28). A chapter's way onward is visible the whole time and changes state (boarded, then broken open), instead of a door appearing from nowhere. Connected spaces (the Working Kilns and the Freight Tunnels) join through open tunnel mouths, not doors.
+- **Picture hints show every control** the mechanic uses (the cart hint shows Down, Up, and Left/Right).
 - When adding a prop, decide first: scenery (soft) or interactive (crisp). Never mix the two looks.
 
 ### Words on screen (Sarah, 2026-12-27)
@@ -406,7 +410,7 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 ### Chapter 2
 - **2-1:** the **Villager** at her drying rack, and the **Clay Store Shopkeeper**.
 - **2-2:** the **Potter** (studio, then she brings Sarah's mug to the Master Kiln) and the **Kiln Clerk**.
-- **The Kiln Burrower:** the villain of all of Level 2. It has been chewing through the glaze lines under the kilns, which is why every glaze comes out gray and why everything the gray glaze touches (the teacups, the teapot gang) gets cranky. It swallows the door home at the end of 2-1 and coughs it back up, with the Pottery Degree, when it's beaten in 2-3.
+- **The Kiln Burrower:** the villain of all of Level 2. It has been chewing through the glaze lines under the kilns, which is why every glaze comes out gray (the drips on the pots). The teapot gang is NOT glazed or controlled by it: they are angry because Sarah breaks their pottery cousins on the way up (Sarah, 2026-12-28, after the drips came off the creatures). It swallows the door home at the end of 2-1 and coughs it back up, with the Pottery Degree, when it's beaten in 2-3.
 
 ### Creatures
 
@@ -495,12 +499,12 @@ The orange door's object is the **mug**, not a pot (Sarah, 2026-12-27). Sarah ma
 6. Hidden nook (optional): the pot puzzle gives the Soup Recipe.
 7. Collection pit, a **Save Block** on the near bank, then the canal ferry (Reel rings), then the far bank: fishing and the Dab staircase.
 8. Crumbling uphill route, then the wide landing fight, then the **wall-jump chimney** (walk under the hanging wall, kick up between the two walls), then the uphill delivery lane.
-9. **Teapot gang** (afterwards Dab and Sarah connect the glaze to the kilns). The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
+9. **Teapot gang**: revenge for the pots Sarah broke on the way up. Afterwards Dab says they were sticking up for their cousins, and Sarah notes the gray drips on the pots point to the kilns. The fight locks the camera to exactly one screen in front of the store, with a brick pillar and a pink flag at each edge, so the edges of the fight are clear. There's no hiding in this fight.
 10. Clay Store: questions, shopping, the prepaid Clay Order and a Save Block.
-11. The ground shakes, the camera swings back down to the landing, and **the Burrower bursts up and swallows the door home**. The Shopkeeper names it. "Chapter 2-1 complete!" The KILNS door past the store leads into 2-2.
+11. The ground shakes, the camera swings back down to the landing, and **the Burrower bursts up and swallows the door home**. The Shopkeeper names it. "Chapter 2-1 complete!" The boarded tunnel past the store (there all chapter; trying it early says it's boarded up) is now broken open and leads into 2-2.
 
 ### Chapter 2-2: The Kilns
-1. Working Kilns: the Burrower's fresh tunnel runs under the kilns. The cart is tipped and missing a wheel. The **prize wheel** next to it pays out small prizes for 1 coin a spin (coins, an apple, clay, a teacup, or nothing), but the real answer is to knock the wheel off its stand with Nib or Reel. It rolls onto the cart's axle, and Reel rights the cart.
+1. Working Kilns: the Burrower's fresh tunnel runs under the kilns. The cart is tipped and missing a wheel. The **prize wheel**'s Wheel Keeper gives one free spin (coins, an apple, clay, a teacup, or nothing). The wheel's center is drawn as the standard Reel ring (`drawRing3`), so the real answer reads visually: hook it with Reel (a Nib jab also works) and it rolls onto the cart's axle. All cart wheels use `cartWheel()`, the same rim as the prize wheel. Reel rights the cart. A pit with a rail trestle (yard gaps 2150-2520) makes the cart required, and the cart rolls straight into the Freight Tunnels through an open tunnel mouth, no door.
 2. Track forks (Q switches).
 3. Delivery Hall or Abandoned Spur. **Scoop** is in the Spur.
 4. Two Door Junction: the clay pile is mostly gritty. **Dab spots the good seam** (no random chance), and Scoop digs a Ball of Clay from it.

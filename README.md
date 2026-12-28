@@ -265,13 +265,13 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 11. **The uphill route.** Crumbling slabs over a deep pit, then a wide landing with clay creatures.
 12. **The wall-jump chimney.** A brick wall too tall to jump blocks the landing. Walk under the hanging wall beside it, then jump, and while you slide against a wall press **Up** to kick off it to the other wall. Zigzag up and over. The little picture sign shows the move. Then the **uphill lane**, where the clay rolls toward you.
 13. **Boss: The Teapot Gang.**
-    - You broke too many pots, and they want revenge. They're dripping with gray glaze, too.
+    - You broke too many of their pottery cousins on the way up, and they want revenge.
     - The fight locks to one screen, with a brick pillar and flag at each edge.
     - **Teacups** run, then leap into a **slam with a shockwave**: jump it.
     - The **Teapot** walks and blows **steam** from its spout: get behind it.
     - The Teapot takes 7 hits and the Teacups take 5.
     - *Talk your way out?* Deny it twice and blame "the person at the beginning of the floor," and the fight waits until after the store.
-14. **The Clay Store.**
+14. **The Clay Store**, a big teapot with a door in front and harmless smoke puffing from its spout.
     - Shop, collect the **Clay Order**, and use the **Save Block** inside.
     - When you leave, the ground shakes again. Down at the landing, **the Burrower bursts out of the ground and swallows your door home.** The Shopkeeper explains: it's been chewing the glaze lines under the kilns. **Chapter 2-1 complete!**
 
@@ -290,10 +290,11 @@ A pink **!** above Sarah means there's something to do. The on-screen Activate b
 **Objective:** Follow the tunnel to the Master Kiln. Only a potter can open its door.
 
 1. **The Working Kilns.** A Save Block by the entrance. The cart is tipped over and missing a wheel.
-   - **The prize wheel** next to it costs 1 coin a spin: coins, an apple, a ball of clay, a cranky teacup, or nothing.
-   - **Puzzle:** the cart needs a wheel, and so does the prize wheel's stand... Knock the prize wheel off with **Nib** (jab it) or **Reel** (Q). It rolls over and snaps onto the cart. Then Reel pulls the cart upright.
-   - Ride it: jump in, A/D or arrows to drive, Up jumps out, Down steps out. The cart smashes teacups.
-2. **The Freight Tunnels.** While riding, Q makes Reel flip the track switch. Pick **Deliveries** or the **Studio Spur** before the fork.
+   - **The prize wheel** has a **Wheel Keeper** who gives every visitor one free spin: coins, an apple, a ball of clay, a cranky teacup, or nothing.
+   - **Puzzle:** the cart needs a wheel. Look at the prize wheel's center: it's the same gold ring Reel hooks everywhere else. Hook it with **Reel** (Q) and the wheel pops off, rolls over and snaps onto the cart (a jab from **Nib** knocks it off too). The cart's wheels have the same rim. Then Reel pulls the cart upright.
+   - **The ground drops away** further along, over a deep pit with only the rails across it. The cart is the only way over, and it rolls straight on into the Freight Tunnels (no door in between).
+   - Ride it: jump in, Left/Right (or A/D) to drive, Up jumps out, Down steps out. The picture hint above shows all four. The cart smashes teacups.
+2. **The Freight Tunnels.** While riding, Q makes Reel flip the track switch. Pick the low track or the high track before the fork. Neither is labeled: explore and find out where they go.
 3. **The Abandoned Spur** has **Scoop** in an old toolbox at the far end (plus a buried cache and a Dab bridge). The **Delivery Hall** has kiln vents and a moving Prickle. Both lead to the junction, and Track Return tunnels let you go back and try the other one.
 4. **The Two Door Junction.** The Staff door needs your own ball of good clay. The pile by the entrance is mostly gritty, so **use Dab on it first**: a golden seam shows where the good clay is. Dig there with Scoop. (Or buy clay at the Clay Store.)
 5. **The Pottery Studio.** Make your **Handmade Mug**:
