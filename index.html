@@ -432,7 +432,7 @@ function objective(){
   if(complete)return"Part 1 complete! The festival awaits on the other side of the gate.";
   if(gateKey)return"Head all the way back left to the mysterious gate and unlock it with the Town Gate Key.";
   if(hasDab)return"Find the gray, crying flower near the end of the road. Equip Dab and press Q nearby to bring its color back.";
-  if(ladderGiven)return grandChestOpen?"":(has("Grandma's Chest Key")?"Climb the ladder in Mrs. Maple's house and open Grandma's chest.":"Grandma's chest needs a key. Rumor has it the fountain's upside-down stream coughs things up. Jump in!");
+  if(ladderGiven)return grandChestOpen?"":(has("Designer's Chest Key")?"Climb the ladder in Mrs. Maple's house and open the old chest.":"The old chest needs a key. Rumor has it the fountain's upside-down stream coughs things up. Jump in!");
   if(ladderCollected)return"Bring the ladder back to Mrs. Maple. It's folded flat in your pocket, as one does.";
   if(residentTalked)return"Find a ladder for Mrs. Maple. Trees are notorious ladder borrowers — check the far end of the road.";
   if(flowerTalked)return"Find Dab, the little buddy from the old stories. Old things hide in old chests — maybe ask a neighbor?";
@@ -477,7 +477,7 @@ function getInteract(){
     if(near(114,48))return["Leave the house",()=>{scene="outside";s.x=1494;s.y=G-s.h;residentDoorOpen=false}];
     if(near(217,62)&&onFloor())return["Talk to Mrs. Maple",mrsMaple,true];
     if(near(330,30)&&onFloor())return["Pet the cat",cat];
-    if(near(719,50)&&ladderGiven&&!grandChestOpen&&s.y+s.h<=290)return[has("Grandma's Chest Key")?"Unlock Grandma's chest":"Inspect Grandma's chest",grandmaChest];
+    if(near(719,50)&&ladderGiven&&!grandChestOpen&&s.y+s.h<=290)return[has("Designer's Chest Key")?"Unlock the old chest":"Inspect the old chest",grandmaChest];
   }
   return null;
 }
@@ -563,7 +563,7 @@ function mrsMaple(){
   ],()=>{removeItem("Wooden Ladder");ladderGiven=true;burst(478,G-80,14)});return}
   if(!residentTalked&&has("Wooden Ladder")){residentTalked=true;start([
     ["Mrs. Maple","Oh! A visitor! Come in, come in. Mind the doily. Mind the cat. Mind the other doily."],
-    ["Mrs. Maple","My grandmother left a chest up on that shelf seventy years ago. I've never had a way up to it."],
+    ["Mrs. Maple","The town's designer left a chest up on that shelf long ago. Said it would open for whoever came next. I've never had a way up to it."],
     ["Mrs. Maple","Wait. Is that a LADDER folded up in your pocket? That's MY ladder! I lent it to a tree down the road."],
     ["Sarah","It was hanging out with a tree, all right."],
     ["Mrs. Maple","Hand it here, dear… a little unfold… a little lean… there! Right against the shelf."],
@@ -572,7 +572,7 @@ function mrsMaple(){
   if(residentTalked){start([["Mrs. Maple","Any luck with that ladder, dear? Trees are terrible about returning things."]]);return}
   residentTalked=true;start([
     ["Mrs. Maple","Oh! A visitor! Come in, come in. Mind the doily. Mind the cat. Mind the other doily."],
-    ["Mrs. Maple","My grandmother left a chest up on that shelf seventy years ago. It's been bothering me for about sixty-nine of them."],
+    ["Mrs. Maple","The town's designer left a chest up on that shelf long ago. Said it would open for whoever came next. It's been bothering me ever since."],
     ["Sarah","Why not just climb up?"],
     ["Mrs. Maple","No ladder, dear. I had one once. Lent it to a tree down the road. Never saw it again."],
     ["Mrs. Maple","If you find a ladder, bring it here and I'll set it up. I'm wonderful with ladders. I've leaned on several."]
@@ -580,15 +580,15 @@ function mrsMaple(){
 }
 function cat(){const l=["Mr. Biscuits opens one eye. Closes it. You have been judged.","Mr. Biscuits is asleep. Professionally.","Mrrp. (Translation: \"Your painting is a 3/10.\")","Mr. Biscuits rolls over. This is the highest honor he can give."];sayToast(l[catTalk++%4])}
 function grandmaChest(){
-  if(!has("Grandma's Chest Key")){sayToast("Locked. Grandma did not mess around. The key must be somewhere odd — somewhere upside-down?");return}
-  grandChestOpen=true;removeItem("Grandma's Chest Key");hasDab=true;dab.x=719;dab.y=230;burst(719,250,30);
+  if(!has("Designer's Chest Key")){sayToast("Locked. The key must be somewhere odd. Somewhere upside-down?");return}
+  grandChestOpen=true;removeItem("Designer's Chest Key");hasDab=true;dab.x=719;dab.y=230;burst(719,250,30);
   start([
     ["Narrator","The lid creaks open. Out pops… a paintbrush. With a face."],
     ["Dab","FINALLY! Do you know how long I've been in there? Neither do I! It was very dark! I counted to infinity twice!"],
     ["Dab","I'm Dab! Little buddy, color expert, part-time bristle. I put color back into things."],
     ["Sarah","I'm Sarah. There's a flower down the road that lost all of its color."],
     ["Dab","A colorless flower?! That's an emergency! A tiny, petal-shaped emergency!"],
-    ["Mrs. Maple","Oh my. Grandmother always said that chest would open on the day the town needed it."],
+    ["Mrs. Maple","Oh my. The designer said that chest would open for whoever came next. And it opened for you."],
     ["Sarah","Needed it for what?"],
     ["Mrs. Maple","After the festival, dear. Go on, or you'll be late."],
     ["Dab","Oh — and press Q and I'll sniff out hidden doodles. Bristles are very sensitive. Try it! I smell one in here."]
@@ -659,7 +659,7 @@ const INFO={
   "Shell Shield":["A shimmery shield made from a giant seashell. Use it to wrap yourself in a bubble that blocks the next 2 hits.","Use"],
   "Wooden Ladder":["Folded completely flat. Everything does, around here. Mrs. Maple will want this.",null],
   "Road Chest Key":["Small, brassy and ambitious. Opens the chest by the road.",null],
-  "Grandma's Chest Key":["Coughed up by a fountain that's doing water wrong. Smells of mothballs and destiny.",null],
+  "Designer's Chest Key":["Coughed up by a fountain that's doing water wrong. Smells of mothballs and destiny.",null],
   "Town Gate Key":["Shaped like a flower. Fits a flower-shaped keyhole. Coincidence? No.",null],
   "Dab":["Paintbrush and color expert. With Dab equipped, Q sniffs out hidden doodles. She helped paint the town, long ago.","Equip"],
   "Smudgy Key":["An old inky key. It doesn't seem to fit anything anymore.",null],
@@ -792,7 +792,7 @@ function iconArt(n){
   if(n==="Shell Shield"){g.fillStyle="#bfe6ff";g.beginPath();g.moveTo(0,22);g.quadraticCurveTo(-20,10,-18,-14);g.quadraticCurveTo(0,-22,18,-14);g.quadraticCurveTo(20,10,0,22);g.closePath();g.fill();g.stroke();g.lineWidth=1.5;g.strokeStyle="#3b8fd6";for(const a of[-10,0,10]){g.beginPath();g.moveTo(0,18);g.lineTo(a,-14);g.stroke()}g.fillStyle="rgba(255,255,255,.7)";circle(-8,-8,3);g.fill();return}
   if(n==="Health Potion"){g.fillStyle="#c9905b";rr(-5,-22,10,7,2);g.fill();g.stroke();g.fillStyle="#e8f6fb";rr(-7,-16,14,9,2);g.fill();g.stroke();g.fillStyle="#ff6f9c";circle(0,5,15);g.fill();g.stroke();g.fillStyle="#ffb3c9";circle(-5,0,4);g.fill();g.fillStyle="#fff";g.font="bold 13px "+FONT;g.textAlign="center";g.fillText("♥",0,11);g.textAlign="left";return}
   if(n.includes("Key")){
-    const col=n.startsWith("Road")?"#e8b93f":n.startsWith("Grandma")?"#b98ad8":n.startsWith("Smudgy")?"#5b5277":"#7fcf6a";
+    const col=n.startsWith("Road")?"#e8b93f":n.startsWith("Designer")?"#b98ad8":n.startsWith("Smudgy")?"#5b5277":"#7fcf6a";
     g.save();g.rotate(-.5);g.fillStyle=col;rr(-2,-4,26,8,3);g.fill();g.stroke();rr(14,3,5,8,1);g.fill();g.stroke();rr(7,3,5,6,1);g.fill();g.stroke();
     if(n.startsWith("Town")){for(let i=0;i<5;i++){const a=i/5*Math.PI*2;g.fillStyle="#f4c84f";circle(-12+Math.cos(a)*8,Math.sin(a)*8,6);g.fill();g.stroke()}g.fillStyle="#e5577b";circle(-12,0,5);g.fill();g.stroke()}
     else{g.fillStyle=col;circle(-11,0,11);g.fill();g.stroke();g.fillStyle="#fffdf6";circle(-11,0,4.5);g.fill();g.stroke()}
@@ -1059,7 +1059,7 @@ function update(dt){
   if(scene==="outside"){
     // the fountain's upward stream lifts Sarah when she jumps into it
     if(Math.abs(center()-fountain.x)<40&&!s.ground&&s.y+s.h>G-200&&s.y<G){s.vy=Math.min(s.vy,-300);s.y-=100*dt;
-      if(!fountainKeyCollected&&s.y<G-200){fountainKeyCollected=true;addItem("Grandma's Chest Key");burst(fountain.x,G-230,18,["#7cc6f2","#fff","#b98ad8"]);sayToast("Got Grandma's Chest Key!")}}
+      if(!fountainKeyCollected&&s.y<G-200){fountainKeyCollected=true;addItem("Designer's Chest Key");burst(fountain.x,G-230,18,["#7cc6f2","#fff","#b98ad8"]);sayToast("Got Designer's Chest Key!")}}
     if(center()>1650&&!stormStarted)triggerStorm();
     if(!roofItemCollected&&Math.abs(center()-1515)<30&&s.y+s.h<=250){roofItemCollected=true;addItem("Festival Pin");burst(1515,205,18);sayToast("Got the Festival Pin!")}
     for(const m of smudges){if(!m.alive){m.flat=Math.min(1,m.flat+dt*3);continue}
@@ -1371,7 +1371,7 @@ function drawFountain(){
   g.fillStyle="#fff";for(let i=0;i<6;i++){const yy=G-60-((time*140+i*40)%180);circle(x-12+(i%3)*12,yy,4);g.fill()}
   // splashy top + floating key until collected
   cut(()=>{g.beginPath();g.arc(x-18,topY,12,0,7);g.arc(x,topY-10,15,0,7);g.arc(x+18,topY,12,0,7)},"#bfe6fb",{edge:5,line:2});
-  if(!fountainKeyCollected)drawIcon("Grandma's Chest Key",x,topY-38+Math.sin(time*3)*5,.75);
+  if(!fountainKeyCollected)drawIcon("Designer's Chest Key",x,topY-38+Math.sin(time*3)*5,.75);
 }
 function drawChest(x,y,open,col="#b9693c"){
   const lid=mixHex(col,"#ffffff",.18),band="#e0b34a";
@@ -1600,19 +1600,17 @@ function drawBedroom(){
 }
 function drawResident(){
   wallpaper("#e9f4ff","#d6e9fb","diamonds");floorBlocks("#c98c58","#bd8150");
-  // portrait of grandma
+  // a family portrait
   cut(()=>rr(244,84,112,122,8),"#c9a24a",{edge:8});g.strokeStyle="rgba(120,80,20,.4)";g.lineWidth=2;g.strokeRect(252,92,96,106);g.fillStyle="#f4d27a";for(const [cx,cy] of[[250,90],[350,90],[250,200],[350,200]]){circle(cx,cy,5);g.fill()}g.fillStyle="#fffdf6";g.fillRect(262,102,76,86);g.fillStyle="#9b8aa0";circle(300,132,18);g.fill();g.fillStyle="#f3c8bb";circle(300,138,12);g.fill();g.fillStyle=INK;g.fillRect(293,136,4,1.6);g.fillRect(303,136,4,1.6);g.fillRect(296,144,8,1.6);g.fillStyle="#d0648f";g.fillRect(284,156,32,26);
   // rug + cat
   cut(()=>{g.beginPath();g.ellipse(280,G+52,150,30,0,0,7)},"#d0648f",{edge:7});
-  cut(()=>{g.beginPath();g.ellipse(330,G-12,26,14,0,0,7)},"#f0a24a",{edge:6});cut(()=>{g.beginPath();g.arc(352,G-20,11,0,7)},"#f0a24a",{edge:5,shadow:false});
-  g.fillStyle="#f0a24a";g.strokeStyle=INK;g.lineWidth=2;for(const ex of[346,357]){g.beginPath();g.moveTo(ex-4,G-28);g.lineTo(ex,G-36);g.lineTo(ex+4,G-28);g.fill();g.stroke()}
-  g.fillStyle=INK;g.fillRect(347,G-21,4,1.5);g.fillRect(355,G-21,4,1.5);g.font="bold 12px "+FONT;g.fillText("z",368,G-36-Math.sin(time*2)*4);
+  drawCatSleep(330,G);g.fillStyle=INK;g.font="bold 12px "+FONT;g.fillText("z",372,G-40-Math.sin(time*2)*4);
   // door
   cut(()=>rr(68,272,92,170,16),"#3b8fd6",{edge:9});
   if(residentDoorOpen){g.fillStyle="#a6def5";rr(76,282,76,156,8);g.fill();g.fillStyle="#6cc06b";g.fillRect(76,404,76,34)}else{cut(()=>rr(76,282,76,156,8),"#7cc6f2",{edge:0,line:2,shadow:false});
     for(const [px,py,pw,ph] of[[84,292,26,56],[118,292,26,56],[84,358,26,70],[118,358,26,70]]){g.fillStyle="rgba(30,60,110,.28)";g.beginPath();g.roundRect(px,py,pw,ph,4);g.fill();g.fillStyle="#86ccf4";g.beginPath();g.roundRect(px+2,py+2,pw-4,ph-4,3);g.fill();shadeBox(px+2,py+2,pw-4,ph-4,.3,.2)}
     cut(()=>{g.beginPath();g.arc(140,370,5.5,0,7)},"#f4c84f",{edge:2,shadow:false,line:1.5})}
-  // high shelf with grandma's chest
+  // high shelf with the designer's chest
   cut(()=>rr(400,280,540,22,6),"#b5713f",{edge:8});woodGrain(402,282,536,18,"rgba(70,35,15,.22)",11);
   for(const lx of[424,902]){cut(()=>rr(lx,302,14,138,3),"#a8714a",{edge:5});woodGrain(lx,302,14,138,"rgba(70,35,15,.25)",lx,true);cut(()=>{g.beginPath();g.moveTo(lx-14,302);g.lineTo(lx+28,302);g.quadraticCurveTo(lx+14,306,lx+14,330);g.quadraticCurveTo(lx+14,306,lx-14,302);g.closePath()},"#a8714a",{edge:3,shadow:false})}
   for(const [bx,bw,bh,c] of[[520,14,34,"#e5577b"],[535,12,30,"#3b8fd6"],[548,16,36,"#5fb35a"],[565,12,28,"#f4c84f"]])cut(()=>rr(bx,280-bh,bw,bh,2),c,{edge:3,shadow:false,line:1.5});
@@ -2109,6 +2107,15 @@ function catHead(x,y,angry){
   g.fillStyle="#e5577b";g.beginPath();g.moveTo(x-2.5,y+4);g.lineTo(x+2.5,y+4);g.lineTo(x,y+6.5);g.closePath();g.fill();
   g.strokeStyle=INK;g.lineWidth=1.4;g.beginPath();g.moveTo(x,y+6.5);g.quadraticCurveTo(x-2,y+9,x-4,y+8);g.moveTo(x,y+6.5);g.quadraticCurveTo(x+2,y+9,x+4,y+8);g.stroke();
   g.lineWidth=1;g.strokeStyle="rgba(43,37,64,.7)";for(const d of[-1,1]){g.beginPath();g.moveTo(x+d*9,y+5);g.lineTo(x+d*21,y+3);g.moveTo(x+d*9,y+7);g.lineTo(x+d*21,y+8.5);g.stroke()}
+}
+function drawCatSleep(x,y){
+  // the same cat, curled up asleep: one loaf, tail wrapped round the front
+  const fur="#f0a24a",dk="#c7792a",br=Math.sin(time*1.6)*1;
+  cut(()=>{g.beginPath();g.moveTo(x-30,y);g.bezierCurveTo(x-32,y-18,x-14,y-26-br,x+4,y-26-br);g.bezierCurveTo(x+22,y-26-br,x+30,y-14,x+30,y-4);g.quadraticCurveTo(x+30,y,x+24,y);g.closePath()},fur,{edge:6});
+  g.save();g.beginPath();g.moveTo(x-30,y);g.bezierCurveTo(x-32,y-18,x-14,y-26-br,x+4,y-26-br);g.bezierCurveTo(x+22,y-26-br,x+30,y-14,x+30,y-4);g.quadraticCurveTo(x+30,y,x+24,y);g.closePath();g.clip();
+  g.strokeStyle=dk;g.lineWidth=2.4;g.lineCap="round";for(let i=0;i<3;i++){g.beginPath();g.moveTo(x-14+i*9,y-25);g.quadraticCurveTo(x-12+i*9,y-19,x-14+i*9,y-15);g.stroke()}g.restore();
+  cut(()=>{g.beginPath();g.moveTo(x-28,y-3);g.bezierCurveTo(x-24,y+3,x+10,y+3,x+16,y-3);g.quadraticCurveTo(x+18,y-7,x+13,y-7);g.bezierCurveTo(x+6,y-3,x-20,y-3,x-26,y-8);g.closePath()},fur,{edge:4,shadow:false});
+  g.save();g.translate(x+22,y-16);g.scale(.72,.72);catHead(0,0,false);g.restore();
 }
 function drawCatSit(x,y){
   const fur="#f0a24a",dk="#c7792a",wag=Math.sin(time*2)*4;
@@ -3842,7 +3849,7 @@ function applySave(d){
   level=d.level;const L1=d.l1||{};
   ({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,paintingTaken,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk}=Object.assign({doorOpen,closetOpen,potionCollected,roadChestKeyCollected,homeIntroSeen,residentDoorOpen,residentTalked,ladderCollected,ladderGiven,firstChestOpen,grandChestOpen,roofItemCollected,bedBounced,stormStarted,stormDone,flowerTalked,firstFlowerTalked,bonusFlowerTalked,flowerRestored,fountainKeyCollected,gateKey,gateOpen,saveTalked,mailRead,gateAnim,tearT,firstStomp,catTalk,easelTalk},L1));
   (d.doodles||[]).forEach((f,i)=>{if(doodles[i])doodles[i].found=f});smudges=d.smudges||[];treeFoes=d.treeFoes||[];treeShakes={};treeHarvested={...(d.treeHarvested||{})};
-  items=[...d.items];for(const k in counts)delete counts[k];Object.assign(counts,d.counts);
+  items=[...d.items];for(const k in counts)delete counts[k];Object.assign(counts,d.counts);{const o="Grandma's Chest Key",n="Designer's Chest Key";items=items.map(i=>i===o?n:i);if(counts[o]!=null){counts[n]=counts[o];delete counts[o]}}
   potUses=Array.from({length:count("Pot")},(_,i)=>clamp(Number(d.potUses?.[i])||5,1,5));
   coins=d.coins;maxHealth=d.maxHealth;health=Number.isFinite(d.health)?clamp(d.health,1,maxHealth):maxHealth;xp=d.xp;plv=d.plv;journal=d.journal||{};
   ({hasDab,hasNib,hasReel,hasScoop,equipped,pinWorn,shield}=Object.assign({hasDab,hasNib,hasReel,hasScoop:false,equipped,pinWorn,shield},d.buddies));
